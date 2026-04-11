@@ -58,6 +58,5 @@ RUN php artisan storage:link 2>/dev/null || true
 # Expose the port Railway assigns
 EXPOSE 8000
 
-# On start: run migrations then serve
-# Railway injects APP_KEY, DB_HOST etc. as env vars at runtime
-CMD php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=${PORT:-8000}
+# On start: run migrations + seed demo data, then serve
+CMD php artisan migrate --seed --force 2>/dev/null; php artisan serve --host=0.0.0.0 --port=${PORT:-8000}
