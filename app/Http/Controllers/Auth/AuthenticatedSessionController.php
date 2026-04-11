@@ -28,7 +28,11 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        // Redirect to role-based dashboard
+        $user = Auth::user();
+        $route = $user->getDashboardRoute();
+
+        return redirect()->intended(route($route));
     }
 
     /**

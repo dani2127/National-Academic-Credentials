@@ -1,20 +1,121 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Public\VerificationController;
+use App\Http\Controllers\Admin\SuperAdminController;
+use App\Http\Controllers\Ministry\MinistryDashboardController;
+use App\Http\Controllers\HEI\HEIDashboardController;
+use App\Http\Controllers\HEI\GraduateController;
+use App\Http\Controllers\Graduate\GraduateDashboardController;
+use App\Http\Controllers\Employer\EmployerController;
+use App\Http\Controllers\Auditor\AuditorController;
 
+// ============================================================
+// PUBLIC ROUTES
+// ============================================================
 Route::get('/', function () {
     return view('welcome');
-});
+})->name('home');
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/verify', [VerificationController::class, 'index'])->name('public.verify');
+Route::post('/verify/search', [VerificationController::class, 'search'])->name('public.verify.search');
+Route::get('/verify/{certificate}', [VerificationController::class, 'show'])->name('public.verify.show');
 
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
+// ============================================================
+// AUTHENTICATED — Role-based dashboards
+// ============================================================
+
+// Fallback dashboard (redirects to role dashboard)
+Route::middleware(['auth', 'verified'])->get('/dashboard', function () {
+    return redirect()->route(auth()->user()->getDashboardRoute());
+})->name('dashboard');
+
+// ── SUPER ADMIN ────────────────────────────────────────────
+Route::middleware(['auth', 'verified', 'role:super-admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('/dashboard', [SuperAdminController::class, 'index'])->name('dashboard');
+        Route::get('/users', [SuperAdminController::class, 'users'])->name('users');
+        Route::post('/users/{user}/assign-role', [SuperAdminController::class, 'assignRole'])->name('users.assign-role');
+        Route::post('/users/{user}/activate', [SuperAdminController::class, 'toggleActive'])->name('users.activate');
+        Route::get('/institutions', [SuperAdminController::class, 'institutions'])->name('institutions');
+        Route::post('/institutions', [SuperAdminController::class, 'storeInstitution'])->name('institutions.store');
+        Route::get('/settings', [SuperAdminController::class, 'settings'])->name('settings');
+        Route::post('/settings', [SuperAdminController::class, 'updateSettings'])->name('settings.update');
+    });
+
+// ── MINISTRY ADMIN ─────────────────────────────────────────
+Route::middleware(['auth', 'verified', 'role:ministry-admin|super-admin'])
+    ->prefix('ministry')
+    ->name('ministry.')
+    ->group(function () {
+        Route::get('/dashboard', [MinistryDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/credentials', [MinistryDashboardController::class, 'credentials'])->name('credentials');
+        Route::get('/credentials/pending', [MinistryDashboardController::class, 'pending'])->name('credentials.pending');
+        Route::get('/credentials/{graduate}', [MinistryDashboardController::class, 'show'])->name('credentials.show');
+        Route::post('/credentials/{graduate}/approve', [MinistryDashboardController::class, 'approve'])->name('credentials.approve');
+        Route::post('/credentials/{graduate}/reject', [MinistryDashboardController::class, 'reject'])->name('credentials.reject');
+        Route::post('/credentials/{graduate}/revoke', [MinistryDashboardController::class, 'revoke'])->name('credentials.revoke');
+        Route::get('/fraud', [MinistryDashboardController::class, 'fraud'])->name('fraud');
+        Route::get('/analytics', [MinistryDashboardController::class, 'analytics'])->name('analytics');
+        Route::get('/analytics/data', [MinistryDashboardController::class, 'analyticsData'])->name('analytics.data');
+    });
+
+// ── HEI ADMIN + REGISTRAR ──────────────────────────────────
+Route::middleware(['auth', 'verified', 'role:hei-admin|hei-registrar|super-admin'])
+    ->prefix('hei')
+    ->name('hei.')
+    ->group(function () {
+        Route::get('/dashboard', [HEIDashboardController::class, 'index'])->name('dashboard');
+
+        // Graduates CRUD
+        Route::get('/graduates', [GraduateController::class, 'index'])->name('graduates.index');
+        Route::get('/graduates/create', [GraduateController::class, 'create'])->name('graduates.create');
+        Route::post('/graduates', [GraduateController::class, 'store'])->name('graduates.store');
+        Route::get('/graduates/{graduate}', [GraduateController::class, 'show'])->name('graduates.show');
+        Route::get('/graduates/{graduate}/edit', [GraduateController::class, 'edit'])->name('graduates.edit');
+        Route::put('/graduates/{graduate}', [GraduateController::class, 'update'])->name('graduates.update');
+        Route::post('/graduates/{graduate}/submit', [GraduateController::class, 'submit'])->name('graduates.submit');
+
+        // HEI Admin only — approvals
+        Route::middleware('role:hei-admin|super-admin')->group(function () {
+            Route::get('/approvals', [HEIDashboardController::class, 'approvals'])->name('approvals');
+            Route::post('/graduates/{graduate}/approve', [GraduateController::class, 'heiApprove'])->name('graduates.approve');
+            Route::post('/graduates/{graduate}/reject', [GraduateController::class, 'heiReject'])->name('graduates.reject');
+        });
+    });
+
+// ── GRADUATE ───────────────────────────────────────────────
+Route::middleware(['auth', 'verified', 'role:graduate|super-admin'])
+    ->prefix('graduate')
+    ->name('graduate.')
+    ->group(function () {
+        Route::get('/dashboard', [GraduateDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/credential', [GraduateDashboardController::class, 'credential'])->name('credential');
+        Route::get('/credential/pdf', [GraduateDashboardController::class, 'downloadPdf'])->name('credential.pdf');
+        Route::get('/credential/qr', [GraduateDashboardController::class, 'qrCode'])->name('credential.qr');
+        Route::get('/errors/create', [GraduateDashboardController::class, 'createErrorReport'])->name('errors.create');
+        Route::post('/errors', [GraduateDashboardController::class, 'storeErrorReport'])->name('errors.store');
+    });
+
+// ── EMPLOYER ───────────────────────────────────────────────
+Route::middleware(['auth', 'verified', 'role:employer|super-admin'])
+    ->prefix('employer')
+    ->name('employer.')
+    ->group(function () {
+        Route::get('/dashboard', [EmployerController::class, 'index'])->name('dashboard');
+        Route::get('/verify', [EmployerController::class, 'verify'])->name('verify');
+        Route::post('/verify/bulk', [EmployerController::class, 'bulkUpload'])->name('verify.bulk');
+    });
+
+// ── AUDITOR ────────────────────────────────────────────────
+Route::middleware(['auth', 'verified', 'role:auditor|super-admin'])
+    ->prefix('auditor')
+    ->name('auditor.')
+    ->group(function () {
+        Route::get('/dashboard', [AuditorController::class, 'index'])->name('dashboard');
+        Route::get('/logs', [AuditorController::class, 'logs'])->name('logs');
+    });
 
 require __DIR__.'/auth.php';
