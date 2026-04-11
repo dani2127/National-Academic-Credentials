@@ -8,7 +8,7 @@
 @section('content')
 <div class="nacvs-table">
     <div class="table-header">
-        <h6><i class="bi bi-mortarboard me-2"></i>All Graduates — {{ $institution->short_name }}</h6>
+        <h6><i class="bi bi-mortarboard me-2"></i>All Graduates — {{ $institution?->short_name ?? 'All Institutions' }}</h6>
         <a href="{{ route('hei.graduates.create') }}" class="btn btn-primary btn-sm">
             <i class="bi bi-plus-circle me-1"></i> Add Graduate
         </a>

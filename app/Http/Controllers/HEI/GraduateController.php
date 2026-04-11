@@ -11,10 +11,16 @@ class GraduateController extends Controller
 {
     public function index()
     {
-        $institution = auth()->user()->institution;
-        $graduates = Graduate::with('institution')
-            ->forInstitution($institution->id)
-            ->latest()->paginate(20);
+        $user = auth()->user();
+        $institution = $user->institution;
+
+        // Super-admin sees all graduates across all institutions
+        $query = Graduate::with('institution');
+        if (!$user->hasRole('super-admin') && $institution) {
+            $query->forInstitution($institution->id);
+        }
+
+        $graduates = $query->latest()->paginate(20);
         return view('hei.graduates.index', compact('graduates', 'institution'));
     }
 
@@ -45,7 +51,12 @@ class GraduateController extends Controller
         ]);
 
         $institution = auth()->user()->institution;
-        $validated['institution_id'] = $institution->id;
+
+        // Super-admin may submit for any institution via the form dropdown
+        $institutionId = $institution?->id ?? $request->input('institution_id');
+        abort_if(!$institutionId, 422, 'No institution selected.');
+
+        $validated['institution_id'] = $institutionId;
         $validated['submitted_by']   = auth()->id();
         $validated['status']         = Graduate::STATUS_PENDING;
 

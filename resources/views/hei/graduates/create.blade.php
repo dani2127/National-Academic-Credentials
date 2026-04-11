@@ -77,7 +77,7 @@
                             <label class="form-label fw-600">Student ID Number <span class="text-danger">*</span></label>
                             <input type="text" name="student_id_number" class="form-control @error('student_id_number') is-invalid @enderror"
                                 value="{{ old('student_id_number') }}"
-                                placeholder="{{ $institution->short_name }}/YEAR/0001" required>
+                                placeholder="{{ $institution?->short_name ?? 'HEI' }}/YEAR/0001" required>
                             @error('student_id_number')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-12">
@@ -123,7 +123,8 @@
                 </div>
             </div>
 
-            {{-- Institution Info (readonly) --}}
+            @if($institution)
+            {{-- Institution Info (readonly for HEI staff) --}}
             <div class="nacvs-card mt-4">
                 <div class="card-body p-3 d-flex align-items-center gap-3">
                     <div style="font-size:1.4rem;">🏛️</div>
@@ -133,6 +134,20 @@
                     </div>
                 </div>
             </div>
+            @else
+            {{-- Super-admin: pick institution --}}
+            <div class="nacvs-card mt-4">
+                <div class="card-header">🏛️ Select Institution</div>
+                <div class="card-body p-3">
+                    <select name="institution_id" class="form-select" required>
+                        <option value="">— Select Institution —</option>
+                        @foreach(\App\Models\HigherEducationInstitution::orderBy('name')->get() as $hei)
+                            <option value="{{ $hei->id }}">{{ $hei->name }} ({{ $hei->short_name }})</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            @endif
         </div>
 
     </div>

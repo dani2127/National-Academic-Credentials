@@ -33,7 +33,7 @@ class SuperAdminController extends Controller
     // ── USERS ─────────────────────────────────────────────────
     public function users(Request $request)
     {
-        $query = User::with('roles', 'institution')->latest();
+        $query = User::with('roles', 'institutions')->latest();
 
         if ($request->q) {
             $query->where(fn($q) => $q->where('name', 'like', "%{$request->q}%")
