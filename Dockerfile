@@ -40,16 +40,19 @@ COPY . .
 # Install PHP dependencies (production, no dev)
 RUN composer install --optimize-autoloader --no-dev --no-interaction
 
-# Cache Laravel config/routes/views for performance
-RUN php artisan config:cache \
-    && php artisan route:cache \
-    && php artisan view:cache
+# Clear any stale cached config so Railway's live variables are used
+RUN rm -rf bootstrap/cache/*.php
 
-# Make storage writable
-RUN chmod -R 775 storage bootstrap/cache
+# Make storage & cache writable
+RUN chmod -R 775 storage bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache 2>/dev/null || true
+
+# Create storage symlink for public assets
+RUN php artisan storage:link 2>/dev/null || true
 
 # Expose the port Railway assigns
 EXPOSE 8000
 
-# Start Laravel server on the dynamic PORT Railway provides
-CMD php artisan serve --host=0.0.0.0 --port=${PORT:-8000}
+# On start: run migrations then serve
+# Railway injects APP_KEY, DB_HOST etc. as env vars at runtime
+CMD php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=${PORT:-8000}
