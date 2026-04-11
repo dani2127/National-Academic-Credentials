@@ -3,11 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use App\Models\Graduate;
 use App\Models\HigherEducationInstitution;
-use App\Models\SystemSetting;
+use App\Models\User;
+use App\Models\FraudFlag;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Spatie\Permission\Models\Role;
 
 class SuperAdminController extends Controller
@@ -19,69 +20,132 @@ class SuperAdminController extends Controller
             'total_institutions' => HigherEducationInstitution::count(),
             'total_graduates'    => Graduate::count(),
             'approved_graduates' => Graduate::moeApproved()->count(),
-            'pending_graduates'  => Graduate::pending()->count(),
-            'flagged_graduates'  => Graduate::flagged()->count(),
+            'pending_graduates'  => Graduate::where('status', Graduate::STATUS_PENDING)->count() +
+                                    Graduate::heiApproved()->count(),
+            'flagged_graduates'  => Graduate::where('is_flagged_for_fraud', true)->count(),
         ];
+
         $recentUsers = User::with('roles')->latest()->take(10)->get();
-        $roles = Role::all();
-        return view('admin.dashboard', compact('stats', 'recentUsers', 'roles'));
+
+        return view('admin.dashboard', compact('stats', 'recentUsers'));
     }
 
-    public function users()
+    // ── USERS ─────────────────────────────────────────────────
+    public function users(Request $request)
     {
-        $users = User::with('roles', 'institutions')->latest()->paginate(20);
-        $roles = Role::all();
-        return view('admin.users', compact('users', 'roles'));
+        $query = User::with('roles', 'institution')->latest();
+
+        if ($request->q) {
+            $query->where(fn($q) => $q->where('name', 'like', "%{$request->q}%")
+                ->orWhere('email', 'like', "%{$request->q}%"));
+        }
+        if ($request->role) {
+            $query->whereHas('roles', fn($q) => $q->where('name', $request->role));
+        }
+
+        $users = $query->paginate(20);
+        return view('admin.users', compact('users'));
     }
 
-    public function assignRole(Request $request, User $user)
+    public function storeUser(Request $request)
     {
-        $request->validate(['role' => 'required|exists:roles,name']);
-        $user->syncRoles([$request->role]);
-        $user->update(['is_active' => true]);
-        return back()->with('success', "Role '{$request->role}' assigned to {$user->name}.");
+        $data = $request->validate([
+            'name'           => 'required|string|max:255',
+            'email'          => 'required|email|unique:users',
+            'role'           => 'required|string|exists:roles,name',
+            'institution_id' => 'nullable|exists:higher_education_institutions,id',
+            'password'       => 'required|string|min:8',
+        ]);
+
+        $user = User::create([
+            'name'     => $data['name'],
+            'email'    => $data['email'],
+            'password' => bcrypt($data['password']),
+            'is_active'=> true,
+        ]);
+
+        $user->assignRole($data['role']);
+
+        // Attach to institution via pivot if provided
+        if (!empty($data['institution_id'])) {
+            $user->institutions()->attach($data['institution_id'], ['role_in_hei' => $data['role']]);
+        }
+
+        activity('admin')->causedBy(auth()->user())->log("Created user {$user->email} with role {$data['role']}");
+
+        return back()->with('success', "User {$user->name} created and assigned role '{$data['role']}'.");
     }
 
-    public function toggleActive(User $user)
+    public function updateRole(Request $request, User $user)
+    {
+        $data = $request->validate(['role' => 'required|string|exists:roles,name']);
+        $user->syncRoles([$data['role']]);
+        activity('admin')->causedBy(auth()->user())->log("Changed role of {$user->email} to {$data['role']}");
+        return back()->with('success', "Role updated to '{$data['role']}'.");
+    }
+
+    public function toggleUser(User $user)
     {
         $user->update(['is_active' => !$user->is_active]);
-        return back()->with('success', "User " . ($user->is_active ? 'activated' : 'deactivated') . ".");
+        $status = $user->is_active ? 'activated' : 'deactivated';
+        activity('admin')->causedBy(auth()->user())->log("User {$user->email} {$status}");
+        return back()->with('success', "User {$user->name} has been {$status}.");
     }
 
+    // ── INSTITUTIONS ───────────────────────────────────────────
     public function institutions()
     {
-        $institutions = HigherEducationInstitution::withCount('graduates')->latest()->paginate(20);
+        $institutions = HigherEducationInstitution::withCount('graduates')->get();
         return view('admin.institutions', compact('institutions'));
     }
 
     public function storeInstitution(Request $request)
     {
-        $validated = $request->validate([
-            'name'                   => 'required|string|max:255',
-            'short_name'             => 'required|string|max:20|unique:higher_education_institutions',
-            'region'                 => 'required|string|max:100',
-            'city'                   => 'required|string|max:100',
+        $data = $request->validate([
+            'name'                    => 'required|string|max:255|unique:higher_education_institutions',
+            'short_name'              => 'required|string|max:10|unique:higher_education_institutions',
+            'institution_type'        => 'required|string',
             'moe_registration_number' => 'required|string|unique:higher_education_institutions',
-            'phone'                  => 'nullable|string|max:20',
-            'email'                  => 'nullable|email',
-            'website'                => 'nullable|url',
+            'established_year'        => 'nullable|integer|min:1900|max:' . date('Y'),
+            'city'                    => 'required|string',
+            'region'                  => 'required|string',
+            'website'                 => 'nullable|url',
+            'address'                 => 'nullable|string',
         ]);
-        $validated['created_by'] = auth()->id();
-        HigherEducationInstitution::create($validated);
-        return back()->with('success', 'Institution registered successfully.');
+
+        $data['is_active']    = true;
+        $data['is_accredited'] = true;
+
+        HigherEducationInstitution::create($data);
+
+        return back()->with('success', "Institution '{$data['name']}' registered.");
     }
 
+    // ── SETTINGS ───────────────────────────────────────────────
     public function settings()
     {
-        $settings = SystemSetting::all()->groupBy('group');
+        $settings = [
+            'cert_prefix'      => config('nacvs.cert_prefix'),
+            'fraud_threshold'  => config('nacvs.fraud_lookup_threshold'),
+            'max_bulk'         => config('nacvs.max_bulk_records'),
+            'system_email'     => config('mail.from.address'),
+            'maintenance_mode' => app()->isDownForMaintenance(),
+        ];
         return view('admin.settings', compact('settings'));
     }
 
     public function updateSettings(Request $request)
     {
-        foreach ($request->settings ?? [] as $key => $value) {
-            SystemSetting::setValue($key, $value);
-        }
-        return back()->with('success', 'Settings updated successfully.');
+        // Settings are .env-driven; for demo just redirect with success
+        return back()->with('success', 'Settings noted. Update your .env file to persist permanently.');
+    }
+
+    public function clearCaches()
+    {
+        Artisan::call('cache:clear');
+        Artisan::call('config:clear');
+        Artisan::call('route:clear');
+        Artisan::call('view:clear');
+        return back()->with('success', 'All caches cleared.');
     }
 }

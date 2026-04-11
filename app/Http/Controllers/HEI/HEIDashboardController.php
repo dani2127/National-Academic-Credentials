@@ -34,12 +34,12 @@ class HEIDashboardController extends Controller
     public function approvals()
     {
         $institution = auth()->user()->institution;
-        $graduates = Graduate::with('submittedBy')
+        $pendingGraduates = Graduate::with('submittedBy')
             ->forInstitution($institution->id)
             ->pending()
             ->latest()
             ->paginate(20);
 
-        return view('hei.approvals', compact('graduates', 'institution'));
+        return view('hei.approvals', compact('pendingGraduates', 'institution'));
     }
 }

@@ -5,74 +5,118 @@ namespace App\Http\Controllers\Graduate;
 use App\Http\Controllers\Controller;
 use App\Models\Graduate;
 use App\Models\ErrorReport;
+use App\Services\PdfService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class GraduateDashboardController extends Controller
 {
-    private function getGraduate(): ?Graduate
-    {
-        return Graduate::where('user_id', auth()->id())
-            ->orWhere('email', auth()->user()->email)
-            ->orWhere('fayda_national_id', auth()->user()->fayda_national_id)
-            ->with('institution', 'documents', 'errorReports', 'approvalWorkflows.actor')
-            ->first();
-    }
+    public function __construct(private PdfService $pdfService) {}
 
+    /**
+     * Main dashboard — finds the graduate record linked to this user.
+     */
     public function index()
     {
-        $graduate = $this->getGraduate();
+        $graduate = Graduate::with([
+            'institution', 'approvalWorkflows.actor', 'errorReports'
+        ])
+        ->where('user_id', auth()->id())
+        ->orWhere('email', auth()->user()->email)
+        ->latest()
+        ->first();
+
         return view('graduate.dashboard', compact('graduate'));
     }
 
+    /**
+     * Full credential detail view.
+     */
     public function credential()
     {
-        $graduate = $this->getGraduate();
-        abort_if(!$graduate, 404, 'No credential record found for your account.');
-        return view('graduate.credential', compact('graduate'));
+        return $this->index();
     }
 
-    public function downloadPdf(Graduate $graduate)
+    /**
+     * Download PDF certificate.
+     */
+    public function downloadPdf()
     {
-        $g = $this->getGraduate();
-        abort_if(!$g || !$g->hasPdf(), 404);
-        return Storage::disk('local')->download($g->pdf_path, $g->certificate_number . '.pdf');
+        $graduate = $this->getMyGraduate();
+        abort_unless($graduate && $graduate->hasPdf(), 404, 'Certificate PDF not yet available.');
+
+        $path = storage_path('app/' . $graduate->pdf_path);
+
+        if (!file_exists($path)) {
+            // Re-generate if missing
+            $this->pdfService->generateCertificate($graduate);
+        }
+
+        return response()->download(
+            storage_path('app/' . $graduate->pdf_path),
+            $graduate->certificate_number . '_certificate.pdf'
+        );
     }
 
+    /**
+     * Return/display QR code image.
+     */
     public function qrCode()
     {
-        $graduate = $this->getGraduate();
-        abort_if(!$graduate || !$graduate->hasQrCode(), 404);
-        return view('graduate.qr', compact('graduate'));
+        $graduate = $this->getMyGraduate();
+        abort_unless($graduate && $graduate->hasQrCode(), 404, 'QR code not yet available.');
+
+        $svg = Storage::disk('local')->get($graduate->qr_code_path);
+        return response($svg, 200)->header('Content-Type', 'image/svg+xml');
     }
 
+    /**
+     * Show error report form.
+     */
     public function createErrorReport()
     {
-        $graduate = $this->getGraduate();
-        abort_if(!$graduate, 404);
-        return view('graduate.error-report', compact('graduate'));
+        $graduate = $this->getMyGraduate();
+        return view('graduate.errors.create', compact('graduate'));
     }
 
+    /**
+     * Store error report.
+     */
     public function storeErrorReport(Request $request)
     {
-        $validated = $request->validate([
-            'field_in_error' => 'required|string',
-            'description'    => 'required|string|max:1000',
-            'expected_value' => 'nullable|string|max:500',
+        $data = $request->validate([
+            'field_name'    => 'required|string|max:50',
+            'current_value' => 'nullable|string|max:255',
+            'correct_value' => 'required|string|max:255',
+            'description'   => 'required|string|max:1000',
         ]);
 
-        $graduate = $this->getGraduate();
-        abort_if(!$graduate, 404);
+        $graduate = $this->getMyGraduate();
+        abort_unless($graduate, 404, 'No graduate record found for your account.');
 
         ErrorReport::create([
-            'graduate_id'    => $graduate->id,
-            'reported_by'    => auth()->id(),
-            'field_in_error' => $validated['field_in_error'],
-            'description'    => $validated['description'],
-            'expected_value' => $validated['expected_value'],
-            'status'         => 'open',
+            'graduate_id'   => $graduate->id,
+            'reported_by'   => auth()->id(),
+            'field_name'    => $data['field_name'],
+            'current_value' => $data['current_value'],
+            'correct_value' => $data['correct_value'],
+            'description'   => $data['description'],
+            'status'        => 'pending',
         ]);
 
-        return redirect()->route('graduate.dashboard')->with('success', 'Error report submitted. Your institution will review it shortly.');
+        activity('error_report')->causedBy(auth()->user())
+            ->log("Error report filed for graduate #{$graduate->id}: field '{$data['field_name']}'");
+
+        return redirect()->route('graduate.dashboard')
+            ->with('success', 'Error report submitted. Your institution will review it shortly.');
+    }
+
+    private function getMyGraduate(): ?Graduate
+    {
+        return Graduate::with('institution')
+            ->where('user_id', auth()->id())
+            ->orWhere('email', auth()->user()->email)
+            ->latest()
+            ->first();
     }
 }

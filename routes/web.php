@@ -38,23 +38,24 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-// ── SUPER ADMIN ────────────────────────────────────────────
-Route::middleware(['auth', 'verified', 'role:super-admin'])
+Route::middleware(['auth', 'role:super-admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
         Route::get('/dashboard', [SuperAdminController::class, 'index'])->name('dashboard');
         Route::get('/users', [SuperAdminController::class, 'users'])->name('users');
-        Route::post('/users/{user}/assign-role', [SuperAdminController::class, 'assignRole'])->name('users.assign-role');
-        Route::post('/users/{user}/activate', [SuperAdminController::class, 'toggleActive'])->name('users.activate');
+        Route::post('/users', [SuperAdminController::class, 'storeUser'])->name('users.store');
+        Route::patch('/users/{user}/role', [SuperAdminController::class, 'updateRole'])->name('users.role');
+        Route::post('/users/{user}/toggle', [SuperAdminController::class, 'toggleUser'])->name('users.toggle');
         Route::get('/institutions', [SuperAdminController::class, 'institutions'])->name('institutions');
         Route::post('/institutions', [SuperAdminController::class, 'storeInstitution'])->name('institutions.store');
         Route::get('/settings', [SuperAdminController::class, 'settings'])->name('settings');
         Route::post('/settings', [SuperAdminController::class, 'updateSettings'])->name('settings.update');
+        Route::post('/cache/clear', [SuperAdminController::class, 'clearCaches'])->name('cache.clear');
     });
 
 // ── MINISTRY ADMIN ─────────────────────────────────────────
-Route::middleware(['auth', 'verified', 'role:ministry-admin|super-admin'])
+Route::middleware(['auth', 'role:ministry-admin|super-admin'])
     ->prefix('ministry')
     ->name('ministry.')
     ->group(function () {
@@ -66,12 +67,13 @@ Route::middleware(['auth', 'verified', 'role:ministry-admin|super-admin'])
         Route::post('/credentials/{graduate}/reject', [MinistryDashboardController::class, 'reject'])->name('credentials.reject');
         Route::post('/credentials/{graduate}/revoke', [MinistryDashboardController::class, 'revoke'])->name('credentials.revoke');
         Route::get('/fraud', [MinistryDashboardController::class, 'fraud'])->name('fraud');
+        Route::post('/fraud/{flag}/resolve', [MinistryDashboardController::class, 'resolveFlag'])->name('fraud.resolve');
         Route::get('/analytics', [MinistryDashboardController::class, 'analytics'])->name('analytics');
         Route::get('/analytics/data', [MinistryDashboardController::class, 'analyticsData'])->name('analytics.data');
     });
 
 // ── HEI ADMIN + REGISTRAR ──────────────────────────────────
-Route::middleware(['auth', 'verified', 'role:hei-admin|hei-registrar|super-admin'])
+Route::middleware(['auth', 'role:hei-admin|hei-registrar|super-admin'])
     ->prefix('hei')
     ->name('hei.')
     ->group(function () {
@@ -95,7 +97,7 @@ Route::middleware(['auth', 'verified', 'role:hei-admin|hei-registrar|super-admin
     });
 
 // ── GRADUATE ───────────────────────────────────────────────
-Route::middleware(['auth', 'verified', 'role:graduate|super-admin'])
+Route::middleware(['auth', 'role:graduate|super-admin'])
     ->prefix('graduate')
     ->name('graduate.')
     ->group(function () {
@@ -108,7 +110,7 @@ Route::middleware(['auth', 'verified', 'role:graduate|super-admin'])
     });
 
 // ── EMPLOYER ───────────────────────────────────────────────
-Route::middleware(['auth', 'verified', 'role:employer|super-admin'])
+Route::middleware(['auth', 'role:employer|super-admin'])
     ->prefix('employer')
     ->name('employer.')
     ->group(function () {
@@ -118,7 +120,7 @@ Route::middleware(['auth', 'verified', 'role:employer|super-admin'])
     });
 
 // ── AUDITOR ────────────────────────────────────────────────
-Route::middleware(['auth', 'verified', 'role:auditor|super-admin'])
+Route::middleware(['auth', 'role:auditor|super-admin'])
     ->prefix('auditor')
     ->name('auditor.')
     ->group(function () {

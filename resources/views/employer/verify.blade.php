@@ -1,0 +1,85 @@
+@extends('layouts.nacvs')
+@section('title', 'Verify a Credential')
+@section('page-title', '🔍 Credential Verification')
+@section('breadcrumb')
+    <li class="breadcrumb-item"><a href="{{ route('employer.dashboard') }}">Dashboard</a></li>
+    <li class="breadcrumb-item active">Verify</li>
+@endsection
+
+@section('content')
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="nacvs-card mb-4">
+            <div class="card-header"><i class="bi bi-search me-2 text-primary"></i>Single Certificate Lookup</div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ route('public.verify.search') }}">
+                    @csrf
+                    <div class="mb-3">
+                        <label class="form-label fw-600">Certificate Number or Fayda National ID</label>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text bg-white"><i class="bi bi-upc-scan text-primary"></i></span>
+                            <input type="text" name="certificate_number" class="form-control"
+                                placeholder="e.g. ETH-2024-AAU-000123" required>
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="bi bi-search me-1"></i>Verify
+                            </button>
+                        </div>
+                    </div>
+                    @if(session('error'))
+                        <div class="alert alert-danger">{{ session('error') }}</div>
+                    @endif
+                </form>
+            </div>
+        </div>
+
+        <div class="nacvs-card">
+            <div class="card-header"><i class="bi bi-file-earmark-excel me-2 text-success"></i>Bulk Verification (Excel Upload)</div>
+            <div class="card-body p-4">
+                <p class="text-muted mb-3">Upload an Excel file with certificate numbers in column A. Results will be emailed to you.</p>
+                <form method="POST" action="{{ route('employer.verify.bulk') }}" enctype="multipart/form-data">
+                    @csrf
+                    <div class="mb-3">
+                        <label class="form-label fw-600">Excel / CSV File</label>
+                        <input type="file" name="file" class="form-control" accept=".xlsx,.xls,.csv" required>
+                        <div class="form-text">Max 500 rows, max 5MB. Column A = Certificate Numbers.</div>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="bi bi-cloud-upload me-2"></i>Upload &amp; Process
+                    </button>
+                </form>
+                @if(session('success'))
+                    <div class="alert alert-success mt-3">{{ session('success') }}</div>
+                @endif
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="nacvs-card">
+            <div class="card-header"><i class="bi bi-clock-history me-2"></i>Recent Verifications (This Session)</div>
+            <div class="card-body p-0">
+                @if($recentVerifications->count())
+                    <ul class="list-group list-group-flush">
+                        @foreach($recentVerifications as $v)
+                        <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                            <div>
+                                <div class="fw-600" style="font-size:.85rem;">{{ $v->graduate?->full_name ?? 'Unknown' }}</div>
+                                <code class="text-muted" style="font-size:.72rem;">{{ $v->certificate_number }}</code>
+                            </div>
+                            <span class="badge rounded-pill {{ $v->result === 'verified' ? 'bg-success' : 'bg-danger' }}">
+                                {{ ucfirst($v->result) }}
+                            </span>
+                        </li>
+                        @endforeach
+                    </ul>
+                @else
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-clock fs-1 d-block mb-2 opacity-25"></i>
+                        No verifications yet.
+                    </div>
+                @endif
+            </div>
+        </div>
+    </div>
+</div>
+@endsection

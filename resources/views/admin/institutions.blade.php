@@ -1,0 +1,131 @@
+@extends('layouts.nacvs')
+@section('title', 'Institutions')
+@section('page-title', '🏛️ Higher Education Institutions')
+@section('breadcrumb')
+    <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Admin</a></li>
+    <li class="breadcrumb-item active">Institutions</li>
+@endsection
+
+@section('content')
+<div class="nacvs-table">
+    <div class="table-header">
+        <h6><i class="bi bi-building me-2"></i>Registered HEIs</h6>
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addHeiModal">
+            <i class="bi bi-building-add me-1"></i>Register HEI
+        </button>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr><th>#</th><th>Name</th><th>Short</th><th>Type</th><th>City</th><th>Region</th><th>MoE Reg #</th><th>Graduates</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                @forelse($institutions as $hei)
+                <tr>
+                    <td class="text-muted">{{ $loop->iteration }}</td>
+                    <td>
+                        <div class="fw-600">{{ $hei->name }}</div>
+                        <small class="text-muted">{{ $hei->website ?? '' }}</small>
+                    </td>
+                    <td><code>{{ $hei->short_name }}</code></td>
+                    <td><span class="badge bg-secondary">{{ $hei->institution_type }}</span></td>
+                    <td>{{ $hei->city }}</td>
+                    <td>{{ $hei->region }}</td>
+                    <td><code style="font-size:.75rem;">{{ $hei->moe_registration_number }}</code></td>
+                    <td>
+                        <span class="badge bg-primary">{{ $hei->graduates_count ?? 0 }}</span>
+                    </td>
+                    <td>
+                        <span class="badge {{ $hei->is_accredited ? 'bg-success' : 'bg-danger' }}">
+                            {{ $hei->is_accredited ? 'Accredited' : 'Not Accredited' }}
+                        </span>
+                    </td>
+                </tr>
+                @empty
+                <tr><td colspan="9" class="text-center py-5 text-muted">No institutions registered yet.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{{-- Add HEI Modal --}}
+<div class="modal fade" id="addHeiModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form method="POST" action="{{ route('admin.institutions.store') }}">
+                @csrf
+                <div class="modal-header">
+                    <h5 class="modal-title fw-700"><i class="bi bi-building-add me-2"></i>Register New Institution</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-600">Full Name <span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control" placeholder="e.g. Addis Ababa University" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-600">Short Name / Acronym <span class="text-danger">*</span></label>
+                            <input type="text" name="short_name" class="form-control" placeholder="AAU" required maxlength="10">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-600">Type <span class="text-danger">*</span></label>
+                            <select name="institution_type" class="form-select" required>
+                                <option>University</option>
+                                <option>University of Applied Sciences</option>
+                                <option>College</option>
+                                <option>Institute</option>
+                                <option>Private University</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-600">MoE Registration # <span class="text-danger">*</span></label>
+                            <input type="text" name="moe_registration_number" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-600">Year Established</label>
+                            <input type="number" name="established_year" class="form-control" min="1900" max="{{ date('Y') }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-600">City <span class="text-danger">*</span></label>
+                            <input type="text" name="city" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-600">Region <span class="text-danger">*</span></label>
+                            <select name="region" class="form-select" required>
+                                <option>Addis Ababa</option>
+                                <option>Oromia</option>
+                                <option>Amhara</option>
+                                <option>Tigray</option>
+                                <option>SNNPR</option>
+                                <option>Sidama</option>
+                                <option>Somali</option>
+                                <option>Afar</option>
+                                <option>Benishangul-Gumuz</option>
+                                <option>Gambella</option>
+                                <option>Harari</option>
+                                <option>Dire Dawa</option>
+                                <option>Central Ethiopia</option>
+                                <option>South Ethiopia</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-600">Website</label>
+                            <input type="url" name="website" class="form-control" placeholder="https://...">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-600">Address</label>
+                            <input type="text" name="address" class="form-control" placeholder="P.O. Box, Street...">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Register Institution</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@endsection

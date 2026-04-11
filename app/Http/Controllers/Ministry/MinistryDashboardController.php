@@ -140,6 +140,25 @@ class MinistryDashboardController extends Controller
         return view('ministry.fraud', compact('flags'));
     }
 
+    public function resolveFlag(Request $request, FraudFlag $flag)
+    {
+        $flag->update([
+            'status'             => 'resolved',
+            'investigation_notes'=> $request->notes ?? 'Resolved by ministry admin.',
+            'investigated_by'    => auth()->id(),
+            'investigated_at'    => now(),
+        ]);
+
+        // Clear fraud flag on graduate if no more open flags
+        $openCount = FraudFlag::where('graduate_id', $flag->graduate_id)->where('status', 'open')->count();
+        if ($openCount === 0) {
+            Graduate::where('id', $flag->graduate_id)->update(['is_flagged_for_fraud' => false]);
+        }
+
+        activity('fraud')->causedBy(auth()->user())->log("Fraud flag #{$flag->id} resolved.");
+        return back()->with('success', 'Fraud flag resolved.');
+    }
+
     public function analytics()
     {
         return view('ministry.analytics');
