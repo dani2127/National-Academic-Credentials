@@ -10,6 +10,7 @@ use App\Http\Controllers\HEI\GraduateController;
 use App\Http\Controllers\Graduate\GraduateDashboardController;
 use App\Http\Controllers\Employer\EmployerController;
 use App\Http\Controllers\Auditor\AuditorController;
+use App\Http\Controllers\LanguageController;
 
 // ============================================================
 // PUBLIC ROUTES
@@ -17,6 +18,9 @@ use App\Http\Controllers\Auditor\AuditorController;
 Route::get('/', function () {
     return view('welcome');
 })->name('home');
+
+// Language switcher (no auth required)
+Route::get('/lang/{locale}', [LanguageController::class, 'switch'])->name('lang.switch');
 
 Route::get('/verify', [VerificationController::class, 'index'])->name('public.verify');
 Route::post('/verify/search', [VerificationController::class, 'search'])->name('public.verify.search');

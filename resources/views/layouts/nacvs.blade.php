@@ -455,8 +455,8 @@
                     <i class="bi bi-translate"></i> {{ strtoupper(app()->getLocale()) }}
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
-                    <li><a class="dropdown-item" href="?lang=en">🇬🇧 English</a></li>
-                    <li><a class="dropdown-item" href="?lang=am">🇪🇹 አማርኛ</a></li>
+                    <li><a class="dropdown-item {{ app()->getLocale() == 'en' ? 'active' : '' }}" href="{{ route('lang.switch','en') }}">🇬🇧 English</a></li>
+                    <li><a class="dropdown-item {{ app()->getLocale() == 'am' ? 'active' : '' }}" href="{{ route('lang.switch','am') }}">🇪🇹 አማርኛ</a></li>
                 </ul>
             </div>
 
