@@ -178,6 +178,38 @@ class DemoDataSeeder extends Seeder
             );
         }
 
+        // ============ GRADUATE SELF-SERVICE USER ============
+        // Link Abebe Bikila's record to a login account
+        $graduateUser = User::firstOrCreate(
+            ['email' => 'graduate@nacvs.et'],
+            [
+                'name'              => 'Abebe Bikila Demissie',
+                'password'          => Hash::make('admin123456'),
+                'phone'             => '+251911100010',
+                'is_active'         => true,
+                'email_verified_at' => now(),
+            ]
+        );
+        $graduateUser->assignRole('graduate');
+
+        // Link the graduate record to this user account
+        Graduate::where('student_id_number', 'AAU/2020/0001')
+            ->whereNull('user_id')
+            ->update(['user_id' => $graduateUser->id]);
+
+        // ============ EMPLOYER USER ============
+        $employerUser = User::firstOrCreate(
+            ['email' => 'employer@nacvs.et'],
+            [
+                'name'              => 'Ethiopian Airlines HR',
+                'password'          => Hash::make('admin123456'),
+                'phone'             => '+251911100020',
+                'is_active'         => true,
+                'email_verified_at' => now(),
+            ]
+        );
+        $employerUser->assignRole('employer');
+
         // ============ SYSTEM SETTINGS ============
         $settings = [
             ['key' => 'system_name',          'value' => 'National Academic Credentials Verification System', 'group' => 'general'],
