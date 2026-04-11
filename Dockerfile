@@ -12,6 +12,8 @@ RUN apt-get update && apt-get install -y \
     libzip-dev \
     libxml2-dev \
     libonig-dev \
+    nodejs \
+    npm \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
@@ -39,6 +41,9 @@ COPY . .
 
 # Install PHP dependencies (production, no dev)
 RUN composer install --optimize-autoloader --no-dev --no-interaction
+
+# Install Node dependencies and build Vite assets (login/register pages need this)
+RUN npm install && npm run build
 
 # Clear any stale cached config so Railway's live variables are used
 RUN rm -rf bootstrap/cache/*.php
