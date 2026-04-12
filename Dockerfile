@@ -59,4 +59,6 @@ RUN php artisan storage:link 2>/dev/null || true
 EXPOSE 8000
 
 # On start: run migrations + seed demo data, then serve
-CMD php artisan migrate --seed --force 2>/dev/null; php artisan serve --host=0.0.0.0 --port=${PORT:-8000}
+CMD php artisan migrate --seed --force 2>/dev/null; \
+    php artisan tinker --execute="use App\Models\User; use Illuminate\Support\Facades\Hash; \$emails=['admin@nacvs.gov.et','ministry@nacvs.gov.et','auditor@nacvs.gov.et','admin@aau.edu.et','registrar@aau.edu.et','admin@ju.edu.et','graduate@nacvs.et','employer@nacvs.et']; foreach(\$emails as \$e){ User::where('email',\$e)->update(['password'=>Hash::make('admin123456')]); } echo 'All demo passwords reset to admin123456';" 2>/dev/null; \
+    php artisan serve --host=0.0.0.0 --port=${PORT:-8000}
