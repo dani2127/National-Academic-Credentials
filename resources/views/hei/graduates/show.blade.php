@@ -76,10 +76,13 @@
             </div>
         </div>
 
-        {{-- HEI Admin Approval Panel --}}
-        @if(auth()->user()->hasRole('hei-admin') && $graduate->status === 'pending')
+        {{-- ✅ FIX: Was only showing for 'hei-admin', now also shows for 'super-admin' --}}
+        @if(auth()->user()->hasAnyRole(['hei-admin','super-admin']) && $graduate->status === 'pending')
         <div class="nacvs-card mb-4" style="border: 2px solid #fbbf24;">
-            <div class="card-header" style="background:#fef9c3;"><i class="bi bi-check-circle me-2"></i>HEI Review Action</div>
+            <div class="card-header" style="background:#fef9c3;">
+                <i class="bi bi-check-circle me-2"></i>HEI Review Action
+                <small class="text-muted ms-2 fw-normal">(HEI Admin / Super Admin)</small>
+            </div>
             <div class="card-body">
                 <div class="row g-3">
                     <div class="col-md-6">
@@ -89,8 +92,8 @@
                                 <label class="form-label fw-600">Approval Remarks (optional)</label>
                                 <textarea name="remarks" class="form-control" rows="2" placeholder="Any comments..."></textarea>
                             </div>
-                            <button type="submit" class="btn btn-success w-100" onclick="return confirm('Approve and forward to Ministry?')">
-                                <i class="bi bi-check-circle me-2"></i>Approve & Forward to MoE
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="bi bi-check-circle me-2"></i>Approve &amp; Forward to MoE
                             </button>
                         </form>
                     </div>
@@ -110,6 +113,18 @@
             </div>
         </div>
         @endif
+
+        {{-- Info notice for registrar role --}}
+        @if(auth()->user()->hasRole('hei-registrar') && $graduate->status === 'pending')
+        <div class="alert alert-info d-flex align-items-start gap-2 mb-4">
+            <i class="bi bi-info-circle-fill fs-5 mt-1"></i>
+            <div>
+                <strong>Awaiting HEI Admin Review</strong><br>
+                A <strong>HEI Admin</strong> must approve this record before it is forwarded to the Ministry of Education.
+            </div>
+        </div>
+        @endif
+
     </div>
 
     {{-- Sidebar --}}
