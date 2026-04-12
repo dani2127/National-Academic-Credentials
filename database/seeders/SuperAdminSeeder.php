@@ -30,7 +30,7 @@ class SuperAdminSeeder extends Seeder
             ['email' => 'ministry@nacvs.gov.et'],
             [
                 'name'               => 'Ministry Admin (Demo)',
-                'password'           => Hash::make('ministry123'),
+                'password'           => Hash::make('admin123456'),
                 'fayda_national_id'  => 'MOE-000001',
                 'phone'              => '+251911000002',
                 'preferred_language' => 'en',
@@ -45,7 +45,7 @@ class SuperAdminSeeder extends Seeder
             ['email' => 'auditor@nacvs.gov.et'],
             [
                 'name'               => 'National Auditor (Demo)',
-                'password'           => Hash::make('auditor123'),
+                'password'           => Hash::make('admin123456'),
                 'fayda_national_id'  => 'AUD-000001',
                 'phone'              => '+251911000003',
                 'preferred_language' => 'en',

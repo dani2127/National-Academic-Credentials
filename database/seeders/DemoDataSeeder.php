@@ -66,7 +66,7 @@ class DemoDataSeeder extends Seeder
             ['email' => 'admin@aau.edu.et'],
             [
                 'name'     => 'AAU Admin',
-                'password' => Hash::make('password123'),
+                'password' => Hash::make('admin123456'),
                 'phone'    => '+251911100001',
                 'is_active' => true,
                 'email_verified_at' => now(),
@@ -80,7 +80,7 @@ class DemoDataSeeder extends Seeder
             ['email' => 'registrar@aau.edu.et'],
             [
                 'name'     => 'AAU Registrar',
-                'password' => Hash::make('password123'),
+                'password' => Hash::make('admin123456'),
                 'phone'    => '+251911100002',
                 'is_active' => true,
                 'email_verified_at' => now(),
@@ -94,7 +94,7 @@ class DemoDataSeeder extends Seeder
             ['email' => 'admin@ju.edu.et'],
             [
                 'name'     => 'JU Admin',
-                'password' => Hash::make('password123'),
+                'password' => Hash::make('admin123456'),
                 'phone'    => '+251911200001',
                 'is_active' => true,
                 'email_verified_at' => now(),
