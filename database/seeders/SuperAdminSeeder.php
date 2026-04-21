@@ -55,7 +55,22 @@ class SuperAdminSeeder extends Seeder
         );
         $auditor->assignRole('auditor');
 
-        $this->command->info('✅ Super Admin, Ministry Admin, and Auditor created.');
+        // Create a demo Chatbot Admin
+        $chatbotAdmin = User::firstOrCreate(
+            ['email' => 'chatbot@nacvs.gov.et'],
+            [
+                'name'               => 'Chatbot Administrator (Demo)',
+                'password'           => Hash::make('admin123456'),
+                'fayda_national_id'  => 'CBA-000001',
+                'phone'              => '+251911000004',
+                'preferred_language' => 'en',
+                'is_active'          => true,
+                'email_verified_at'  => now(),
+            ]
+        );
+        $chatbotAdmin->assignRole('chatbot-admin');
+
+        $this->command->info('✅ Super Admin, Ministry Admin, Auditor, and Chatbot Admin created.');
         $this->command->info('   Login: admin@nacvs.gov.et / admin123456');
     }
 }

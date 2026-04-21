@@ -75,6 +75,12 @@ class RolesAndPermissionsSeeder extends Seeder
             // System Settings
             'settings.view',
             'settings.edit',
+
+            // Chatbot Management
+            'chatbot.manage-faqs',
+            'chatbot.view-conversations',
+            'chatbot.manage-escalations',
+            'chatbot.view-analytics',
         ];
 
         foreach ($permissions as $permission) {
@@ -151,6 +157,15 @@ class RolesAndPermissionsSeeder extends Seeder
             'analytics.view',
         ]);
 
-        $this->command->info('✅ 7 Roles and ' . count($permissions) . ' Permissions created.');
+        // 8. Chatbot Admin — AI chatbot management
+        $chatbotAdmin = Role::firstOrCreate(['name' => 'chatbot-admin', 'guard_name' => 'web']);
+        $chatbotAdmin->givePermissionTo([
+            'chatbot.manage-faqs',
+            'chatbot.view-conversations',
+            'chatbot.manage-escalations',
+            'chatbot.view-analytics',
+        ]);
+
+        $this->command->info('✅ 8 Roles and ' . count($permissions) . ' Permissions created.');
     }
 }

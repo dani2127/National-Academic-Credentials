@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             RolesAndPermissionsSeeder::class,
             SuperAdminSeeder::class,
             DemoDataSeeder::class,
+            ChatbotFaqSeeder::class,
         ]);
     }
 }

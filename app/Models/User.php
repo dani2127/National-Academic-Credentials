@@ -125,6 +125,7 @@ class User extends Authenticatable
         if ($this->hasRole('graduate'))        return 'graduate.dashboard';
         if ($this->hasRole('employer'))        return 'employer.dashboard';
         if ($this->hasRole('auditor'))         return 'auditor.dashboard';
+        if ($this->hasRole('chatbot-admin'))   return 'chatbot.admin.dashboard';
         return 'dashboard'; // fallback
     }
 

@@ -132,4 +132,28 @@ Route::middleware(['auth', 'role:auditor|super-admin'])
         Route::get('/logs', [AuditorController::class, 'logs'])->name('logs');
     });
 
+// ── CHATBOT (public API — no auth required for chat) ───────
+use App\Http\Controllers\ChatbotController;
+use App\Http\Controllers\ChatbotAdmin\ChatbotAdminController;
+
+Route::post('/chatbot/message', [ChatbotController::class, 'message'])->name('chatbot.message');
+Route::post('/chatbot/report-fraud', [ChatbotController::class, 'reportFraud'])->name('chatbot.report-fraud');
+
+// ── CHATBOT ADMIN ───────────────────────────────────────────
+Route::middleware(['auth', 'role:chatbot-admin|super-admin'])
+    ->prefix('chatbot-admin')
+    ->name('chatbot.admin.')
+    ->group(function () {
+        Route::get('/dashboard', [ChatbotAdminController::class, 'dashboard'])->name('dashboard');
+        Route::get('/faqs', [ChatbotAdminController::class, 'faqs'])->name('faqs');
+        Route::post('/faqs', [ChatbotAdminController::class, 'storeFaq'])->name('faqs.store');
+        Route::patch('/faqs/{faq}', [ChatbotAdminController::class, 'updateFaq'])->name('faqs.update');
+        Route::delete('/faqs/{faq}', [ChatbotAdminController::class, 'deleteFaq'])->name('faqs.delete');
+        Route::get('/escalations', [ChatbotAdminController::class, 'escalations'])->name('escalations');
+        Route::post('/escalations/{escalation}/resolve', [ChatbotAdminController::class, 'resolveEscalation'])->name('escalations.resolve');
+        Route::get('/conversations', [ChatbotAdminController::class, 'conversations'])->name('conversations');
+        Route::get('/conversations/{conversation}', [ChatbotAdminController::class, 'showConversation'])->name('conversations.show');
+    });
+
 require __DIR__.'/auth.php';
+

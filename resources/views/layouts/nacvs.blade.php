@@ -555,6 +555,22 @@
             </a>
         @endif
 
+        @if(auth()->user()->hasAnyRole(['chatbot-admin','super-admin']))
+            <div class="nacvs-nav-label">🤖 AI Chatbot</div>
+            <a href="{{ route('chatbot.admin.dashboard') }}" class="nacvs-nav-link {{ request()->routeIs('chatbot.admin.dashboard') ? 'active' : '' }}" onclick="closeSidebar()">
+                <i class="bi bi-speedometer2"></i><span>Bot Dashboard</span>
+            </a>
+            <a href="{{ route('chatbot.admin.faqs') }}" class="nacvs-nav-link {{ request()->routeIs('chatbot.admin.faqs') ? 'active' : '' }}" onclick="closeSidebar()">
+                <i class="bi bi-book"></i><span>Knowledge Base</span>
+            </a>
+            <a href="{{ route('chatbot.admin.escalations') }}" class="nacvs-nav-link {{ request()->routeIs('chatbot.admin.escalations') ? 'active' : '' }}" onclick="closeSidebar()">
+                <i class="bi bi-exclamation-triangle"></i><span>Escalations</span>
+            </a>
+            <a href="{{ route('chatbot.admin.conversations') }}" class="nacvs-nav-link {{ request()->routeIs('chatbot.admin.conversations*') ? 'active' : '' }}" onclick="closeSidebar()">
+                <i class="bi bi-chat-left-text"></i><span>Conversations</span>
+            </a>
+        @endif
+
         <div class="nacvs-nav-label">General</div>
         <a href="{{ route('public.verify') }}" class="nacvs-nav-link" onclick="closeSidebar()">
             <i class="bi bi-qr-code-scan"></i><span>Public Verify</span>
