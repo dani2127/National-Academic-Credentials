@@ -138,6 +138,7 @@ use App\Http\Controllers\ChatbotAdmin\ChatbotAdminController;
 
 Route::post('/chatbot/message', [ChatbotController::class, 'message'])->name('chatbot.message');
 Route::post('/chatbot/report-fraud', [ChatbotController::class, 'reportFraud'])->name('chatbot.report-fraud');
+Route::get('/chatbot/diagnose', [ChatbotController::class, 'diagnose'])->name('chatbot.diagnose');
 
 // ── CHATBOT ADMIN ───────────────────────────────────────────
 Route::middleware(['auth', 'role:chatbot-admin|super-admin'])

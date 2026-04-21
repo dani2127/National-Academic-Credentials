@@ -211,7 +211,7 @@ class ChatbotService
         $conversationHistory[] = ['role' => 'user', 'parts' => [['text' => $userMessage]]];
 
         try {
-            $response = Http::timeout(10)->post(
+            $response = Http::timeout(15)->post(
                 "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={$apiKey}",
                 [
                     'system_instruction' => ['parts' => [['text' => $systemPrompt]]],
@@ -221,8 +221,8 @@ class ChatbotService
             );
 
             if ($response->successful()) {
-                $data  = $response->json();
-                $text  = $data['candidates'][0]['content']['parts'][0]['text'] ?? null;
+                $data   = $response->json();
+                $text   = $data['candidates'][0]['content']['parts'][0]['text'] ?? null;
                 $tokens = ($data['usageMetadata']['totalTokenCount'] ?? 0);
 
                 if ($text && str_contains(strtoupper($text), 'ESCALATE')) {
@@ -230,13 +230,19 @@ class ChatbotService
                 }
 
                 if ($text) {
-                    // Cache for 6 hours
                     Cache::put($cacheKey, $text, now()->addHours(6));
                     return ['text' => $text, 'type' => 'ai', 'tokens' => $tokens];
                 }
+
+                \Log::warning('Gemini returned empty text', ['response' => $data]);
+            } else {
+                \Log::error('Gemini API HTTP error', [
+                    'status' => $response->status(),
+                    'body'   => $response->body(),
+                ]);
             }
         } catch (\Exception $e) {
-            // Silently fall through to escalation
+            \Log::error('Gemini API exception: ' . $e->getMessage());
         }
 
         return $this->escalateFallback($conversation, $userMessage);
