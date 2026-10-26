@@ -1,7 +1,13 @@
-# PHP 8.4 (8.2's security support ends December 2026). Override with
-# --build-arg PHP_VERSION=8.3 if a build problem ever needs a quick rollback.
-ARG PHP_VERSION=8.4
+# PHP 8.4 (8.2's security support ends December 2026), pinned to an exact patch
+# release: 8.4.27 is the first with the fix for the critical "PHP2Shell" flaws
+# (CVE-2026-109618, CVE-2026-109619, 21 Oct 2026). A floating tag like php:8.4-cli
+# can keep using an old cached image on rebuild. Bump this for future PHP security
+# releases; rollback example: --build-arg PHP_VERSION=8.2.35
+ARG PHP_VERSION=8.4.27
 FROM php:${PHP_VERSION}-cli
+
+# Security settings (PHP2Shell mitigation, request size limits)
+COPY docker/php/security.ini /usr/local/etc/php/conf.d/zz-security.ini
 
 # Install system dependencies (includes GD libs)
 RUN apt-get update && apt-get install -y \
