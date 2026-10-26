@@ -147,13 +147,14 @@ class User extends Authenticatable
     {
         if ($this->hasRole('super-admin'))     return 'admin.dashboard';
         if ($this->hasRole('ministry-admin'))  return 'ministry.dashboard';
-        if ($this->hasRole('hei-admin'))       return 'hei.dashboard';
-        if ($this->hasRole('hei-registrar'))   return 'hei.dashboard';
+        if ($this->hasAnyRole(['hei-admin', 'hei-dean', 'hei-vp', 'hei-registrar'])) return 'hei.dashboard';
         if ($this->hasRole('graduate'))        return 'graduate.dashboard';
         if ($this->hasRole('employer'))        return 'employer.dashboard';
         if ($this->hasRole('auditor'))         return 'auditor.dashboard';
         if ($this->hasRole('chatbot-admin'))   return 'chatbot.admin.dashboard';
-        return 'dashboard'; // fallback
+        // No role yet (e.g. self-registered, awaiting an administrator). Never return
+        // 'dashboard' here: /dashboard redirects to this route, which would loop forever.
+        return 'profile.edit';
     }
 
     /**

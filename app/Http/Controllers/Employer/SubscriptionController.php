@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Employer;
 
 use App\Http\Controllers\Controller;
+use App\Models\EmployerSubscription;
 use App\Models\SubscriptionPlan;
 use App\Models\SubscriptionPayment;
 use App\Services\SubscriptionService;
@@ -63,6 +64,18 @@ class SubscriptionController extends Controller
                 ->with('error', __('nacvs.subscription_already_active'));
         }
 
+        // Re-use an unpaid subscription instead of creating another one
+        $unpaid = SubscriptionPayment::where('status', SubscriptionPayment::STATUS_PENDING)
+            ->whereHas('subscription', fn ($q) => $q->where('user_id', $user->id)
+                ->where('status', EmployerSubscription::STATUS_PENDING))
+            ->latest()
+            ->first();
+
+        if ($unpaid) {
+            return redirect()->route('employer.subscriptions.payment', $unpaid)
+                ->with('error', __('You already have a subscription waiting for payment.'));
+        }
+
         $result = $this->subscriptionService->createSubscription(
             $user,
             $planSlug,
@@ -89,7 +102,7 @@ class SubscriptionController extends Controller
     }
 
     /**
-     * Upload payment proof for bank transfer.
+     * Upload payment proof for a manual payment (bank transfer, Telebirr, CBE Birr, M-Pesa).
      */
     public function uploadProof(Request $request, SubscriptionPayment $payment)
     {
@@ -98,9 +111,16 @@ class SubscriptionController extends Controller
             abort(403);
         }
 
+        abort_unless(
+            $payment->isPending() && in_array($payment->payment_method, SubscriptionPayment::MANUAL_METHODS, true),
+            422,
+            'Proof can only be uploaded for a pending manual payment.'
+        );
+
         $request->validate([
             'payment_proof' => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120',
-            'transaction_id' => 'required|string|max:100',
+            // Stored in a unique column, so a reused receipt number must fail validation, not the database
+            'transaction_id' => 'required|string|max:100|unique:subscription_payments,transaction_id,' . $payment->id,
             'notes' => 'nullable|string|max:500',
         ]);
 
@@ -109,7 +129,7 @@ class SubscriptionController extends Controller
             return back()->withErrors(['payment_proof' => $errors]);
         }
 
-        $this->paymentService->processBankTransferPayment(
+        $this->paymentService->processManualPayment(
             $payment,
             $request->file('payment_proof'),
             [
@@ -178,6 +198,11 @@ class SubscriptionController extends Controller
                 ->with('error', __('nacvs.no_subscription_to_renew'));
         }
 
+        if ($pending = $this->subscriptionService->pendingChangePayment($subscription)) {
+            return redirect()->route('employer.subscriptions.payment', $pending)
+                ->with('error', __('You already have a renewal or upgrade waiting for payment.'));
+        }
+
         $payment = $this->subscriptionService->renewSubscription(
             $subscription,
             $request->payment_method
@@ -225,6 +250,11 @@ class SubscriptionController extends Controller
             return redirect()
                 ->route('employer.subscriptions.index')
                 ->with('error', __('nacvs.no_active_subscription'));
+        }
+
+        if ($pending = $this->subscriptionService->pendingChangePayment($subscription)) {
+            return redirect()->route('employer.subscriptions.payment', $pending)
+                ->with('error', __('You already have a renewal or upgrade waiting for payment.'));
         }
 
         $result = $this->subscriptionService->upgradeSubscription(

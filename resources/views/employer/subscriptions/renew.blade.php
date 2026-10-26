@@ -19,7 +19,7 @@
             <div class="card-body">
                 <div class="alert alert-info">
                     <strong>{{ __('nacvs.current_expiry') }}:</strong> {{ $subscription->expires_at->format('M d, Y') }}<br>
-                    <strong>{{ __('nacvs.renewal_price') }}:</strong> {{ number_format($subscription->price, 2) }} ETB/{{ __('nacvs.month') }}
+                    <strong>{{ __('nacvs.renewal_price') }}:</strong> {{ number_format($subscription->plan?->monthly_price ?? $subscription->price, 2) }} ETB/{{ __('nacvs.month') }}
                 </div>
 
                 <form action="{{ route('employer.subscriptions.renew.process') }}" method="POST">

@@ -64,10 +64,10 @@
                         <li class="list-group-item d-flex justify-content-between align-items-center py-3">
                             <div>
                                 <div class="fw-600" style="font-size:.85rem;">{{ $v->graduate?->full_name ?? 'Unknown' }}</div>
-                                <code class="text-muted" style="font-size:.72rem;">{{ $v->certificate_number }}</code>
+                                <code class="text-muted" style="font-size:.72rem;">{{ $v->search_query }}</code>
                             </div>
                             <span class="badge rounded-pill {{ $v->result === 'verified' ? 'bg-success' : 'bg-danger' }}">
-                                {{ ucfirst($v->result) }}
+                                {{ ucfirst(str_replace('_', ' ', $v->result)) }}
                             </span>
                         </li>
                         @endforeach

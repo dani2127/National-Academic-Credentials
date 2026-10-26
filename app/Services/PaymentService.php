@@ -13,15 +13,17 @@ class PaymentService
     public function __construct(private SubscriptionService $subscriptions) {}
 
     /**
-     * Process a bank transfer payment with proof upload.
+     * Record proof of a manual payment (bank transfer, Telebirr, CBE Birr or M-Pesa paid
+     * outside the app). The Ministry then checks it and approves via verifyPayment().
+     * Automated mobile-money payments go through Chapa instead.
      */
-    public function processBankTransferPayment(
+    public function processManualPayment(
         SubscriptionPayment $payment,
         UploadedFile $proofFile,
         array $paymentDetails
     ): void {
-        // Store payment proof
-        $path = $proofFile->store('payment-proofs', 'private');
+        // Store payment proof on the private local disk (storage/app/private)
+        $path = $proofFile->store('payment-proofs', 'local');
 
         // Update payment record
         $payment->update([
@@ -34,80 +36,7 @@ class PaymentService
         activity()
             ->performedOn($payment)
             ->withProperties($paymentDetails)
-            ->log('Bank transfer payment proof uploaded');
-    }
-
-    /**
-     * Process TeleBirr payment.
-     */
-    public function processTeleBirrPayment(
-        SubscriptionPayment $payment,
-        array $teleBirrResponse
-    ): void {
-        // In production, this would integrate with TeleBirr API
-        // For now, we'll simulate the process
-        
-        $payment->update([
-            'gateway_response' => json_encode($teleBirrResponse),
-            'transaction_id' => $teleBirrResponse['transaction_id'] ?? $payment->transaction_id,
-            'paid_at' => now(),
-            'status' => $teleBirrResponse['status'] === 'success' 
-                ? SubscriptionPayment::STATUS_COMPLETED 
-                : SubscriptionPayment::STATUS_PENDING,
-        ]);
-
-        activity()
-            ->performedOn($payment)
-            ->withProperties($teleBirrResponse)
-            ->log('TeleBirr payment processed');
-    }
-
-    /**
-     * Process CBE Birr payment.
-     */
-    public function processCbeBirrPayment(
-        SubscriptionPayment $payment,
-        array $cbeBirrResponse
-    ): void {
-        // In production, this would integrate with CBE Birr API
-        
-        $payment->update([
-            'gateway_response' => json_encode($cbeBirrResponse),
-            'transaction_id' => $cbeBirrResponse['transaction_id'] ?? $payment->transaction_id,
-            'paid_at' => now(),
-            'status' => $cbeBirrResponse['status'] === 'success' 
-                ? SubscriptionPayment::STATUS_COMPLETED 
-                : SubscriptionPayment::STATUS_PENDING,
-        ]);
-
-        activity()
-            ->performedOn($payment)
-            ->withProperties($cbeBirrResponse)
-            ->log('CBE Birr payment processed');
-    }
-
-    /**
-     * Process M-Pesa payment.
-     */
-    public function processMpesaPayment(
-        SubscriptionPayment $payment,
-        array $mpesaResponse
-    ): void {
-        // In production, this would integrate with M-Pesa API
-        
-        $payment->update([
-            'gateway_response' => json_encode($mpesaResponse),
-            'transaction_id' => $mpesaResponse['transaction_id'] ?? $payment->transaction_id,
-            'paid_at' => now(),
-            'status' => $mpesaResponse['status'] === 'success' 
-                ? SubscriptionPayment::STATUS_COMPLETED 
-                : SubscriptionPayment::STATUS_PENDING,
-        ]);
-
-        activity()
-            ->performedOn($payment)
-            ->withProperties($mpesaResponse)
-            ->log('M-Pesa payment processed');
+            ->log("Payment proof uploaded ({$payment->payment_method_label})");
     }
 
     /**
@@ -170,7 +99,7 @@ class PaymentService
             return null;
         }
 
-        if (!Storage::disk('private')->exists($payment->payment_proof_path)) {
+        if (!Storage::disk('local')->exists($payment->payment_proof_path)) {
             return null;
         }
 
@@ -188,7 +117,7 @@ class PaymentService
             abort(404, 'Payment proof not found');
         }
 
-        return Storage::disk('private')->download($path);
+        return Storage::disk('local')->download($path);
     }
 
     /**

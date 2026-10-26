@@ -50,6 +50,15 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        // Deactivated (or not-yet-activated) accounts may not sign in
+        if (! Auth::user()->is_active) {
+            Auth::guard('web')->logout();
+
+            throw ValidationException::withMessages([
+                'email' => __('Your account is not active. Please contact an administrator.'),
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 

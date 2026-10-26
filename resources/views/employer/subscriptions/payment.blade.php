@@ -116,8 +116,8 @@
                 </a>
             </div>
         </div>
-        <!-- Upload Payment Proof Form (Bank Transfer Only) -->
-        @elseif($payment->payment_method === 'bank_transfer' && $payment->isPending())
+        <!-- Upload Payment Proof Form (manual methods: bank transfer, Telebirr, CBE Birr, M-Pesa) -->
+        @elseif(in_array($payment->payment_method, \App\Models\SubscriptionPayment::MANUAL_METHODS, true) && $payment->isPending() && !$payment->payment_proof_path)
         <div class="card">
             <div class="card-header">
                 <h5 class="mb-0">
@@ -178,7 +178,8 @@
                 </form>
             </div>
         </div>
-        @elseif($payment->payment_method === 'bank_transfer' && !$payment->isPending())
+        @elseif(in_array($payment->payment_method, \App\Models\SubscriptionPayment::MANUAL_METHODS, true) && $payment->isPending())
+        {{-- Proof uploaded; waiting for the Ministry to check it --}}
         <div class="card">
             <div class="card-body text-center">
                 <i class="bi bi-check-circle-fill text-success" style="font-size: 3rem;"></i>
@@ -190,14 +191,12 @@
             </div>
         </div>
         @else
-        <!-- Digital Payment Methods -->
+        <!-- Manual payment already decided (completed, failed or refunded) -->
         <div class="card">
             <div class="card-body text-center">
-                <i class="bi bi-phone" style="font-size: 3rem; color: #28a745;"></i>
-                <h4 class="mt-3">{{ __('nacvs.complete_payment_on_device') }}</h4>
-                <p class="text-muted">{{ __('nacvs.follow_instructions_above') }}</p>
-                <p class="text-muted">{{ __('nacvs.transaction_id') }}: <strong>{{ $payment->transaction_id }}</strong></p>
-                <a href="{{ route('employer.subscriptions.index') }}" class="btn btn-primary mt-3">
+                <span class="badge {{ $payment->status_badge_class }} fs-6">{{ $payment->status_label }}</span>
+                <p class="text-muted mt-3">{{ __('nacvs.transaction_id') }}: <strong>{{ $payment->transaction_id }}</strong></p>
+                <a href="{{ route('employer.subscriptions.index') }}" class="btn btn-primary mt-2">
                     {{ __('nacvs.back_to_subscriptions') }}
                 </a>
             </div>

@@ -8,6 +8,7 @@ use App\Models\Verification;
 use App\Services\SubscriptionService;
 use App\Services\SystemSettings;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class EmployerController extends Controller
 {
@@ -21,7 +22,7 @@ class EmployerController extends Controller
         $user = auth()->user();
         
         $recentVerifications = Verification::with('graduate')
-            ->where('verified_by_user_id', $user->id)
+            ->where('verified_by', $user->id)
             ->latest()
             ->take(5)
             ->get();
@@ -29,9 +30,9 @@ class EmployerController extends Controller
         $history = $user->bulkVerifications()->latest()->take(10)->get();
 
         $stats = [
-            'total_searches'  => Verification::where('verified_by_user_id', $user->id)->count(),
-            'verified_found'  => Verification::where('verified_by_user_id', $user->id)->where('result', 'verified')->count(),
-            'not_found'       => Verification::where('verified_by_user_id', $user->id)->where('result', 'not_found')->count(),
+            'total_searches'  => Verification::where('verified_by', $user->id)->count(),
+            'verified_found'  => Verification::where('verified_by', $user->id)->where('was_valid', true)->count(),
+            'not_found'       => Verification::where('verified_by', $user->id)->where('was_found', false)->count(),
             'bulk_uploads'    => $user->bulkVerifications()->count(),
         ];
 
@@ -47,7 +48,7 @@ class EmployerController extends Controller
         $subscription = $user->activeSubscription();
         
         $recentVerifications = Verification::with('graduate')
-            ->where('verified_by_user_id', $user->id)
+            ->where('verified_by', $user->id)
             ->latest()
             ->take(10)
             ->get();
@@ -82,7 +83,10 @@ class EmployerController extends Controller
 
         // Read and count rows before storing
         $allRows = \Maatwebsite\Excel\Facades\Excel::toArray([], $request->file('file'));
-        $rowCount = count($allRows[0] ?? []) - 1; // Subtract header row
+        // Data rows only: skip the header and fully blank rows (same rule as the bulk job)
+        $rowCount = collect(array_slice($allRows[0] ?? [], 1))
+            ->filter(fn ($row) => array_filter($row, fn ($cell) => $cell !== null && trim((string) $cell) !== ''))
+            ->count();
 
         // Check row limit (Admin → Settings, default NACVS_MAX_BULK)
         $maxRows = $this->settings->int('max_bulk_records');
@@ -127,12 +131,12 @@ class EmployerController extends Controller
         abort_if($bulkVerification->status !== 'completed', 404, 'Results not ready');
         abort_if(!$bulkVerification->result_file_path, 404, 'Result file not found');
 
-        $path = storage_path('app/' . $bulkVerification->result_file_path);
-        
-        if (!file_exists($path)) {
-            abort(404, 'Result file does not exist');
-        }
+        // Excel::store writes to the default (local) disk, which lives in storage/app/private
+        abort_unless(Storage::disk('local')->exists($bulkVerification->result_file_path), 404, 'Result file does not exist');
 
-        return response()->download($path, $bulkVerification->original_filename . '_results.xlsx');
+        return Storage::disk('local')->download(
+            $bulkVerification->result_file_path,
+            pathinfo($bulkVerification->original_filename, PATHINFO_FILENAME) . '_results.xlsx'
+        );
     }
 }

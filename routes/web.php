@@ -46,7 +46,11 @@ Route::get('/verify/{graduate}/certificate.pdf', [VerificationController::class,
 
 // Fallback dashboard (redirects to role dashboard)
 Route::middleware(['auth', 'verified'])->get('/dashboard', function () {
-    return redirect()->route(auth()->user()->getDashboardRoute());
+    $route = auth()->user()->getDashboardRoute();
+
+    return $route === 'profile.edit'
+        ? redirect()->route($route)->with('role_notice', 'Your account is waiting for an administrator to assign your role.')
+        : redirect()->route($route);
 })->name('dashboard');
 
 // ── PROFILE (from Breeze) ───────────────────────────────────

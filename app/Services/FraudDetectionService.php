@@ -4,7 +4,10 @@ namespace App\Services;
 
 use App\Models\Graduate;
 use App\Models\FraudFlag;
+use App\Mail\FraudFlagRaised;
+use App\Models\User;
 use App\Models\Verification;
+use Illuminate\Support\Facades\Mail;
 
 class FraudDetectionService
 {
@@ -65,11 +68,10 @@ class FraudDetectionService
         $existing = FraudFlag::where('graduate_id', $graduateId)
             ->where('flag_type', $type)
             ->open()
-            ->exists();
+            ->first();
 
         if ($existing) {
-            return FraudFlag::where('graduate_id', $graduateId)
-                ->where('flag_type', $type)->first();
+            return $existing;
         }
 
         $flag = FraudFlag::create([
@@ -86,11 +88,15 @@ class FraudDetectionService
             'fraud_flag_reason'    => $description,
         ]);
 
-        // Notify ministry admins (in-database notification)
-        // TODO: Add email notification here
         activity('fraud')
             ->withProperties(['flag_id' => $flag->id, 'type' => $type])
             ->log("Fraud flag created: {$type} for graduate #{$graduateId}");
+
+        // Email active Ministry admins (queued, so verification isn't slowed down)
+        $recipients = User::role('ministry-admin')->where('is_active', true)->pluck('email');
+        if ($recipients->isNotEmpty()) {
+            Mail::to($recipients->all())->queue(new FraudFlagRaised($flag));
+        }
 
         return $flag;
     }

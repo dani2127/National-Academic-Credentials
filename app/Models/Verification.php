@@ -34,4 +34,14 @@ class Verification extends Model
     {
         return $this->belongsTo(EmployerSubscription::class, 'subscription_id');
     }
+
+    /** Outcome for display: verified, invalid (found but not approved/revoked) or not_found. */
+    public function getResultAttribute(): string
+    {
+        return match (true) {
+            $this->was_valid => 'verified',
+            $this->was_found => 'invalid',
+            default          => 'not_found',
+        };
+    }
 }

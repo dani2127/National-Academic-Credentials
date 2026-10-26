@@ -80,10 +80,12 @@ class CredentialWorkflowService
                     $this->log($graduate, $actor, $action, $stage, $remarks);
                 });
 
+                // VP approval puts the record in the Ministry queue; the HEI admin sign-off is
+                // recorded but not required before the Ministry can act.
                 return match ($role) {
                     'hei-dean' => 'Graduate approved by Dean and forwarded to Vice President.',
-                    'hei-vp'   => 'Graduate approved by Vice President and forwarded to HEI Admin.',
-                    default    => 'Graduate approved by HEI Admin and forwarded to Ministry of Education.',
+                    'hei-vp'   => 'Graduate approved by Vice President and forwarded to the Ministry of Education.',
+                    default    => 'HEI Admin sign-off recorded. The record is with the Ministry of Education.',
                 };
             }
         }

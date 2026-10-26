@@ -29,6 +29,7 @@ class EmployerSubscription extends Model
         'expires_at',
         'monthly_quota',
         'quota_used',
+        'quota_reset_at',
         'price',
         'payment_reference',
         'last_payment_at',
@@ -39,6 +40,7 @@ class EmployerSubscription extends Model
         'starts_at' => 'datetime',
         'expires_at' => 'datetime',
         'last_payment_at' => 'datetime',
+        'quota_reset_at' => 'datetime',
         'monthly_quota' => 'integer',
         'quota_used' => 'integer',
         'price' => 'decimal:2',
@@ -171,7 +173,8 @@ class EmployerSubscription extends Model
      */
     public function getDaysUntilExpiryAttribute(): int
     {
-        return max(0, now()->diffInDays($this->expires_at, false));
+        // Carbon 3 returns a float here; round up so "expires in 0.5 days" shows as 1
+        return max(0, (int) ceil(now()->diffInDays($this->expires_at, false)));
     }
 
     /**
@@ -215,7 +218,13 @@ class EmployerSubscription extends Model
      */
     public function resetQuota(): void
     {
-        $this->update(['quota_used' => 0]);
+        $this->update(['quota_used' => 0, 'quota_reset_at' => now()]);
+    }
+
+    /** True when a month has passed since the quota was last reset (or since the subscription started). */
+    public function isQuotaResetDue(): bool
+    {
+        return ($this->quota_reset_at ?? $this->starts_at)->lte(now()->subMonth());
     }
 
     /**

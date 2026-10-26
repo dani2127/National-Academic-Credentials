@@ -27,7 +27,39 @@ class AuthenticationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        // No role yet → profile page (redirecting to /dashboard would loop)
+        $response->assertRedirect(route('profile.edit'));
+    }
+
+    public function test_role_users_land_on_their_dashboard(): void
+    {
+        $this->seed(\Database\Seeders\RolesAndPermissionsSeeder::class);
+        $dean = User::factory()->create();
+        $dean->assignRole('hei-dean');
+
+        $this->post('/login', ['email' => $dean->email, 'password' => 'password'])
+            ->assertRedirect(route('hei.dashboard'));
+
+        $this->get('/dashboard')->assertRedirect(route('hei.dashboard'));
+    }
+
+    public function test_deactivated_users_cannot_log_in(): void
+    {
+        $user = User::factory()->create(['is_active' => false]);
+
+        $this->post('/login', ['email' => $user->email, 'password' => 'password']);
+
+        $this->assertGuest();
+    }
+
+    public function test_deactivated_user_is_logged_out_on_next_request(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+        $user->update(['is_active' => false]);
+
+        $this->get('/profile')->assertRedirect(route('login'));
+        $this->assertGuest();
     }
 
     public function test_users_can_not_authenticate_with_invalid_password(): void

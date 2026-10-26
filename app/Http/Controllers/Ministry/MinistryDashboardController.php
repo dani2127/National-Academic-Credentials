@@ -38,9 +38,11 @@ class MinistryDashboardController extends Controller
     {
         return response()->json([
             'by_status' => Graduate::selectRaw('status, COUNT(*) as count')->groupBy('status')->pluck('count', 'status'),
-            'monthly'   => Graduate::selectRaw('MONTH(created_at) as month, COUNT(*) as count')
-                ->whereYear('created_at', now()->year)
-                ->groupBy('month')->pluck('count', 'month'),
+            // Grouped in PHP: MONTH() exists in MySQL but not SQLite
+            'monthly'   => Graduate::whereYear('created_at', now()->year)
+                ->pluck('created_at')
+                ->countBy(fn ($createdAt) => (int) $createdAt->format('n'))
+                ->sortKeys(),
             'by_institution' => Graduate::selectRaw('institution_id, COUNT(*) as count')
                 ->with('institution:id,short_name')
                 ->groupBy('institution_id')
