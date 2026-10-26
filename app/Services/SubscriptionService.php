@@ -178,7 +178,7 @@ class SubscriptionService
     /**
      * Cancel a subscription.
      */
-    public function cancelSubscription(EmployerSubscription $subscription, string $reason = null): void
+    public function cancelSubscription(EmployerSubscription $subscription, ?string $reason = null): void
     {
         $subscription->update([
             'status' => EmployerSubscription::STATUS_CANCELLED,
