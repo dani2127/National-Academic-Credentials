@@ -66,12 +66,19 @@ class Graduate extends Model
     const STATUS_MOE_APPROVED      = 'moe_approved';
     const STATUS_DEAN_REJECTED     = 'dean_rejected';
     const STATUS_VP_REJECTED       = 'vp_rejected';
+    const STATUS_HEI_REJECTED      = 'hei_rejected';
     const STATUS_MOE_REJECTED      = 'moe_rejected';
     const STATUS_REVOKED           = 'revoked';
 
     // Legacy constant for backward compatibility
     const STATUS_HEI_APPROVED      = 'vp_approved';
-    const STATUS_HEI_REJECTED      = 'dean_rejected';
+
+    const REJECTED_STATUSES = [
+        self::STATUS_DEAN_REJECTED,
+        self::STATUS_VP_REJECTED,
+        self::STATUS_HEI_REJECTED,
+        self::STATUS_MOE_REJECTED,
+    ];
 
     const STATUSES = [
         self::STATUS_PENDING           => 'Pending Dean Review',
@@ -80,6 +87,7 @@ class Graduate extends Model
         self::STATUS_MOE_APPROVED      => 'Verified & Approved',
         self::STATUS_DEAN_REJECTED     => 'Rejected by Dean',
         self::STATUS_VP_REJECTED       => 'Rejected by Vice President',
+        self::STATUS_HEI_REJECTED      => 'Rejected by HEI Admin',
         self::STATUS_MOE_REJECTED      => 'Rejected by Ministry',
         self::STATUS_REVOKED           => 'Revoked',
     ];
@@ -183,6 +191,7 @@ class Graduate extends Model
             self::STATUS_PENDING           => 'warning',
             self::STATUS_DEAN_REJECTED,
             self::STATUS_VP_REJECTED,
+            self::STATUS_HEI_REJECTED,
             self::STATUS_MOE_REJECTED      => 'danger',
             self::STATUS_REVOKED           => 'dark',
             default                        => 'secondary',

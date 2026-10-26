@@ -66,6 +66,11 @@ class MinistryDashboardController extends Controller
     {
         $request->validate(['remarks' => 'nullable|string|max:500']);
 
+        // Only records the HEI has fully approved; also stops re-approval issuing a new certificate number
+        if ($graduate->status !== Graduate::STATUS_VP_APPROVED) {
+            return back()->with('error', 'Only credentials approved by the institution can be approved by the Ministry.');
+        }
+
         // Generate certificate number
         $certNumber = $this->certService->generate($graduate);
         $graduate->update(['certificate_number' => $certNumber]);
@@ -106,14 +111,17 @@ class MinistryDashboardController extends Controller
             'ip_address'  => $request->ip(),
         ]);
 
-        // TODO: Send email notification to graduate
-
         return redirect()->route('ministry.credentials.pending')->with('success', "Credential for {$graduate->full_name} approved. Certificate: {$certNumber}");
     }
 
     public function reject(Request $request, Graduate $graduate)
     {
         $request->validate(['remarks' => 'required|string|max:500']);
+
+        // An issued credential is withdrawn with revoke, not reject
+        if ($graduate->status !== Graduate::STATUS_VP_APPROVED) {
+            return back()->with('error', 'Only credentials awaiting Ministry review can be rejected.');
+        }
 
         $graduate->update([
             'status'  => Graduate::STATUS_MOE_REJECTED,

@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             SuperAdminSeeder::class,
             DemoDataSeeder::class,
             ChatbotFaqSeeder::class,
+            SubscriptionPlanSeeder::class,
         ]);
     }
 }
