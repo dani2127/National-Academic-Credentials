@@ -10,6 +10,8 @@ use Illuminate\Support\Str;
 
 class PaymentService
 {
+    public function __construct(private SubscriptionService $subscriptions) {}
+
     /**
      * Process a bank transfer payment with proof upload.
      */
@@ -118,13 +120,7 @@ class PaymentService
         ?string $notes = null
     ): void {
         if ($approved) {
-            $payment->markAsCompleted($verifiedBy);
-            
-            // Activate the subscription
-            $subscription = $payment->subscription;
-            if ($subscription->status === EmployerSubscription::STATUS_PENDING) {
-                $subscription->activate();
-            }
+            $this->subscriptions->completePayment($payment, $verifiedBy);
 
             activity()
                 ->performedOn($payment)
@@ -240,15 +236,17 @@ class PaymentService
      */
     public function getPaymentInstructions(string $paymentMethod): array
     {
+        $accounts = config('nacvs.payment_accounts');
+
         return match($paymentMethod) {
             SubscriptionPayment::METHOD_BANK_TRANSFER => [
                 'title' => 'Bank Transfer Instructions',
                 'steps' => [
                     'Transfer the amount to:',
-                    'Bank: Commercial Bank of Ethiopia',
-                    'Account Name: Ministry of Education - NACVS',
-                    'Account Number: 1000123456789',
-                    'Branch: Main Branch, Addis Ababa',
+                    "Bank: {$accounts['bank_name']}",
+                    "Account Name: {$accounts['bank_account_name']}",
+                    "Account Number: {$accounts['bank_account']}",
+                    "Branch: {$accounts['bank_branch']}",
                     'After payment, upload the bank receipt as proof',
                 ],
             ],
@@ -257,7 +255,7 @@ class PaymentService
                 'steps' => [
                     'Open your TeleBirr app',
                     'Select "Pay Merchant"',
-                    'Enter merchant code: NACVS2024',
+                    "Enter merchant code: {$accounts['telebirr_merchant']}",
                     'Enter the payment amount',
                     'Confirm and complete the payment',
                 ],
@@ -267,7 +265,7 @@ class PaymentService
                 'steps' => [
                     'Open CBE Birr app',
                     'Select "Pay to Merchant"',
-                    'Search for "NACVS - Ministry of Education"',
+                    "Search for \"{$accounts['cbe_birr_merchant']}\"",
                     'Enter payment amount',
                     'Confirm transaction with your PIN',
                 ],
@@ -277,7 +275,7 @@ class PaymentService
                 'steps' => [
                     'Dial *185#',
                     'Select "Pay Bill"',
-                    'Enter Business Number: 888777',
+                    "Enter Business Number: {$accounts['mpesa_business']}",
                     'Enter Account Number: Your Email',
                     'Enter Amount',
                     'Enter M-Pesa PIN and confirm',

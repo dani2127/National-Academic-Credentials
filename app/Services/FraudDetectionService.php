@@ -5,12 +5,10 @@ namespace App\Services;
 use App\Models\Graduate;
 use App\Models\FraudFlag;
 use App\Models\Verification;
-use App\Models\User;
-use Illuminate\Support\Facades\Notification;
 
 class FraudDetectionService
 {
-    const LOOKUP_THRESHOLD = 5; // per hour per certificate
+    public function __construct(private SystemSettings $settings) {}
 
     /**
      * Run fraud checks after every public verification.
@@ -22,7 +20,8 @@ class FraudDetectionService
             ->where('created_at', '>=', now()->subHour())
             ->count();
 
-        if ($recentCount >= self::LOOKUP_THRESHOLD) {
+        // Lookups per certificate per hour (Admin → Settings, default NACVS_FRAUD_THRESHOLD)
+        if ($recentCount >= $this->settings->int('fraud_lookup_threshold')) {
             $graduate = Graduate::where('certificate_number', $query)
                 ->orWhere('fayda_national_id', $query)->first();
 
@@ -65,7 +64,7 @@ class FraudDetectionService
         // Don't duplicate open flags of same type
         $existing = FraudFlag::where('graduate_id', $graduateId)
             ->where('flag_type', $type)
-            ->where('status', 'open')
+            ->open()
             ->exists();
 
         if ($existing) {
@@ -78,7 +77,7 @@ class FraudDetectionService
             'flagged_by'  => null, // null = system automated
             'flag_type'   => $type,
             'description' => $description,
-            'status'      => 'open',
+            'status'      => FraudFlag::STATUS_OPEN,
         ]);
 
         // Mark graduate as flagged

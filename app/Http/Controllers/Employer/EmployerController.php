@@ -6,12 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Graduate;
 use App\Models\Verification;
 use App\Services\SubscriptionService;
+use App\Services\SystemSettings;
 use Illuminate\Http\Request;
 
 class EmployerController extends Controller
 {
     public function __construct(
-        private SubscriptionService $subscriptionService
+        private SubscriptionService $subscriptionService,
+        private SystemSettings $settings
     ) {}
 
     public function index()
@@ -82,9 +84,10 @@ class EmployerController extends Controller
         $allRows = \Maatwebsite\Excel\Facades\Excel::toArray([], $request->file('file'));
         $rowCount = count($allRows[0] ?? []) - 1; // Subtract header row
 
-        // Check row limit
-        if ($rowCount > config('nacvs.max_bulk', 500)) {
-            return back()->withErrors(['file' => __('Bulk file exceeds the 500 row limit.')]);
+        // Check row limit (Admin → Settings, default NACVS_MAX_BULK)
+        $maxRows = $this->settings->int('max_bulk_records');
+        if ($rowCount > $maxRows) {
+            return back()->withErrors(['file' => __('Bulk file exceeds the :max row limit.', ['max' => $maxRows])]);
         }
 
         // Check if user has enough quota

@@ -19,6 +19,18 @@ return [
     // Number of days a certificate email download link remains valid
     'certificate_download_expiry_days' => env('NACVS_CERTIFICATE_DOWNLOAD_EXPIRY_DAYS', 7),
 
+    // Where employers send manual (non-Chapa) payments. Shown on the payment
+    // instructions page — set the real values in .env before going live.
+    'payment_accounts' => [
+        'bank_name'          => env('NACVS_BANK_NAME', 'Commercial Bank of Ethiopia'),
+        'bank_account_name'  => env('NACVS_BANK_ACCOUNT_NAME', 'Ministry of Education - NACVS'),
+        'bank_account'       => env('NACVS_BANK_ACCOUNT', '1000123456789'),
+        'bank_branch'        => env('NACVS_BANK_BRANCH', 'Main Branch, Addis Ababa'),
+        'telebirr_merchant'  => env('NACVS_TELEBIRR_MERCHANT', 'NACVS2024'),
+        'cbe_birr_merchant'  => env('NACVS_CBE_BIRR_MERCHANT', 'NACVS - Ministry of Education'),
+        'mpesa_business'     => env('NACVS_MPESA_BUSINESS', '888777'),
+    ],
+
     // Official system name
     'name'    => env('NACVS_NAME', 'National Academic Credentials Verification System'),
     'acronym' => 'NACVS',

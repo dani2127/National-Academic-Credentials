@@ -7,6 +7,8 @@ use App\Models\HigherEducationInstitution;
 
 class CertificateNumberService
 {
+    public function __construct(private SystemSettings $settings) {}
+
     /**
      * Generate a unique certificate number.
      * Format: ETH-{YEAR}-{HEI_SHORT}-{PADDED_SEQUENCE}
@@ -14,7 +16,7 @@ class CertificateNumberService
      */
     public function generate(Graduate $graduate): string
     {
-        $prefix     = config('nacvs.cert_prefix', 'ETH');
+        $prefix     = $this->settings->get('cert_prefix') ?: 'ETH';
         $year       = $graduate->graduation_year ?? now()->year;
         $heiCode    = $graduate->institution->short_name ?? 'ETH';
 

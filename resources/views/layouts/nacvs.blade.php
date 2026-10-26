@@ -502,7 +502,7 @@
             <a href="{{ route('ministry.fraud') }}" class="nacvs-nav-link {{ request()->routeIs('ministry.fraud') ? 'active' : '' }}" onclick="closeSidebar()">
                 <i class="bi bi-shield-exclamation"></i>
                 <span>Fraud Flags</span>
-                @php $fraud = \App\Models\FraudFlag::where('status','open')->count() @endphp
+                @php $fraud = \App\Models\FraudFlag::open()->count() @endphp
                 @if($fraud > 0)<span class="badge bg-danger ms-auto">{{ $fraud }}</span>@endif
             </a>
             <a href="{{ route('ministry.analytics') }}" class="nacvs-nav-link {{ request()->routeIs('ministry.analytics') ? 'active' : '' }}" onclick="closeSidebar()">

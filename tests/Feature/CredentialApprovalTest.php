@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Mail\CertificateIssued;
 use App\Models\Graduate;
+use App\Services\PdfService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use RuntimeException;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Tests\Concerns\CreatesNacvsData;
@@ -112,6 +114,58 @@ class CredentialApprovalTest extends TestCase
             ->assertSessionHas('error');
 
         $this->assertSame(Graduate::STATUS_VP_APPROVED, $graduate->fresh()->status);
+    }
+
+    public function test_failed_pdf_generation_leaves_the_record_untouched(): void
+    {
+        $graduate = $this->makeGraduate($this->makeInstitution(), ['status' => Graduate::STATUS_VP_APPROVED]);
+        $this->mock(PdfService::class)->shouldReceive('generateCertificate')->andThrow(new RuntimeException('PDF engine down'));
+
+        $this->withoutExceptionHandling();
+        try {
+            $this->actingAs($this->makeUser('ministry-admin'))
+                ->post(route('ministry.credentials.approve', $graduate));
+            $this->fail('Expected the PDF failure to surface');
+        } catch (RuntimeException $e) {
+            $this->assertSame('PDF engine down', $e->getMessage());
+        }
+
+        $graduate->refresh();
+        $this->assertSame(Graduate::STATUS_VP_APPROVED, $graduate->status);
+        $this->assertNull($graduate->certificate_number);
+        $this->assertNull($graduate->qr_code_path);
+        $this->assertEmpty(Storage::disk('local')->allFiles());
+        Mail::assertNothingQueued();
+    }
+
+    public function test_approved_credential_cannot_be_edited(): void
+    {
+        $hei = $this->makeInstitution();
+        $graduate = $this->makeGraduate($hei, ['status' => Graduate::STATUS_MOE_APPROVED]);
+        $registrar = $this->makeUser('hei-registrar', $hei);
+
+        $this->actingAs($registrar)->get(route('hei.graduates.edit', $graduate))->assertForbidden();
+        $this->actingAs($registrar)->put(route('hei.graduates.update', $graduate), [
+            'first_name' => 'Changed', 'last_name' => 'Kebede', 'program_name' => 'CS',
+            'field_of_study' => 'Computing', 'degree_type' => 'BSc',
+            'graduation_year' => '2025', 'graduation_date' => '2025-07-01',
+        ])->assertForbidden();
+
+        $this->assertSame('Abebe', $graduate->fresh()->first_name);
+    }
+
+    public function test_only_issued_credentials_can_be_revoked(): void
+    {
+        $hei = $this->makeInstitution();
+        $pending = $this->makeGraduate($hei);
+        $issued = $this->makeGraduate($hei, ['status' => Graduate::STATUS_MOE_APPROVED, 'certificate_number' => 'ETH-2025-TU-000003']);
+        $ministry = $this->makeUser('ministry-admin');
+
+        $this->actingAs($ministry)->post(route('ministry.credentials.revoke', $pending), ['remarks' => 'x'])->assertSessionHas('error');
+        $this->actingAs($ministry)->post(route('ministry.credentials.revoke', $issued), ['remarks' => 'Forged'])->assertSessionHas('success');
+
+        $this->assertSame(Graduate::STATUS_PENDING, $pending->fresh()->status);
+        $this->assertSame(Graduate::STATUS_REVOKED, $issued->fresh()->status);
     }
 
     public function test_staff_cannot_act_on_another_institutions_graduate(): void

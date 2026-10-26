@@ -38,9 +38,12 @@ return [
     // Chatbot AI layer (ChatbotService::askGroq)
     'groq' => [
         'api_key' => env('GROQ_API_KEY'),
+        'url'     => env('GROQ_API_URL', 'https://api.groq.com/openai/v1/chat/completions'),
+        'model'   => env('GROQ_MODEL', 'llama-3.1-8b-instant'),
     ],
 
     'chapa' => [
+        'base_url' => env('CHAPA_BASE_URL', 'https://api.chapa.co/v1'),
         'secret_key' => env('CHAPA_SECRET_KEY'),
         'public_key' => env('CHAPA_PUBLIC_KEY'),
         'webhook_secret' => env('CHAPA_WEBHOOK_SECRET'),
