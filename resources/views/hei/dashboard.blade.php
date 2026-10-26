@@ -1,9 +1,8 @@
 @extends('layouts.nacvs')
 
 @section('title', 'HEI Dashboard')
-@section('page-title')
-    🏛️ HEI Portal — {{ $institution?->name ?? 'My Institution' }}
-@endsection
+@section('page-title', __('HEI Portal') . ' — ' . ($institution?->name ?? __('My Institution')))
+@section('page-icon', 'bank')
 @section('breadcrumb')
     <li class="breadcrumb-item active">HEI Dashboard</li>
 @endsection
@@ -11,22 +10,22 @@
 @section('content')
 
 @if(!$institution)
-    <div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-2"></i>
+    <div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>
         You are not assigned to any institution. Contact your super admin.
     </div>
 @else
 
 {{-- Institution Banner --}}
-<div class="nacvs-card mb-4 p-4" style="background:linear-gradient(135deg,#0a3d62,#1a6ea8);">
-    <div class="d-flex align-items-center gap-3">
-        <div style="width:56px;height:56px;border-radius:12px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:1.8rem;">🏛️</div>
-        <div>
-            <h5 class="text-white mb-0 fw-700">{{ $institution->name }}</h5>
+<div class="nacvs-banner mb-4 p-4">
+    <div class="d-flex align-items-center flex-wrap gap-3">
+        <div class="banner-icon" aria-hidden="true"><i class="bi bi-bank"></i></div>
+        <div class="flex-grow-1">
+            <h2 class="h5 text-white mb-0 fw-bold">{{ $institution->name }}</h2>
             <small class="text-white-50">{{ $institution->region }} · {{ $institution->city }} · <strong class="text-white">{{ $institution->short_name }}</strong></small>
         </div>
-        <div class="ms-auto">
-            <a href="{{ route('hei.graduates.create') }}" class="btn btn-warning fw-600">
-                <i class="bi bi-plus-circle me-1"></i> Add Graduate
+        <div>
+            <a href="{{ route('hei.graduates.create') }}" class="btn btn-warning fw-semibold">
+                <i class="bi bi-plus-circle me-1" aria-hidden="true"></i> Add Graduate
             </a>
         </div>
     </div>
@@ -51,11 +50,11 @@
 {{-- Recent Graduates Table --}}
 <div class="nacvs-table">
     <div class="table-header">
-        <h6><i class="bi bi-mortarboard me-2"></i>Recent Graduate Submissions</h6>
+        <h6><i class="bi bi-mortarboard me-2" aria-hidden="true"></i>Recent Graduate Submissions</h6>
         <a href="{{ route('hei.graduates.index') }}" class="btn btn-sm btn-primary">View All</a>
     </div>
     <div class="table-responsive">
-        <table class="table table-hover">
+        <table class="table table-hover table-stack">
             <thead>
                 <tr>
                     <th>Name</th>
@@ -70,26 +69,26 @@
             <tbody>
                 @forelse($recentGraduates as $g)
                 <tr>
-                    <td>
-                        <div class="fw-600">{{ $g->full_name }}</div>
+                    <td data-label="Name">
+                        <div class="fw-semibold">{{ $g->full_name }}</div>
                         <small class="text-muted">{{ $g->student_id_number }}</small>
                     </td>
-                    <td>{{ Str::limit($g->program_name, 25) }}</td>
-                    <td>{{ $g->degree_type }}</td>
-                    <td>{{ $g->graduation_year }}</td>
-                    <td>
+                    <td data-label="Program">{{ Str::limit($g->program_name, 25) }}</td>
+                    <td data-label="Degree">{{ $g->degree_type }}</td>
+                    <td data-label="Year">{{ $g->graduation_year }}</td>
+                    <td data-label="Status">
                         <x-status-badge :for="$g" class="rounded-pill badge-status" />
                     </td>
-                    <td><small class="text-muted">{{ $g->created_at->diffForHumans() }}</small></td>
-                    <td>
+                    <td data-label="Submitted"><small class="text-muted">{{ $g->created_at->diffForHumans() }}</small></td>
+                    <td data-label="Action">
                         <a href="{{ route('hei.graduates.show', $g) }}" class="btn btn-sm btn-outline-secondary">
-                            <i class="bi bi-eye"></i>
+                            <i class="bi bi-eye" aria-hidden="true"></i>
                         </a>
                     </td>
                 </tr>
                 @empty
                 <tr><td colspan="7" class="text-center py-5 text-muted">
-                    <i class="bi bi-mortarboard fs-1 d-block mb-2 opacity-25"></i>
+                    <i class="bi bi-mortarboard fs-1 d-block mb-2 opacity-25" aria-hidden="true"></i>
                     No graduates submitted yet.
                     <a href="{{ route('hei.graduates.create') }}" class="d-block mt-2 btn btn-sm btn-primary">Add First Graduate</a>
                 </td></tr>

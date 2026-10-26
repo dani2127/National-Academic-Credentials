@@ -2,6 +2,7 @@
 
 @section('title', __('nacvs.renew_subscription'))
 @section('page-title', __('nacvs.renew_subscription'))
+@section('page-icon', 'arrow-repeat')
 
 @section('breadcrumb')
 <li class="breadcrumb-item"><a href="{{ route('employer.dashboard') }}">{{ __('nacvs.dashboard') }}</a></li>
@@ -25,7 +26,7 @@
                 <form action="{{ route('employer.subscriptions.renew.process') }}" method="POST">
                     @csrf
                     <div class="mb-4">
-                        <label class="form-label fw-bold">{{ __('nacvs.choose_payment_method') }}</label>
+                        <p class="form-label fw-bold" id="payment-method-label">{{ __('nacvs.choose_payment_method') }}</p>
                         @php($chapaEnabled = app(\App\Services\ChapaService::class)->isConfigured())
                         <div class="row g-3">
                             @if($chapaEnabled)
@@ -34,7 +35,7 @@
                                     <div class="card-body">
                                         <input class="form-check-input" type="radio" name="payment_method" id="chapa" value="chapa" checked>
                                         <label class="form-check-label" for="chapa">
-                                            <i class="bi bi-lightning-charge-fill text-success"></i> <strong>{{ __('Pay online with Chapa') }}</strong>
+                                            <i class="bi bi-lightning-charge-fill text-success" aria-hidden="true"></i> <strong>{{ __('Pay online with Chapa') }}</strong>
                                             <span class="badge bg-success ms-1">{{ __('Instant activation') }}</span>
                                         </label>
                                     </div>
@@ -46,7 +47,7 @@
                                     <div class="card-body">
                                         <input class="form-check-input" type="radio" name="payment_method" id="bank_transfer" value="bank_transfer" @checked(!$chapaEnabled)>
                                         <label class="form-check-label" for="bank_transfer">
-                                            <i class="bi bi-bank"></i> <strong>{{ __('nacvs.bank_transfer') }}</strong>
+                                            <i class="bi bi-bank" aria-hidden="true"></i> <strong>{{ __('nacvs.bank_transfer') }}</strong>
                                         </label>
                                     </div>
                                 </div>
@@ -56,7 +57,7 @@
                                     <div class="card-body">
                                         <input class="form-check-input" type="radio" name="payment_method" id="telebirr" value="telebirr">
                                         <label class="form-check-label" for="telebirr">
-                                            <i class="bi bi-phone"></i> <strong>{{ __('nacvs.telebirr') }}</strong>
+                                            <i class="bi bi-phone" aria-hidden="true"></i> <strong>{{ __('nacvs.telebirr') }}</strong>
                                         </label>
                                     </div>
                                 </div>
@@ -66,7 +67,7 @@
                                     <div class="card-body">
                                         <input class="form-check-input" type="radio" name="payment_method" id="cbe_birr" value="cbe_birr">
                                         <label class="form-check-label" for="cbe_birr">
-                                            <i class="bi bi-wallet2"></i> <strong>{{ __('nacvs.cbe_birr') }}</strong>
+                                            <i class="bi bi-wallet2" aria-hidden="true"></i> <strong>{{ __('nacvs.cbe_birr') }}</strong>
                                         </label>
                                     </div>
                                 </div>
@@ -76,7 +77,7 @@
                                     <div class="card-body">
                                         <input class="form-check-input" type="radio" name="payment_method" id="mpesa" value="mpesa">
                                         <label class="form-check-label" for="mpesa">
-                                            <i class="bi bi-phone-fill"></i> <strong>{{ __('nacvs.mpesa') }}</strong>
+                                            <i class="bi bi-phone-fill" aria-hidden="true"></i> <strong>{{ __('nacvs.mpesa') }}</strong>
                                         </label>
                                     </div>
                                 </div>
@@ -87,7 +88,7 @@
                     <div class="d-flex justify-content-between">
                         <a href="{{ route('employer.subscriptions.current') }}" class="btn btn-outline-secondary">{{ __('nacvs.cancel') }}</a>
                         <button type="submit" class="btn btn-success btn-lg">
-                            <i class="bi bi-arrow-clockwise"></i> {{ __('nacvs.renew_now') }}
+                            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ __('nacvs.renew_now') }}
                         </button>
                     </div>
                 </form>

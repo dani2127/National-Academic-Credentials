@@ -2,6 +2,7 @@
 
 @section('title', __('nacvs.usage_history'))
 @section('page-title', __('nacvs.usage_history'))
+@section('page-icon', 'clock-history')
 
 @section('breadcrumb')
 <li class="breadcrumb-item"><a href="{{ route('employer.dashboard') }}">{{ __('nacvs.dashboard') }}</a></li>
@@ -33,7 +34,7 @@
     <div class="card-body">
         @if($usageLogs->count() > 0)
         <div class="table-responsive">
-            <table class="table table-sm table-hover">
+            <table class="table table-sm table-hover table-stack">
                 <thead class="table-light">
                     <tr>
                         <th>{{ __('nacvs.date') }}</th>
@@ -45,10 +46,10 @@
                 <tbody>
                     @foreach($usageLogs as $log)
                     <tr>
-                        <td>{{ $log->created_at->format('M d, Y H:i') }}</td>
-                        <td><span class="badge bg-info">{{ $log->action_type_label }}</span></td>
-                        <td>{{ $log->credits_used }}</td>
-                        <td class="text-muted small">
+                        <td data-label="{{ __('nacvs.date') }}">{{ $log->created_at->format('M d, Y H:i') }}</td>
+                        <td data-label="{{ __('nacvs.action_type') }}"><span class="badge bg-info">{{ $log->action_type_label }}</span></td>
+                        <td data-label="{{ __('nacvs.credits_used') }}">{{ $log->credits_used }}</td>
+                        <td data-label="{{ __('nacvs.details') }}" class="text-muted small">
                             @if($log->verification_id)
                             {{ __('nacvs.verification_id') }}: {{ $log->verification_id }}
                             @elseif($log->bulk_verification_id)

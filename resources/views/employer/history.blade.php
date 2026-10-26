@@ -1,7 +1,8 @@
 @extends('layouts.nacvs')
 
 @section('title', __('Bulk Verification History'))
-@section('page-title', '📊 ' . __('Bulk Verification History'))
+@section('page-title', __('Bulk Verification History'))
+@section('page-icon', 'bar-chart-line')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('employer.dashboard') }}">{{ __('Dashboard') }}</a></li>
     <li class="breadcrumb-item"><a href="{{ route('employer.verify') }}">{{ __('Verify') }}</a></li>
@@ -12,17 +13,17 @@
 
 <div class="mb-3">
     <a href="{{ route('employer.verify') }}" class="btn btn-outline-primary">
-        <i class="bi bi-arrow-left me-2"></i>{{ __('← Back to Verify') }}
+        <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{{ __('← Back to Verify') }}
     </a>
 </div>
 
 <div class="nacvs-table">
     <div class="table-header">
-        <h6><i class="bi bi-clock-history me-2"></i>{{ __('Bulk Verification History') }}</h6>
+        <h6><i class="bi bi-clock-history me-2" aria-hidden="true"></i>{{ __('Bulk Verification History') }}</h6>
         <span class="badge bg-info text-dark">{{ $uploads->total() }} {{ __('total') }}</span>
     </div>
     <div class="table-responsive">
-        <table class="table table-hover">
+        <table class="table table-hover table-stack">
             <thead>
                 <tr>
                     <th>{{ __('Original Filename') }}</th>
@@ -38,27 +39,27 @@
             <tbody>
                 @forelse($uploads as $upload)
                     <tr>
-                        <td>
-                            <div class="fw-600">{{ $upload->original_filename }}</div>
+                        <td data-label="{{ __('Original Filename') }}">
+                            <div class="fw-semibold">{{ $upload->original_filename }}</div>
                             <small class="text-muted">#{{ $upload->id }}</small>
                         </td>
-                        <td>{{ $upload->created_at->format('M d, Y H:i') }}</td>
-                        <td>{{ $upload->total_records ?? 0 }}</td>
-                        <td>
+                        <td data-label="{{ __('Uploaded At') }}">{{ $upload->created_at->format('M d, Y H:i') }}</td>
+                        <td data-label="{{ __('Total Records') }}">{{ $upload->total_records ?? 0 }}</td>
+                        <td data-label="{{ __('Found') }}">
                             @if($upload->found_count !== null)
                                 <span class="badge bg-success">{{ $upload->found_count }}</span>
                             @else
                                 —
                             @endif
                         </td>
-                        <td>
+                        <td data-label="{{ __('Not Found') }}">
                             @if($upload->not_found_count !== null)
                                 <span class="badge bg-secondary">{{ $upload->not_found_count }}</span>
                             @else
                                 —
                             @endif
                         </td>
-                        <td>
+                        <td data-label="{{ __('Success Rate') }}">
                             @if($upload->status === 'completed' && $upload->total_records > 0)
                                 @php
                                     $rate = round(($upload->found_count / $upload->total_records) * 100);
@@ -69,7 +70,7 @@
                                 —
                             @endif
                         </td>
-                        <td>
+                        <td data-label="{{ __('Status') }}">
                             @if($upload->status === 'completed')
                                 <span class="badge bg-success">{{ __('Completed') }}</span>
                             @elseif($upload->status === 'processing')
@@ -86,10 +87,10 @@
                                 <span class="badge bg-secondary">{{ ucfirst($upload->status) }}</span>
                             @endif
                         </td>
-                        <td>
+                        <td data-label="{{ __('Actions') }}">
                             @if($upload->status === 'completed' && $upload->result_file_path)
                                 <a href="{{ route('employer.verify.download', $upload) }}" class="btn btn-sm btn-success">
-                                    <i class="bi bi-download me-1"></i>{{ __('Download Results') }}
+                                    <i class="bi bi-download me-1" aria-hidden="true"></i>{{ __('Download Results') }}
                                 </a>
                             @elseif($upload->status === 'processing')
                                 <button class="btn btn-sm btn-secondary" disabled>
@@ -103,7 +104,7 @@
                 @empty
                     <tr>
                         <td colspan="8" class="text-center py-5 text-muted">
-                            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                            <i class="bi bi-inbox fs-1 d-block mb-2" aria-hidden="true"></i>
                             {{ __('No bulk uploads yet.') }}
                             <div class="mt-2">
                                 <a href="{{ route('employer.verify') }}" class="btn btn-sm btn-primary">

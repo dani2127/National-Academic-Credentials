@@ -1,6 +1,7 @@
 @extends('layouts.nacvs')
 @section('title', 'Report a Data Error')
-@section('page-title', '🚩 Report a Credential Error')
+@section('page-title', __('Report a Credential Error'))
+@section('page-icon', 'flag')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('graduate.dashboard') }}">My Credential</a></li>
     <li class="breadcrumb-item active">Report Error</li>
@@ -10,17 +11,17 @@
 <div class="row justify-content-center">
     <div class="col-md-7">
         <div class="nacvs-card">
-            <div class="card-header"><i class="bi bi-flag me-2 text-danger"></i>Report a Data Error</div>
+            <div class="card-header"><i class="bi bi-flag me-2 text-danger" aria-hidden="true"></i>Report a Data Error</div>
             <div class="card-body p-4">
                 <div class="alert alert-info mb-4">
-                    <i class="bi bi-info-circle me-2"></i>
+                    <i class="bi bi-info-circle me-2" aria-hidden="true"></i>
                     Use this form to report incorrect information on your credential (e.g. wrong name spelling, wrong CGPA, wrong graduation date).
                 </div>
                 <form method="POST" action="{{ route('graduate.errors.store') }}">
                     @csrf
                     <div class="mb-3">
-                        <label class="form-label fw-600">Which field is incorrect? <span class="text-danger">*</span></label>
-                        <select name="field_name" class="form-select @error('field_name') is-invalid @enderror" required>
+                        <label for="field-field-name" class="form-label fw-semibold">Which field is incorrect? <span class="text-danger">*</span></label>
+                        <select id="field-field-name" name="field_name" class="form-select @error('field_name') is-invalid @enderror" required>
                             <option value="">— Select the incorrect field —</option>
                             <option value="first_name">First Name</option>
                             <option value="last_name">Father's Name</option>
@@ -39,25 +40,25 @@
                         @error('field_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-600">Current Incorrect Value</label>
-                        <input type="text" name="current_value" class="form-control" placeholder="What is currently shown (incorrect)">
+                        <label for="field-current-value" class="form-label fw-semibold">Current Incorrect Value</label>
+                        <input id="field-current-value" type="text" name="current_value" class="form-control" placeholder="What is currently shown (incorrect)">
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-600">Correct Value <span class="text-danger">*</span></label>
-                        <input type="text" name="correct_value" class="form-control @error('correct_value') is-invalid @enderror"
+                        <label for="field-correct-value" class="form-label fw-semibold">Correct Value <span class="text-danger">*</span></label>
+                        <input id="field-correct-value" type="text" name="correct_value" class="form-control @error('correct_value') is-invalid @enderror"
                             placeholder="What it should say (correct)" required>
                         @error('correct_value')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
                     <div class="mb-4">
-                        <label class="form-label fw-600">Explanation <span class="text-danger">*</span></label>
-                        <textarea name="description" rows="4" class="form-control @error('description') is-invalid @enderror"
+                        <label for="field-description" class="form-label fw-semibold">Explanation <span class="text-danger">*</span></label>
+                        <textarea id="field-description" name="description" rows="4" class="form-control @error('description') is-invalid @enderror"
                             placeholder="Explain why this value is incorrect and provide any supporting evidence..." required></textarea>
                         @error('description')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
                     <div class="d-flex gap-3">
                         <a href="{{ route('graduate.dashboard') }}" class="btn btn-outline-secondary flex-fill">Cancel</a>
                         <button type="submit" class="btn btn-danger flex-fill">
-                            <i class="bi bi-flag me-2"></i>Submit Error Report
+                            <i class="bi bi-flag me-2" aria-hidden="true"></i>Submit Error Report
                         </button>
                     </div>
                 </form>

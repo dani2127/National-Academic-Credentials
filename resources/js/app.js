@@ -5,6 +5,7 @@
 import * as bootstrap from 'bootstrap';
 import Alpine from 'alpinejs';
 
+import { initTheme } from './theme';
 import { initLayout } from './layout';
 import { initChatWidget } from './components/chat-widget';
 
@@ -14,5 +15,6 @@ window.bootstrap = bootstrap;
 window.Alpine = Alpine;
 Alpine.start();
 
+initTheme();
 initLayout();
 initChatWidget();

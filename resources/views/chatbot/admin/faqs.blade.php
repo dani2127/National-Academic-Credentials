@@ -1,6 +1,7 @@
 @extends('layouts.nacvs')
 @section('title', 'Knowledge Base')
-@section('page-title', '📚 Knowledge Base (FAQ Manager)')
+@section('page-title', __('Knowledge Base (FAQ Manager)'))
+@section('page-icon', 'book')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('chatbot.admin.dashboard') }}">Chatbot</a></li>
     <li class="breadcrumb-item active">FAQs</li>
@@ -10,14 +11,14 @@
 
 {{-- Add New FAQ --}}
 <div class="nacvs-card mb-4">
-    <div class="card-header"><h6 class="mb-0">➕ Add New FAQ Entry</h6></div>
+    <div class="card-header"><h6 class="mb-0"><i class="bi bi-plus-circle me-2" aria-hidden="true"></i>Add New FAQ Entry</h6></div>
     <div class="card-body">
         <form method="POST" action="{{ route('chatbot.admin.faqs.store') }}">
             @csrf
             <div class="row g-3">
                 <div class="col-md-3">
-                    <label class="form-label fw-600">Category</label>
-                    <select name="category" class="form-select" required>
+                    <label for="field-category" class="form-label fw-semibold">Category</label>
+                    <select id="field-category" name="category" class="form-select" required>
                         <option value="verification">Verification Process</option>
                         <option value="submission">Credential Submission</option>
                         <option value="process">Approval Process</option>
@@ -27,26 +28,26 @@
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label fw-600">Language</label>
-                    <select name="language" class="form-select" required>
+                    <label for="field-language" class="form-label fw-semibold">Language</label>
+                    <select id="field-language" name="language" class="form-select" required>
                         <option value="en">English</option>
                         <option value="am">አማርኛ</option>
                     </select>
                 </div>
                 <div class="col-md-7">
-                    <label class="form-label fw-600">Keywords <span class="text-muted">(comma-separated trigger words)</span></label>
-                    <input type="text" name="keywords" class="form-control" placeholder="e.g. verify, check certificate, how to verify" required>
+                    <label for="field-keywords" class="form-label fw-semibold">Keywords <span class="text-muted">(comma-separated trigger words)</span></label>
+                    <input id="field-keywords" type="text" name="keywords" class="form-control" placeholder="e.g. verify, check certificate, how to verify" required>
                 </div>
                 <div class="col-md-12">
-                    <label class="form-label fw-600">Question</label>
-                    <input type="text" name="question" class="form-control" placeholder="How do I verify a certificate?" required>
+                    <label for="field-question" class="form-label fw-semibold">Question</label>
+                    <input id="field-question" type="text" name="question" class="form-control" placeholder="How do I verify a certificate?" required>
                 </div>
                 <div class="col-md-12">
-                    <label class="form-label fw-600">Answer <span class="text-muted">(supports **bold** and `code` markdown)</span></label>
-                    <textarea name="answer" class="form-control" rows="3" placeholder="Write the answer the bot should give..." required></textarea>
+                    <label for="field-answer" class="form-label fw-semibold">Answer <span class="text-muted">(supports **bold** and `code` markdown)</span></label>
+                    <textarea id="field-answer" name="answer" class="form-control" rows="3" placeholder="Write the answer the bot should give..." required></textarea>
                 </div>
                 <div class="col-md-12 text-end">
-                    <button type="submit" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i> Add to Knowledge Base</button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-plus-circle me-1" aria-hidden="true"></i> Add to Knowledge Base</button>
                 </div>
             </div>
         </form>
@@ -56,11 +57,11 @@
 {{-- Existing FAQs --}}
 <div class="nacvs-card">
     <div class="card-header d-flex justify-content-between align-items-center">
-        <h6 class="mb-0">📋 All FAQ Entries ({{ $faqs->total() }})</h6>
+        <h6 class="mb-0"><i class="bi bi-journal-text me-2" aria-hidden="true"></i>All FAQ Entries ({{ $faqs->total() }})</h6>
     </div>
     <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-sm mb-0">
+            <table class="table table-sm mb-0 table-stack">
                 <thead>
                     <tr>
                         <th style="width:100px;">Category</th>
@@ -74,25 +75,25 @@
                 <tbody>
                     @forelse($faqs as $faq)
                     <tr>
-                        <td><span class="badge bg-secondary">{{ $faq->category }}</span></td>
-                        <td>{{ strtoupper($faq->language) }}</td>
-                        <td style="max-width:300px;" class="text-truncate" title="{{ $faq->question }}">{{ $faq->question }}</td>
-                        <td><span class="badge bg-primary rounded-pill">{{ $faq->use_count }}</span></td>
-                        <td>
+                        <td data-label="Category"><span class="badge bg-secondary">{{ $faq->category }}</span></td>
+                        <td data-label="Lang">{{ strtoupper($faq->language) }}</td>
+                        <td data-label="Question" style="max-width:300px;" class="text-truncate" title="{{ $faq->question }}">{{ $faq->question }}</td>
+                        <td data-label="Uses"><span class="badge bg-primary rounded-pill">{{ $faq->use_count }}</span></td>
+                        <td data-label="Active">
                             <form method="POST" action="{{ route('chatbot.admin.faqs.update', $faq) }}" class="d-inline">
                                 @csrf @method('PATCH')
                                 <input type="hidden" name="question" value="{{ $faq->question }}">
                                 <input type="hidden" name="answer" value="{{ $faq->answer }}">
                                 <input type="hidden" name="is_active" value="{{ $faq->is_active ? '0' : '1' }}">
                                 <button type="submit" class="btn btn-sm {{ $faq->is_active ? 'btn-success' : 'btn-outline-secondary' }}" title="{{ $faq->is_active ? 'Click to deactivate' : 'Click to activate' }}">
-                                    <i class="bi {{ $faq->is_active ? 'bi-check-circle' : 'bi-x-circle' }}"></i>
+                                    <i class="bi {{ $faq->is_active ? 'bi-check-circle' : 'bi-x-circle' }}" aria-hidden="true"></i>
                                 </button>
                             </form>
                         </td>
-                        <td>
+                        <td data-label="Actions">
                             <form method="POST" action="{{ route('chatbot.admin.faqs.delete', $faq) }}" class="d-inline" onsubmit="return confirm('Delete this FAQ?')">
                                 @csrf @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="{{ __('Delete FAQ') }}" title="{{ __('Delete FAQ') }}"><i class="bi bi-trash" aria-hidden="true"></i></button>
                             </form>
                         </td>
                     </tr>

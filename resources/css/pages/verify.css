@@ -1,6 +1,0 @@
-/* Styles for resources/views/public/verify.blade.php (moved out of its inline <style>) */
-
-body { font-family: 'Inter', sans-serif; background: #f0f4f8; }
-.verify-hero { background: linear-gradient(135deg,#0a3d62,#1a5f7a); padding: 60px 0; }
-.verify-card { background: #fff; border-radius: 20px; padding: 40px; box-shadow: 0 4px 24px rgba(0,0,0,.1); }
-.btn-primary { background: #0a3d62; border-color: #0a3d62; }

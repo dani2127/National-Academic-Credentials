@@ -1,7 +1,8 @@
 @extends('layouts.nacvs')
 
 @section('title', 'Ministry Dashboard')
-@section('page-title', '🏢 Ministry of Education — National Dashboard')
+@section('page-title', __('Ministry of Education — National Dashboard'))
+@section('page-icon', 'building')
 @section('breadcrumb')
     <li class="breadcrumb-item active">Ministry Dashboard</li>
 @endsection
@@ -34,11 +35,11 @@
     <div class="col-xl-7">
         <div class="nacvs-table">
             <div class="table-header">
-                <h6><i class="bi bi-hourglass-split text-warning me-2"></i>Pending MoE Approval</h6>
+                <h6><i class="bi bi-hourglass-split text-warning me-2" aria-hidden="true"></i>Pending MoE Approval</h6>
                 <a href="{{ route('ministry.credentials.pending') }}" class="btn btn-sm btn-primary">View All</a>
             </div>
             <div class="table-responsive">
-                <table class="table table-hover">
+                <table class="table table-hover table-stack">
                     <thead>
                         <tr>
                             <th>Graduate</th>
@@ -51,22 +52,22 @@
                     <tbody>
                         @forelse($pendingQueue as $g)
                         <tr>
-                            <td>
-                                <div class="fw-600">{{ $g->full_name }}</div>
+                            <td data-label="Graduate">
+                                <div class="fw-semibold">{{ $g->full_name }}</div>
                                 <small class="text-muted">{{ $g->fayda_national_id }}</small>
                             </td>
-                            <td><span class="badge bg-light text-dark">{{ $g->institution?->short_name }}</span></td>
-                            <td>{{ $g->degree_type }} · {{ Str::limit($g->program_name, 20) }}</td>
-                            <td>{{ $g->hei_approved_at?->diffForHumans() }}</td>
-                            <td>
+                            <td data-label="Institution"><span class="badge bg-light text-dark">{{ $g->institution?->short_name }}</span></td>
+                            <td data-label="Degree">{{ $g->degree_type }} · {{ Str::limit($g->program_name, 20) }}</td>
+                            <td data-label="HEI Approved">{{ $g->hei_approved_at?->diffForHumans() }}</td>
+                            <td data-label="Action">
                                 <a href="{{ route('ministry.credentials.show', $g) }}" class="btn btn-xs btn-outline-primary btn-sm">
-                                    Review <i class="bi bi-arrow-right"></i>
+                                    Review <i class="bi bi-arrow-right" aria-hidden="true"></i>
                                 </a>
                             </td>
                         </tr>
                         @empty
                         <tr><td colspan="5" class="text-center py-4 text-muted">
-                            <i class="bi bi-check-all fs-3 d-block mb-2"></i>No credentials pending MoE approval.
+                            <i class="bi bi-check-all fs-3 d-block mb-2" aria-hidden="true"></i>No credentials pending MoE approval.
                         </td></tr>
                         @endforelse
                     </tbody>
@@ -79,27 +80,27 @@
     <div class="col-xl-5">
         <div class="nacvs-table">
             <div class="table-header">
-                <h6><i class="bi bi-shield-exclamation text-danger me-2"></i>Open Fraud Flags</h6>
+                <h6><i class="bi bi-shield-exclamation text-danger me-2" aria-hidden="true"></i>Open Fraud Flags</h6>
                 <a href="{{ route('ministry.fraud') }}" class="btn btn-sm btn-danger">Manage</a>
             </div>
             <div class="table-responsive">
-                <table class="table">
+                <table class="table table-stack">
                     <thead>
                         <tr><th>Graduate</th><th>Type</th><th>Date</th></tr>
                     </thead>
                     <tbody>
                         @forelse($recentFraud as $flag)
                         <tr>
-                            <td>
-                                <div class="fw-600" style="font-size:.85rem;">{{ $flag->graduate?->full_name }}</div>
+                            <td data-label="Graduate">
+                                <div class="fw-semibold fs-sm">{{ $flag->graduate?->full_name }}</div>
                                 <small class="text-muted">{{ $flag->graduate?->institution?->short_name }}</small>
                             </td>
-                            <td><span class="badge bg-danger-subtle text-danger" style="font-size:.7rem;">{{ $flag->type_label }}</span></td>
-                            <td><small class="text-muted">{{ $flag->created_at->diffForHumans() }}</small></td>
+                            <td data-label="Type"><span class="badge bg-danger-subtle text-danger fs-2xs">{{ $flag->type_label }}</span></td>
+                            <td data-label="Date"><small class="text-muted">{{ $flag->created_at->diffForHumans() }}</small></td>
                         </tr>
                         @empty
                         <tr><td colspan="3" class="text-center py-4 text-muted">
-                            <i class="bi bi-shield-check fs-3 d-block mb-2 text-success"></i>No open fraud flags.
+                            <i class="bi bi-shield-check fs-3 d-block mb-2 text-success" aria-hidden="true"></i>No open fraud flags.
                         </td></tr>
                         @endforelse
                     </tbody>
@@ -109,13 +110,13 @@
 
         {{-- Quick Actions --}}
         <div class="nacvs-card mt-4">
-            <div class="card-header"><i class="bi bi-lightning-charge me-2"></i>Quick Actions</div>
+            <div class="card-header"><i class="bi bi-lightning-charge me-2" aria-hidden="true"></i>Quick Actions</div>
             <div class="card-body">
                 <a href="{{ route('ministry.analytics') }}" class="btn btn-outline-primary w-100 mb-2">
-                    <i class="bi bi-graph-up-arrow me-2"></i>View Analytics Dashboard
+                    <i class="bi bi-graph-up-arrow me-2" aria-hidden="true"></i>View Analytics Dashboard
                 </a>
                 <a href="{{ route('public.verify') }}" class="btn btn-outline-secondary w-100">
-                    <i class="bi bi-qr-code-scan me-2"></i>Public Verification Page
+                    <i class="bi bi-qr-code-scan me-2" aria-hidden="true"></i>Public Verification Page
                 </a>
             </div>
         </div>

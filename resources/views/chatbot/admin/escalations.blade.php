@@ -1,6 +1,7 @@
 @extends('layouts.nacvs')
 @section('title', 'Escalations')
-@section('page-title', '🔔 Chatbot Escalations')
+@section('page-title', __('Chatbot Escalations'))
+@section('page-icon', 'bell')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('chatbot.admin.dashboard') }}">Chatbot</a></li>
     <li class="breadcrumb-item active">Escalations</li>
@@ -12,7 +13,7 @@
     <div class="card-header"><h6 class="mb-0">Escalation Tickets ({{ $escalations->total() }})</h6></div>
     <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-sm mb-0">
+            <table class="table table-sm mb-0 table-stack">
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -26,10 +27,10 @@
                 <tbody>
                     @forelse($escalations as $esc)
                     <tr>
-                        <td>#{{ $esc->id }}</td>
-                        <td><span class="badge bg-warning text-dark">{{ $esc->type_label }}</span></td>
-                        <td style="max-width:300px;" class="text-truncate" title="{{ $esc->user_question }}">{{ $esc->user_question }}</td>
-                        <td>
+                        <td data-label="ID">#{{ $esc->id }}</td>
+                        <td data-label="Type"><span class="badge bg-warning text-dark">{{ $esc->type_label }}</span></td>
+                        <td data-label="User Question" style="max-width:300px;" class="text-truncate" title="{{ $esc->user_question }}">{{ $esc->user_question }}</td>
+                        <td data-label="Status">
                             @if($esc->status === 'open')
                                 <span class="badge bg-danger">Open</span>
                             @elseif($esc->status === 'in_progress')
@@ -38,11 +39,11 @@
                                 <span class="badge bg-success">Resolved</span>
                             @endif
                         </td>
-                        <td class="text-muted small">{{ $esc->created_at->diffForHumans() }}</td>
-                        <td>
+                        <td data-label="Created" class="text-muted small">{{ $esc->created_at->diffForHumans() }}</td>
+                        <td data-label="Action">
                             @if($esc->status !== 'resolved')
                                 <button class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#resolveModal{{ $esc->id }}">
-                                    <i class="bi bi-check-lg"></i> Resolve
+                                    <i class="bi bi-check-lg" aria-hidden="true"></i> Resolve
                                 </button>
                             @else
                                 <span class="text-muted small">
@@ -62,21 +63,21 @@
                                     @csrf
                                     <div class="modal-header">
                                         <h6 class="modal-title">Resolve Escalation #{{ $esc->id }}</h6>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                                     </div>
                                     <div class="modal-body">
                                         <div class="mb-3">
-                                            <label class="form-label fw-600">User's Question:</label>
+                                            <p class="form-label fw-semibold mb-1">User's Question:</p>
                                             <p class="text-muted">{{ $esc->user_question }}</p>
                                         </div>
                                         <div class="mb-3">
-                                            <label class="form-label fw-600">Your Response / Resolution:</label>
-                                            <textarea name="staff_response" class="form-control" rows="3" required placeholder="Describe how this was resolved or the answer provided..."></textarea>
+                                            <label for="staff-response-{{ $esc->id }}" class="form-label fw-semibold">Your Response / Resolution:</label>
+                                            <textarea id="staff-response-{{ $esc->id }}" name="staff_response" class="form-control" rows="3" required placeholder="Describe how this was resolved or the answer provided..."></textarea>
                                         </div>
                                     </div>
                                     <div class="modal-footer">
                                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                        <button type="submit" class="btn btn-success"><i class="bi bi-check-circle me-1"></i> Mark as Resolved</button>
+                                        <button type="submit" class="btn btn-success"><i class="bi bi-check-circle me-1" aria-hidden="true"></i> Mark as Resolved</button>
                                     </div>
                                 </form>
                             </div>
@@ -85,7 +86,7 @@
                     @endif
 
                     @empty
-                    <tr><td colspan="6" class="text-center text-muted py-4">✅ No escalations — the chatbot is handling everything!</td></tr>
+                    <tr><td colspan="6" class="text-center text-muted py-4"><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>No escalations — the chatbot is handling everything!</td></tr>
                     @endforelse
                 </tbody>
             </table>

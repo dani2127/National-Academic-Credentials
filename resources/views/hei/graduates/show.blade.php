@@ -1,6 +1,7 @@
 @extends('layouts.nacvs')
 @section('title', $graduate->full_name)
-@section('page-title', '📄 Graduate Record Detail')
+@section('page-title', __('Graduate Record Detail'))
+@section('page-icon', 'file-earmark-text')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('hei.graduates.index') }}">Graduates</a></li>
     <li class="breadcrumb-item active">{{ $graduate->full_name }}</li>
@@ -13,7 +14,7 @@
 
         {{-- Status Banner --}}
         <div class="alert alert-{{ $graduate->status_color }} mb-4 d-flex align-items-center gap-2">
-            <i class="bi bi-info-circle-fill fs-5"></i>
+            <i class="bi bi-info-circle-fill fs-5" aria-hidden="true"></i>
             <div>
                 <strong>{{ $graduate->status_label }}</strong>
                 @if($graduate->remarks) · <em>{{ $graduate->remarks }}</em>@endif
@@ -23,10 +24,10 @@
         {{-- Personal --}}
         <div class="nacvs-card mb-4">
             <div class="card-header d-flex justify-content-between">
-                <span><i class="bi bi-person me-2"></i>Personal Information</span>
+                <span><i class="bi bi-person me-2" aria-hidden="true"></i>Personal Information</span>
                 @if(!in_array($graduate->status, ['moe_approved','revoked']))
                 <a href="{{ route('hei.graduates.edit', $graduate) }}" class="btn btn-sm btn-outline-secondary">
-                    <i class="bi bi-pencil me-1"></i>Edit
+                    <i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit
                 </a>
                 @endif
             </div>
@@ -34,7 +35,7 @@
                 <div class="row">
                     <div class="col-md-6">
                         <dl class="row small mb-0">
-                            <dt class="col-5 text-muted">Full Name</dt><dd class="col-7 fw-600">{{ $graduate->full_name }}</dd>
+                            <dt class="col-5 text-muted">Full Name</dt><dd class="col-7 fw-semibold">{{ $graduate->full_name }}</dd>
                             <dt class="col-5 text-muted">Date of Birth</dt><dd class="col-7">{{ $graduate->date_of_birth?->format('d M Y') ?? '—' }}</dd>
                             <dt class="col-5 text-muted">Gender</dt><dd class="col-7">{{ $graduate->gender ?? '—' }}</dd>
                             <dt class="col-5 text-muted">Fayda ID</dt><dd class="col-7"><code>{{ $graduate->fayda_national_id ?? '—' }}</code></dd>
@@ -53,7 +54,7 @@
 
         {{-- Academic --}}
         <div class="nacvs-card mb-4">
-            <div class="card-header"><i class="bi bi-mortarboard me-2"></i>Academic Information</div>
+            <div class="card-header"><i class="bi bi-mortarboard me-2" aria-hidden="true"></i>Academic Information</div>
             <div class="card-body">
                 <div class="row">
                     <div class="col-md-6">
@@ -76,11 +77,11 @@
             </div>
         </div>
 
-        {{-- ✅ FIX: Was only showing for 'hei-admin', now also shows for 'super-admin' --}}
+        {{-- FIX: Was only showing for 'hei-admin', now also shows for 'super-admin' --}}
         @if(auth()->user()->hasAnyRole(['hei-admin','super-admin']) && $graduate->status === 'pending')
-        <div class="nacvs-card mb-4" style="border: 2px solid #fbbf24;">
-            <div class="card-header" style="background:#fef9c3;">
-                <i class="bi bi-check-circle me-2"></i>HEI Review Action
+        <div class="nacvs-card nacvs-card--warning mb-4">
+            <div class="card-header">
+                <i class="bi bi-check-circle me-2" aria-hidden="true"></i>HEI Review Action
                 <small class="text-muted ms-2 fw-normal">(HEI Admin / Super Admin)</small>
             </div>
             <div class="card-body">
@@ -89,11 +90,11 @@
                         <form method="POST" action="{{ route('hei.graduates.approve', $graduate) }}">
                             @csrf
                             <div class="mb-3">
-                                <label class="form-label fw-600">Approval Remarks (optional)</label>
-                                <textarea name="remarks" class="form-control" rows="2" placeholder="Any comments..."></textarea>
+                                <label for="field-remarks" class="form-label fw-semibold">Approval Remarks (optional)</label>
+                                <textarea id="field-remarks" name="remarks" class="form-control" rows="2" placeholder="Any comments..."></textarea>
                             </div>
                             <button type="submit" class="btn btn-success w-100">
-                                <i class="bi bi-check-circle me-2"></i>Approve &amp; Forward to MoE
+                                <i class="bi bi-check-circle me-2" aria-hidden="true"></i>Approve &amp; Forward to MoE
                             </button>
                         </form>
                     </div>
@@ -101,11 +102,11 @@
                         <form method="POST" action="{{ route('hei.graduates.reject', $graduate) }}">
                             @csrf
                             <div class="mb-3">
-                                <label class="form-label fw-600">Rejection Reason <span class="text-danger">*</span></label>
-                                <textarea name="remarks" class="form-control" rows="2" required placeholder="Explain why..."></textarea>
+                                <label for="field-remarks-2" class="form-label fw-semibold">Rejection Reason <span class="text-danger">*</span></label>
+                                <textarea id="field-remarks-2" name="remarks" class="form-control" rows="2" required placeholder="Explain why..."></textarea>
                             </div>
                             <button type="submit" class="btn btn-danger w-100">
-                                <i class="bi bi-x-circle me-2"></i>Reject Record
+                                <i class="bi bi-x-circle me-2" aria-hidden="true"></i>Reject Record
                             </button>
                         </form>
                     </div>
@@ -117,7 +118,7 @@
         {{-- Info notice for registrar role --}}
         @if(auth()->user()->hasRole('hei-registrar') && $graduate->status === 'pending')
         <div class="alert alert-info d-flex align-items-start gap-2 mb-4">
-            <i class="bi bi-info-circle-fill fs-5 mt-1"></i>
+            <i class="bi bi-info-circle-fill fs-5 mt-1" aria-hidden="true"></i>
             <div>
                 <strong>Awaiting HEI Admin Review</strong><br>
                 A <strong>HEI Admin</strong> must approve this record before it is forwarded to the Ministry of Education.
@@ -132,15 +133,15 @@
 
         {{-- Approval Timeline --}}
         <div class="nacvs-card mb-4">
-            <div class="card-header"><i class="bi bi-clock-history me-2"></i>Workflow History</div>
+            <div class="card-header"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>Workflow History</div>
             <div class="card-body">
                 @forelse($graduate->approvalWorkflows as $wf)
                 <div class="d-flex gap-2 mb-3">
-                    <div style="font-size:1.3rem;">{{ $wf->action_icon }}</div>
+                    <div class="fs-5">{{ $wf->action_icon }}</div>
                     <div>
-                        <div class="fw-600" style="font-size:.85rem;">{{ $wf->action_label }}</div>
-                        <div class="text-muted" style="font-size:.72rem;">{{ $wf->actor?->name ?? 'System' }} · {{ $wf->created_at->format('d M Y H:i') }}</div>
-                        @if($wf->remarks)<div class="text-muted fst-italic" style="font-size:.75rem;">"{{ $wf->remarks }}"</div>@endif
+                        <div class="fw-semibold fs-sm">{{ $wf->action_label }}</div>
+                        <div class="text-muted fs-2xs">{{ $wf->actor?->name ?? 'System' }} · {{ $wf->created_at->format('d M Y H:i') }}</div>
+                        @if($wf->remarks)<div class="text-muted fst-italic fs-xs">"{{ $wf->remarks }}"</div>@endif
                     </div>
                 </div>
                 @empty
@@ -151,16 +152,16 @@
 
         {{-- Quick Actions --}}
         <div class="nacvs-card">
-            <div class="card-header"><i class="bi bi-lightning-charge me-2"></i>Actions</div>
+            <div class="card-header"><i class="bi bi-lightning-charge me-2" aria-hidden="true"></i>Actions</div>
             <div class="card-body d-flex flex-column gap-2">
                 @if($graduate->hasPdf())
-                <a href="#" class="btn btn-success btn-sm"><i class="bi bi-file-pdf me-2"></i>Download PDF</a>
+                <a href="#" class="btn btn-success btn-sm"><i class="bi bi-file-pdf me-2" aria-hidden="true"></i>Download PDF</a>
                 @endif
                 <a href="{{ route('public.verify.show', $graduate->certificate_number ?? 'pending') }}" target="_blank" class="btn btn-outline-primary btn-sm">
-                    <i class="bi bi-box-arrow-up-right me-2"></i>Public Verify Link
+                    <i class="bi bi-box-arrow-up-right me-2" aria-hidden="true"></i>Public Verify Link
                 </a>
                 <a href="{{ route('hei.graduates.index') }}" class="btn btn-outline-secondary btn-sm">
-                    <i class="bi bi-arrow-left me-2"></i>Back to List
+                    <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Back to List
                 </a>
             </div>
         </div>

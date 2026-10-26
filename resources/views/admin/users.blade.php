@@ -1,6 +1,7 @@
 @extends('layouts.nacvs')
 @section('title', 'Manage Users')
-@section('page-title', '👥 User Management')
+@section('page-title', __('User Management'))
+@section('page-icon', 'people')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Admin</a></li>
     <li class="breadcrumb-item active">Users</li>
@@ -9,9 +10,9 @@
 @section('content')
 <div class="nacvs-table">
     <div class="table-header">
-        <h6><i class="bi bi-people me-2"></i>All System Users</h6>
+        <h6><i class="bi bi-people me-2" aria-hidden="true"></i>All System Users</h6>
         <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createUserModal">
-            <i class="bi bi-person-plus me-1"></i>Add User
+            <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Add User
         </button>
     </div>
 
@@ -36,40 +37,40 @@
     </div>
 
     <div class="table-responsive">
-        <table class="table table-hover">
+        <table class="table table-hover table-stack">
             <thead>
                 <tr><th>#</th><th>Name</th><th>Email</th><th>Roles</th><th>Institution</th><th>Status</th><th>Joined</th><th>Actions</th></tr>
             </thead>
             <tbody>
                 @forelse($users as $u)
                 <tr>
-                    <td class="text-muted">{{ $users->firstItem() + $loop->index }}</td>
-                    <td class="fw-600">{{ $u->name }}</td>
-                    <td>{{ $u->email }}</td>
-                    <td>
+                    <td data-label="#" class="text-muted">{{ $users->firstItem() + $loop->index }}</td>
+                    <td data-label="Name" class="fw-semibold">{{ $u->name }}</td>
+                    <td data-label="Email">{{ $u->email }}</td>
+                    <td data-label="Roles">
                         @foreach($u->roles as $r)
-                            <span class="badge bg-primary me-1" style="font-size:.7rem;">{{ $r->name }}</span>
+                            <span class="badge bg-primary me-1 fs-2xs">{{ $r->name }}</span>
                         @endforeach
                         @if($u->roles->isEmpty())<span class="text-muted small">No role</span>@endif
                     </td>
-                    <td>{{ $u->institution?->short_name ?? '—' }}</td>
-                    <td>
+                    <td data-label="Institution">{{ $u->institution?->short_name ?? '—' }}</td>
+                    <td data-label="Status">
                         <span class="badge {{ $u->is_active ? 'bg-success' : 'bg-danger' }}">
                             {{ $u->is_active ? 'Active' : 'Inactive' }}
                         </span>
                     </td>
-                    <td><small class="text-muted">{{ $u->created_at->format('d M Y') }}</small></td>
-                    <td>
+                    <td data-label="Joined"><small class="text-muted">{{ $u->created_at->format('d M Y') }}</small></td>
+                    <td data-label="Actions">
                         <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal"
                             data-bs-target="#editRoleModal" data-user-id="{{ $u->id }}"
                             data-user-name="{{ $u->name }}" data-user-role="{{ $u->roles->first()?->name }}">
-                            <i class="bi bi-pencil"></i>
+                            <i class="bi bi-pencil" aria-hidden="true"></i>
                         </button>
                         <form method="POST" action="{{ route('admin.users.toggle', $u) }}" class="d-inline">
                             @csrf
                             <button type="submit" class="btn btn-sm {{ $u->is_active ? 'btn-outline-danger' : 'btn-outline-success' }}"
                                 onclick="return confirm('Toggle this user\'s status?')">
-                                <i class="bi bi-{{ $u->is_active ? 'pause' : 'play' }}"></i>
+                                <i class="bi bi-{{ $u->is_active ? 'pause' : 'play' }}" aria-hidden="true"></i>
                             </button>
                         </form>
                     </td>
@@ -90,29 +91,29 @@
             <form method="POST" action="{{ route('admin.users.store') }}">
                 @csrf
                 <div class="modal-header">
-                    <h5 class="modal-title fw-700"><i class="bi bi-person-plus me-2"></i>Create New User</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <h5 class="modal-title fw-bold"><i class="bi bi-person-plus me-2" aria-hidden="true"></i>Create New User</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
-                        <label class="form-label fw-600">Full Name <span class="text-danger">*</span></label>
-                        <input type="text" name="name" class="form-control" required>
+                        <label for="field-name" class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+                        <input id="field-name" type="text" name="name" class="form-control" required>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-600">Email <span class="text-danger">*</span></label>
-                        <input type="email" name="email" class="form-control" required>
+                        <label for="field-email" class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+                        <input id="field-email" type="email" name="email" class="form-control" required>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-600">Role <span class="text-danger">*</span></label>
-                        <select name="role" class="form-select" required>
+                        <label for="field-role" class="form-label fw-semibold">Role <span class="text-danger">*</span></label>
+                        <select id="field-role" name="role" class="form-select" required>
                             @foreach(\Spatie\Permission\Models\Role::all() as $r)
                                 <option>{{ $r->name }}</option>
                             @endforeach
                         </select>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-600">Institution (for HEI roles)</label>
-                        <select name="institution_id" class="form-select">
+                        <label for="field-institution-id" class="form-label fw-semibold">Institution (for HEI roles)</label>
+                        <select id="field-institution-id" name="institution_id" class="form-select">
                             <option value="">— None —</option>
                             @foreach(\App\Models\HigherEducationInstitution::orderBy('name')->get() as $hei)
                                 <option value="{{ $hei->id }}">{{ $hei->name }}</option>
@@ -120,8 +121,8 @@
                         </select>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-600">Temporary Password <span class="text-danger">*</span></label>
-                        <input type="password" name="password" class="form-control" required minlength="8">
+                        <label for="field-password" class="form-label fw-semibold">Temporary Password <span class="text-danger">*</span></label>
+                        <input id="field-password" type="password" name="password" class="form-control" required minlength="8">
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -141,8 +142,8 @@
                 @csrf
                 @method('PATCH')
                 <div class="modal-header">
-                    <h5 class="modal-title fw-700">Change Role</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <h5 class="modal-title fw-bold">Change Role</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 <div class="modal-body">
                     <p>Changing role for: <strong id="roleUserName"></strong></p>

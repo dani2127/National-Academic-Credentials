@@ -2,6 +2,7 @@
 
 @section('title', __('nacvs.pending_payments'))
 @section('page-title', __('nacvs.pending_payments'))
+@section('page-icon', 'hourglass-split')
 
 @section('breadcrumb')
 <li class="breadcrumb-item"><a href="{{ route('ministry.dashboard') }}">{{ __('nacvs.dashboard') }}</a></li>
@@ -56,7 +57,7 @@
     <div class="card-body">
         @if($payments->count() > 0)
         <div class="table-responsive">
-            <table class="table table-hover">
+            <table class="table table-hover table-stack">
                 <thead class="table-light">
                     <tr>
                         <th>{{ __('nacvs.date') }}</th>
@@ -71,13 +72,13 @@
                 <tbody>
                     @foreach($payments as $payment)
                     <tr>
-                        <td>{{ $payment->created_at->format('M d, Y') }}</td>
-                        <td>{{ $payment->subscription->user->name }}</td>
-                        <td>{{ $payment->subscription->plan->name ?? ucfirst($payment->subscription->plan_type) }}</td>
-                        <td><strong>{{ $payment->formatted_amount }}</strong></td>
-                        <td>{{ $payment->payment_method_label }}</td>
-                        <td><code>{{ $payment->transaction_id }}</code></td>
-                        <td>
+                        <td data-label="{{ __('nacvs.date') }}">{{ $payment->created_at->format('M d, Y') }}</td>
+                        <td data-label="{{ __('nacvs.employer') }}">{{ $payment->subscription->user->name }}</td>
+                        <td data-label="{{ __('nacvs.plan') }}">{{ $payment->subscription->plan->name ?? ucfirst($payment->subscription->plan_type) }}</td>
+                        <td data-label="{{ __('nacvs.amount') }}"><strong>{{ $payment->formatted_amount }}</strong></td>
+                        <td data-label="{{ __('nacvs.method') }}">{{ $payment->payment_method_label }}</td>
+                        <td data-label="{{ __('nacvs.transaction_id') }}"><code>{{ $payment->transaction_id }}</code></td>
+                        <td data-label="{{ __('nacvs.actions') }}">
                             <a href="{{ route('ministry.payments.show', $payment) }}" class="btn btn-sm btn-primary">
                                 {{ __('nacvs.review') }}
                             </a>

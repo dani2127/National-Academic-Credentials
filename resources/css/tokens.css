@@ -1,0 +1,318 @@
+/*
+ * NACVS design tokens: the one place colours, type sizes, radii and shadows are defined.
+ *
+ * Bootstrap 5.3 reads its own --bs-* variables at runtime, so pointing those at the
+ * brand themes every Bootstrap class (text-primary, bg-primary, links, focus rings…)
+ * without Sass. Components that bake colours in (buttons, pagination, form checks…)
+ * are re-pointed in the "Bootstrap components" block below.
+ *
+ * Theme: <html data-bs-theme="light|dark"> is set by <x-head> from the user's choice
+ * (header toggle) or their device setting. Page CSS must use these tokens, never raw
+ * hex, so it follows the theme automatically.
+ */
+
+:root,
+[data-bs-theme="light"] {
+    /* ── Brand ─────────────────────────────── */
+    --nacvs-primary: #0a3d62;            /* backgrounds: buttons, sidebar, hero */
+    --nacvs-primary-rgb: 10, 61, 98;
+    --nacvs-primary-hover: #07304d;
+    --nacvs-primary-text: #0a3d62;       /* primary-coloured text and icons */
+    --nacvs-primary-subtle: #e3edf5;     /* tinted backgrounds (chat bubbles, chips) */
+    --nacvs-primary-gradient: linear-gradient(135deg, #0a3d62 0%, #1a5276 45%, #0f2c4a 100%);
+    --nacvs-accent: #e74c3c;             /* decoration only; use --bs-danger for text */
+    --nacvs-gold: #f1c40f;
+    --nacvs-gold-hover: #e6b800;
+
+    /* Ethiopian flag stripe */
+    --nacvs-flag-green: #078930;
+    --nacvs-flag-yellow: #fcdd09;
+    --nacvs-flag-red: #da121a;
+
+    /* App chrome (sidebar, bottom bar, footer): always dark, in both themes */
+    --nacvs-chrome: #0a3d62;
+    --nacvs-chrome-text: rgba(255, 255, 255, .88);
+    --nacvs-chrome-muted: rgba(255, 255, 255, .64);   /* ≥ 4.5:1 on the chrome */
+    --nacvs-chrome-hover: rgba(255, 255, 255, .08);
+    --nacvs-chrome-active: rgba(255, 255, 255, .14);
+    --nacvs-chrome-border: rgba(255, 255, 255, .12);
+
+    /* ── Surfaces and text ─────────────────── */
+    --nacvs-bg: #f0f4f8;                 /* page background */
+    --nacvs-surface: #ffffff;            /* cards, header, dialogs */
+    --nacvs-surface-muted: #f8fafc;      /* table heads, hover rows, inset panels */
+    --nacvs-border: #e2e8f0;
+    --nacvs-border-subtle: #edf2f7;
+    --nacvs-text: #1a202c;
+    --nacvs-text-muted: #556070;         /* ≥ 4.5:1 on --nacvs-bg and white */
+    --nacvs-text-soft: #8592a3;          /* placeholder icons only, never body text */
+
+    /* Tinted tiles for stat cards and icon chips: background / foreground pairs */
+    --nacvs-tone-primary-bg: #dbeafe;  --nacvs-tone-primary-fg: #1e40af;
+    --nacvs-tone-success-bg: #d1fae5;  --nacvs-tone-success-fg: #065f46;
+    --nacvs-tone-warning-bg: #fef3c7;  --nacvs-tone-warning-fg: #92400e;
+    --nacvs-tone-danger-bg:  #fee2e2;  --nacvs-tone-danger-fg:  #991b1b;
+    --nacvs-tone-info-bg:    #cffafe;  --nacvs-tone-info-fg:    #155e75;
+    --nacvs-tone-purple-bg:  #ede9fe;  --nacvs-tone-purple-fg:  #5b21b6;
+    --nacvs-tone-orange-bg:  #ffedd5;  --nacvs-tone-orange-fg:  #9a3412;
+
+    /* Charts: one palette for every Chart.js chart (resources/js/charts.js) */
+    --nacvs-chart-1: #0a3d62;
+    --nacvs-chart-2: #16a34a;
+    --nacvs-chart-3: #d97706;
+    --nacvs-chart-4: #dc2626;
+    --nacvs-chart-5: #7c3aed;
+    --nacvs-chart-6: #0891b2;
+    --nacvs-chart-grid: rgba(0, 0, 0, .06);
+    --nacvs-chart-text: #556070;
+
+    /* ── Type scale ────────────────────────── */
+    --nacvs-font: 'Inter', 'Noto Sans Ethiopic', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --nacvs-fs-2xs: .6875rem;   /* 11px: smallest allowed (badges, captions) */
+    --nacvs-fs-xs: .75rem;      /* 12px */
+    --nacvs-fs-sm: .8125rem;    /* 13px */
+    --nacvs-fs-base: .875rem;   /* 14px: body text in the app */
+    --nacvs-fs-md: 1rem;
+    --nacvs-fs-lg: 1.25rem;
+    --nacvs-fs-xl: 1.75rem;
+    --nacvs-fs-2xl: 2.25rem;
+
+    /* ── Shape and depth ───────────────────── */
+    --nacvs-radius-sm: 6px;
+    --nacvs-radius: 10px;
+    --nacvs-radius-lg: 14px;
+    --nacvs-radius-xl: 20px;
+    --nacvs-radius-pill: 999px;
+    --nacvs-shadow-sm: 0 1px 4px rgba(0, 0, 0, .07);
+    --nacvs-shadow-md: 0 4px 16px rgba(0, 0, 0, .10);
+    --nacvs-shadow-lg: 0 25px 60px rgba(0, 0, 0, .30);
+    --nacvs-transition: .2s ease;
+
+    /* ── Bootstrap → brand ─────────────────── */
+    --bs-primary: #0a3d62;
+    --bs-primary-rgb: 10, 61, 98;
+    --bs-primary-text-emphasis: #072a44;
+    --bs-primary-bg-subtle: #e3edf5;
+    --bs-primary-border-subtle: #a9c3d8;
+    --bs-link-color: #0a3d62;
+    --bs-link-color-rgb: 10, 61, 98;
+    --bs-link-hover-color: #07304d;
+    --bs-link-hover-color-rgb: 7, 48, 77;
+    --bs-focus-ring-color: rgba(10, 61, 98, .25);
+    --bs-body-font-family: var(--nacvs-font);
+    --bs-body-bg: var(--nacvs-bg);
+    --bs-body-bg-rgb: 240, 244, 248;
+    --bs-body-color: var(--nacvs-text);
+    --bs-secondary-color: var(--nacvs-text-muted);   /* .text-muted / .text-body-secondary */
+    --bs-border-color: var(--nacvs-border);
+    --bs-border-radius: 8px;
+    --bs-border-radius-sm: var(--nacvs-radius-sm);
+    --bs-border-radius-lg: var(--nacvs-radius-lg);
+}
+
+[data-bs-theme="dark"] {
+    --nacvs-primary: #1f5f91;
+    --nacvs-primary-rgb: 31, 95, 145;
+    --nacvs-primary-hover: #2a72aa;
+    --nacvs-primary-text: #8cc0ea;
+    --nacvs-primary-subtle: #1b2b3b;
+    --nacvs-primary-gradient: linear-gradient(135deg, #082a44 0%, #0d3550 45%, #061a2c 100%);
+
+    --nacvs-chrome: #0b2236;
+    --nacvs-chrome-border: rgba(255, 255, 255, .08);
+
+    --nacvs-bg: #0f1722;
+    --nacvs-surface: #18222f;
+    --nacvs-surface-muted: #1f2b3a;
+    --nacvs-border: #2c3a4b;
+    --nacvs-border-subtle: #243142;
+    --nacvs-text: #e3e8ef;
+    --nacvs-text-muted: #9fadbd;
+    --nacvs-text-soft: #6f7f92;
+
+    --nacvs-tone-primary-bg: #1b2f4a;  --nacvs-tone-primary-fg: #93c5fd;
+    --nacvs-tone-success-bg: #12332a;  --nacvs-tone-success-fg: #6ee7b7;
+    --nacvs-tone-warning-bg: #3a2c10;  --nacvs-tone-warning-fg: #fcd34d;
+    --nacvs-tone-danger-bg:  #3d1a1d;  --nacvs-tone-danger-fg:  #fca5a5;
+    --nacvs-tone-info-bg:    #10323a;  --nacvs-tone-info-fg:    #67e8f9;
+    --nacvs-tone-purple-bg:  #2a2045;  --nacvs-tone-purple-fg:  #c4b5fd;
+    --nacvs-tone-orange-bg:  #3a2412;  --nacvs-tone-orange-fg:  #fdba74;
+
+    --nacvs-chart-1: #60a5fa;
+    --nacvs-chart-2: #4ade80;
+    --nacvs-chart-3: #fbbf24;
+    --nacvs-chart-4: #f87171;
+    --nacvs-chart-5: #a78bfa;
+    --nacvs-chart-6: #22d3ee;
+    --nacvs-chart-grid: rgba(255, 255, 255, .08);
+    --nacvs-chart-text: #9fadbd;
+
+    --nacvs-shadow-sm: 0 1px 4px rgba(0, 0, 0, .35);
+    --nacvs-shadow-md: 0 4px 16px rgba(0, 0, 0, .45);
+
+    --bs-primary: #3b82c4;
+    --bs-primary-rgb: 59, 130, 196;
+    --bs-primary-text-emphasis: #8cc0ea;
+    --bs-primary-bg-subtle: #14283b;
+    --bs-primary-border-subtle: #22476b;
+    --bs-link-color: #8cc0ea;
+    --bs-link-color-rgb: 140, 192, 234;
+    --bs-link-hover-color: #b4d6f2;
+    --bs-link-hover-color-rgb: 180, 214, 242;
+    --bs-focus-ring-color: rgba(140, 192, 234, .3);
+    --bs-body-bg: var(--nacvs-bg);
+    --bs-body-bg-rgb: 15, 23, 34;
+    --bs-body-color: var(--nacvs-text);
+    --bs-secondary-color: var(--nacvs-text-muted);
+    --bs-secondary-bg: var(--nacvs-surface-muted);
+    --bs-tertiary-bg: var(--nacvs-surface-muted);
+    --bs-border-color: var(--nacvs-border);
+    color-scheme: dark;
+}
+
+/* ── Base ─────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    font-family: var(--nacvs-font);
+    background: var(--nacvs-bg);
+    color: var(--nacvs-text);
+}
+
+/* Visible keyboard focus everywhere (mouse clicks don't show it) */
+:focus-visible {
+    outline: 2px solid var(--bs-link-color);
+    outline-offset: 2px;
+}
+
+/* "Skip to main content" link: hidden until a keyboard user tabs to it */
+.skip-link {
+    position: absolute;
+    left: 12px;
+    top: -60px;
+    z-index: 2000;
+    padding: 10px 16px;
+    border-radius: var(--nacvs-radius);
+    background: var(--nacvs-gold);
+    color: #0a3d62;
+    font-weight: 700;
+    text-decoration: none;
+    transition: top var(--nacvs-transition);
+}
+.skip-link:focus { top: 12px; }
+/* The skip link's target is focused by script/anchor only; no ring around the whole page */
+#main-content:focus { outline: none; }
+
+/* Respect the device's "reduce motion" setting */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ── Bootstrap components that hard-code their blue ── */
+.btn-primary {
+    --bs-btn-bg: var(--nacvs-primary);
+    --bs-btn-border-color: var(--nacvs-primary);
+    --bs-btn-hover-bg: var(--nacvs-primary-hover);
+    --bs-btn-hover-border-color: var(--nacvs-primary-hover);
+    --bs-btn-active-bg: var(--nacvs-primary-hover);
+    --bs-btn-active-border-color: var(--nacvs-primary-hover);
+    --bs-btn-disabled-bg: var(--nacvs-primary);
+    --bs-btn-disabled-border-color: var(--nacvs-primary);
+    --bs-btn-focus-shadow-rgb: var(--nacvs-primary-rgb);
+}
+.btn-outline-primary {
+    --bs-btn-color: var(--nacvs-primary-text);
+    --bs-btn-border-color: var(--nacvs-primary-text);
+    --bs-btn-hover-bg: var(--nacvs-primary);
+    --bs-btn-hover-border-color: var(--nacvs-primary);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: var(--nacvs-primary-hover);
+    --bs-btn-active-border-color: var(--nacvs-primary-hover);
+    --bs-btn-active-color: #fff;
+    --bs-btn-disabled-color: var(--nacvs-primary-text);
+    --bs-btn-disabled-border-color: var(--nacvs-primary-text);
+    --bs-btn-focus-shadow-rgb: var(--nacvs-primary-rgb);
+}
+.btn { font-weight: 600; }
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+    border-color: rgba(var(--bs-link-color-rgb), .55);
+    box-shadow: 0 0 0 .25rem var(--bs-focus-ring-color);
+}
+.form-check-input:checked {
+    background-color: var(--nacvs-primary);
+    border-color: var(--nacvs-primary);
+}
+.pagination {
+    --bs-pagination-color: var(--bs-link-color);
+    --bs-pagination-hover-color: var(--bs-link-hover-color);
+    --bs-pagination-focus-color: var(--bs-link-hover-color);
+    --bs-pagination-focus-box-shadow: 0 0 0 .25rem var(--bs-focus-ring-color);
+    --bs-pagination-active-bg: var(--nacvs-primary);
+    --bs-pagination-active-border-color: var(--nacvs-primary);
+}
+.dropdown-menu { --bs-dropdown-link-active-bg: var(--nacvs-primary); }
+.nav-pills { --bs-nav-pills-link-active-bg: var(--nacvs-primary); }
+.list-group { --bs-list-group-active-bg: var(--nacvs-primary); --bs-list-group-active-border-color: var(--nacvs-primary); }
+.progress, .progress-stacked { --bs-progress-bar-bg: var(--nacvs-primary); }
+
+/* Yellow and cyan text fail contrast on light backgrounds: use Bootstrap's darker
+   "emphasis" shades (which are light shades in dark mode) */
+.text-warning { color: var(--bs-warning-text-emphasis) !important; }
+.text-info { color: var(--bs-info-text-emphasis) !important; }
+/* Green and red text are too dark on dark surfaces: use the light shades there */
+[data-bs-theme="dark"] .text-success { color: var(--bs-success-text-emphasis) !important; }
+[data-bs-theme="dark"] .text-danger { color: var(--bs-danger-text-emphasis) !important; }
+
+/* Bootstrap keeps .bg-light / .table-light light in dark mode; follow the theme instead */
+[data-bs-theme="dark"] .bg-light { background-color: var(--nacvs-surface-muted) !important; }
+[data-bs-theme="dark"] .bg-white { background-color: var(--nacvs-surface) !important; }
+[data-bs-theme="dark"] .table-light {
+    --bs-table-bg: var(--nacvs-surface-muted);
+    --bs-table-color: var(--nacvs-text);
+    --bs-table-border-color: var(--nacvs-border);
+}
+/* Dark text stays dark only on the yellow/cyan fills, which keep their colour in dark mode */
+[data-bs-theme="dark"] .text-dark:not(.bg-warning):not(.bg-info):not(.btn-warning):not(.btn-info) { color: var(--nacvs-text) !important; }
+[data-bs-theme="dark"] .btn-light {
+    --bs-btn-bg: var(--nacvs-surface-muted);
+    --bs-btn-border-color: var(--nacvs-border);
+    --bs-btn-color: var(--nacvs-text);
+    --bs-btn-hover-bg: var(--nacvs-border);
+    --bs-btn-hover-color: var(--nacvs-text);
+}
+
+/* ── Shared building blocks ───────────────── */
+
+/* Ethiopian flag stripe (sidebar, sign-in card, landing nav) */
+.flag-bar { display: flex; height: 4px; overflow: hidden; }
+.flag-bar > * { flex: 1; }
+.flag-bar .f1 { background: var(--nacvs-flag-green); }
+.flag-bar .f2 { background: var(--nacvs-flag-yellow); }
+.flag-bar .f3 { background: var(--nacvs-flag-red); }
+
+/* NACVS logo mark (resources/views/components/logo.blade.php) */
+.nacvs-logo { display: inline-block; flex-shrink: 0; }
+
+/* Small text helpers on the type scale */
+.fs-2xs { font-size: var(--nacvs-fs-2xs) !important; }
+.fs-xs { font-size: var(--nacvs-fs-xs) !important; }
+.fs-sm { font-size: var(--nacvs-fs-sm) !important; }
+.fw-extrabold { font-weight: 800 !important; }
+
+/* Mini key/value label (detail panels) */
+.detail-label { color: var(--nacvs-text-muted); font-weight: 600; }
+
+/* Theme toggle button (header) */
+.theme-toggle .bi { display: none; }
+[data-theme-choice="light"] .theme-toggle .bi-sun,
+[data-theme-choice="dark"] .theme-toggle .bi-moon-stars,
+[data-theme-choice="auto"] .theme-toggle .bi-circle-half { display: inline-block; }
+.ls-wide { letter-spacing: .5px; }

@@ -1,6 +1,7 @@
 @extends('layouts.nacvs')
 @section('title', 'Institutions')
-@section('page-title', '🏛️ Higher Education Institutions')
+@section('page-title', __('Higher Education Institutions'))
+@section('page-icon', 'bank')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Admin</a></li>
     <li class="breadcrumb-item active">Institutions</li>
@@ -9,33 +10,33 @@
 @section('content')
 <div class="nacvs-table">
     <div class="table-header">
-        <h6><i class="bi bi-building me-2"></i>Registered HEIs</h6>
+        <h6><i class="bi bi-building me-2" aria-hidden="true"></i>Registered HEIs</h6>
         <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addHeiModal">
-            <i class="bi bi-building-add me-1"></i>Register HEI
+            <i class="bi bi-building-add me-1" aria-hidden="true"></i>Register HEI
         </button>
     </div>
     <div class="table-responsive">
-        <table class="table table-hover">
+        <table class="table table-hover table-stack">
             <thead>
                 <tr><th>#</th><th>Name</th><th>Short</th><th>Type</th><th>City</th><th>Region</th><th>MoE Reg #</th><th>Graduates</th><th>Status</th></tr>
             </thead>
             <tbody>
                 @forelse($institutions as $hei)
                 <tr>
-                    <td class="text-muted">{{ $loop->iteration }}</td>
-                    <td>
-                        <div class="fw-600">{{ $hei->name }}</div>
+                    <td data-label="#" class="text-muted">{{ $loop->iteration }}</td>
+                    <td data-label="Name">
+                        <div class="fw-semibold">{{ $hei->name }}</div>
                         <small class="text-muted">{{ $hei->website ?? '' }}</small>
                     </td>
-                    <td><code>{{ $hei->short_name }}</code></td>
-                    <td><span class="badge bg-secondary">{{ $hei->institution_type }}</span></td>
-                    <td>{{ $hei->city }}</td>
-                    <td>{{ $hei->region }}</td>
-                    <td><code style="font-size:.75rem;">{{ $hei->moe_registration_number }}</code></td>
-                    <td>
+                    <td data-label="Short"><code>{{ $hei->short_name }}</code></td>
+                    <td data-label="Type"><span class="badge bg-secondary">{{ $hei->institution_type }}</span></td>
+                    <td data-label="City">{{ $hei->city }}</td>
+                    <td data-label="Region">{{ $hei->region }}</td>
+                    <td data-label="MoE Reg #"><code class="fs-xs">{{ $hei->moe_registration_number }}</code></td>
+                    <td data-label="Graduates">
                         <span class="badge bg-primary">{{ $hei->graduates_count ?? 0 }}</span>
                     </td>
-                    <td>
+                    <td data-label="Status">
                         <span class="badge {{ $hei->is_accredited ? 'bg-success' : 'bg-danger' }}">
                             {{ $hei->is_accredited ? 'Accredited' : 'Not Accredited' }}
                         </span>
@@ -56,22 +57,22 @@
             <form method="POST" action="{{ route('admin.institutions.store') }}">
                 @csrf
                 <div class="modal-header">
-                    <h5 class="modal-title fw-700"><i class="bi bi-building-add me-2"></i>Register New Institution</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <h5 class="modal-title fw-bold"><i class="bi bi-building-add me-2" aria-hidden="true"></i>Register New Institution</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row g-3">
                         <div class="col-md-8">
-                            <label class="form-label fw-600">Full Name <span class="text-danger">*</span></label>
-                            <input type="text" name="name" class="form-control" placeholder="e.g. Addis Ababa University" required>
+                            <label for="field-name" class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+                            <input id="field-name" type="text" name="name" class="form-control" placeholder="e.g. Addis Ababa University" required>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-600">Short Name / Acronym <span class="text-danger">*</span></label>
-                            <input type="text" name="short_name" class="form-control" placeholder="AAU" required maxlength="10">
+                            <label for="field-short-name" class="form-label fw-semibold">Short Name / Acronym <span class="text-danger">*</span></label>
+                            <input id="field-short-name" type="text" name="short_name" class="form-control" placeholder="AAU" required maxlength="10">
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-600">Type <span class="text-danger">*</span></label>
-                            <select name="institution_type" class="form-select" required>
+                            <label for="field-institution-type" class="form-label fw-semibold">Type <span class="text-danger">*</span></label>
+                            <select id="field-institution-type" name="institution_type" class="form-select" required>
                                 <option>University</option>
                                 <option>University of Applied Sciences</option>
                                 <option>College</option>
@@ -80,20 +81,20 @@
                             </select>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-600">MoE Registration # <span class="text-danger">*</span></label>
-                            <input type="text" name="moe_registration_number" class="form-control" required>
+                            <label for="field-moe-registration-number" class="form-label fw-semibold">MoE Registration # <span class="text-danger">*</span></label>
+                            <input id="field-moe-registration-number" type="text" name="moe_registration_number" class="form-control" required>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-600">Year Established</label>
-                            <input type="number" name="established_year" class="form-control" min="1900" max="{{ date('Y') }}">
+                            <label for="field-established-year" class="form-label fw-semibold">Year Established</label>
+                            <input id="field-established-year" type="number" name="established_year" class="form-control" min="1900" max="{{ date('Y') }}">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-600">City <span class="text-danger">*</span></label>
-                            <input type="text" name="city" class="form-control" required>
+                            <label for="field-city" class="form-label fw-semibold">City <span class="text-danger">*</span></label>
+                            <input id="field-city" type="text" name="city" class="form-control" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-600">Region <span class="text-danger">*</span></label>
-                            <select name="region" class="form-select" required>
+                            <label for="field-region" class="form-label fw-semibold">Region <span class="text-danger">*</span></label>
+                            <select id="field-region" name="region" class="form-select" required>
                                 <option>Addis Ababa</option>
                                 <option>Oromia</option>
                                 <option>Amhara</option>
@@ -111,12 +112,12 @@
                             </select>
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-600">Website</label>
-                            <input type="url" name="website" class="form-control" placeholder="https://...">
+                            <label for="field-website" class="form-label fw-semibold">Website</label>
+                            <input id="field-website" type="url" name="website" class="form-control" placeholder="https://...">
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-600">Address</label>
-                            <input type="text" name="address" class="form-control" placeholder="P.O. Box, Street...">
+                            <label for="field-address" class="form-label fw-semibold">Address</label>
+                            <input id="field-address" type="text" name="address" class="form-control" placeholder="P.O. Box, Street...">
                         </div>
                     </div>
                 </div>

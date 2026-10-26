@@ -1,6 +1,7 @@
 @extends('layouts.nacvs')
 @section('title', 'Conversations')
-@section('page-title', '💬 Chatbot Conversations')
+@section('page-title', __('Chatbot Conversations'))
+@section('page-icon', 'chat-left-text')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('chatbot.admin.dashboard') }}">Chatbot</a></li>
     <li class="breadcrumb-item active">Conversations</li>
@@ -12,7 +13,7 @@
     <div class="card-header"><h6 class="mb-0">All Conversations ({{ $conversations->total() }})</h6></div>
     <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-sm mb-0">
+            <table class="table table-sm mb-0 table-stack">
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -28,16 +29,16 @@
                 <tbody>
                     @forelse($conversations as $conv)
                     <tr>
-                        <td>#{{ $conv->id }}</td>
-                        <td>{{ $conv->user?->name ?? 'Guest' }}</td>
-                        <td><span class="badge bg-secondary">{{ $conv->user_role ?? 'guest' }}</span></td>
-                        <td>{{ $conv->messages_count }}</td>
-                        <td>{{ number_format($conv->tokens_used) }}</td>
-                        <td>{{ strtoupper($conv->language) }}</td>
-                        <td class="text-muted small">{{ $conv->created_at->diffForHumans() }}</td>
-                        <td>
+                        <td data-label="ID">#{{ $conv->id }}</td>
+                        <td data-label="User">{{ $conv->user?->name ?? 'Guest' }}</td>
+                        <td data-label="Role"><span class="badge bg-secondary">{{ $conv->user_role ?? 'guest' }}</span></td>
+                        <td data-label="Messages">{{ $conv->messages_count }}</td>
+                        <td data-label="Tokens">{{ number_format($conv->tokens_used) }}</td>
+                        <td data-label="Lang">{{ strtoupper($conv->language) }}</td>
+                        <td data-label="Started" class="text-muted small">{{ $conv->created_at->diffForHumans() }}</td>
+                        <td data-label="View">
                             <a href="{{ route('chatbot.admin.conversations.show', $conv) }}" class="btn btn-sm btn-outline-primary">
-                                <i class="bi bi-eye"></i>
+                                <i class="bi bi-eye" aria-hidden="true"></i>
                             </a>
                         </td>
                     </tr>

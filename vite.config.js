@@ -12,12 +12,10 @@ export default defineConfig({
                 'resources/css/layouts/app-shell.css',
                 // Only on pages with charts
                 'resources/js/charts.js',
-                // Standalone public / auth pages
+                // Landing page, sign-in screens (layouts/auth), public verify/result (layouts/public)
                 'resources/css/pages/welcome.css',
                 'resources/css/pages/auth.css',
-                'resources/css/pages/register.css',
-                'resources/css/pages/verify.css',
-                'resources/css/pages/result.css',
+                'resources/css/pages/public.css',
             ],
             refresh: true,
         }),
