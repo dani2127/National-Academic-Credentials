@@ -34,7 +34,24 @@ class GraduateDashboardController extends Controller
      */
     public function credential()
     {
-        return $this->index();
+        $graduate = Graduate::with([
+            'institution', 'approvalWorkflows.actor', 'errorReports'
+        ])
+        ->where('user_id', auth()->id())
+        ->orWhere('email', auth()->user()->email)
+        ->latest()
+        ->first();
+
+        // Check file existence
+        $pdfExists = $graduate && $graduate->hasPdf()
+            && Storage::disk('local')->exists($graduate->pdf_path);
+        $qrExists = $graduate && $graduate->hasQrCode()
+            && Storage::disk('local')->exists($graduate->qr_code_path);
+
+        // Load QR SVG if available
+        $qrSvg = $qrExists ? Storage::disk('local')->get($graduate->qr_code_path) : null;
+
+        return view('graduate.credential', compact('graduate', 'pdfExists', 'qrExists', 'qrSvg'));
     }
 
     /**

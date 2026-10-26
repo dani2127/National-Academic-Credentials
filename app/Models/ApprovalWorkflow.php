@@ -16,23 +16,37 @@ class ApprovalWorkflow extends Model
     ];
 
     const ACTIONS = [
-        'submitted'    => 'Submitted for Review',
-        'hei_approved' => 'Approved by HEI',
-        'hei_rejected' => 'Rejected by HEI',
-        'moe_approved' => 'Approved by Ministry',
-        'moe_rejected' => 'Rejected by Ministry',
-        'revoked'      => 'Credential Revoked',
-        'resubmitted'  => 'Resubmitted after Rejection',
+        'submitted'              => 'Submitted for Review',
+        'dean_approved'          => 'Approved by Dean',
+        'vp_approved'            => 'Approved by Vice President',
+        'hei_approved'           => 'Approved by HEI Admin',
+        'dean_rejected'          => 'Rejected by Dean',
+        'vp_rejected'            => 'Rejected by Vice President',
+        'hei_rejected'           => 'Rejected by HEI',
+        'moe_approved'           => 'Approved by Ministry',
+        'moe_rejected'           => 'Rejected by Ministry',
+        'revoked'                => 'Credential Revoked',
+        'resubmitted'            => 'Resubmitted after Rejection',
+        'certificate_dispatched' => 'Certificate Dispatched',
+        'certificate_delivered'  => 'Certificate Delivered',
+        'certificate_returned'   => 'Certificate Returned',
     ];
 
     const ACTION_ICONS = [
-        'submitted'    => '📤',
-        'hei_approved' => '✅',
-        'hei_rejected' => '❌',
-        'moe_approved' => '🏆',
-        'moe_rejected' => '❌',
-        'revoked'      => '🚫',
-        'resubmitted'  => '🔄',
+        'submitted'              => '📤',
+        'dean_approved'          => '✅',
+        'vp_approved'            => '✅',
+        'hei_approved'           => '✅',
+        'dean_rejected'          => '❌',
+        'vp_rejected'            => '❌',
+        'hei_rejected'           => '❌',
+        'moe_approved'           => '🏆',
+        'moe_rejected'           => '❌',
+        'revoked'                => '🚫',
+        'resubmitted'            => '🔄',
+        'certificate_dispatched' => '📦',
+        'certificate_delivered'  => '🏠',
+        'certificate_returned'   => '↩️',
     ];
 
     public function graduate(): BelongsTo

@@ -56,15 +56,15 @@
             <div class="card-body">
                 <dl class="row small mb-0">
                     <dt class="col-4 text-muted">Submitted By</dt><dd class="col-8">{{ $graduate->submittedBy?->name }} ({{ $graduate->submittedBy?->email }})</dd>
-                    <dt class="col-4 text-muted">HEI Approved By</dt><dd class="col-8">{{ $graduate->heiApprovedBy?->name }}</dd>
-                    <dt class="col-4 text-muted">HEI Approved At</dt><dd class="col-8">{{ $graduate->hei_approved_at?->format('d F Y, H:i') }}</dd>
+                    <dt class="col-4 text-muted">VP Approved By</dt><dd class="col-8">{{ $graduate->vpApprovedBy?->name }}</dd>
+                    <dt class="col-4 text-muted">VP Approved At</dt><dd class="col-8">{{ $graduate->vp_approved_at?->format('d F Y, H:i') }}</dd>
                     <dt class="col-4 text-muted">HEI Remarks</dt><dd class="col-8">{{ $graduate->remarks ?? '—' }}</dd>
                 </dl>
             </div>
         </div>
 
         {{-- MoE Decision Panel --}}
-        @if($graduate->status === 'hei_approved')
+        @if($graduate->status === \App\Models\Graduate::STATUS_VP_APPROVED)
         <div class="nacvs-card" style="border: 2px solid #2563eb;">
             <div class="card-header" style="background:#eff6ff;"><i class="bi bi-patch-check me-2 text-primary"></i>Ministry Decision</div>
             <div class="card-body">
@@ -95,6 +95,79 @@
                             </button>
                         </form>
                     </div>
+                </div>
+            </div>
+        </div>
+        @endif
+
+        {{-- Certificate Delivery Tracking --}}
+        @if($graduate->status === 'moe_approved')
+        <div class="nacvs-card mt-4" style="border: 2px solid #059669;">
+            <div class="card-header bg-success text-white">
+                <i class="bi bi-truck me-2"></i>{{ __('Certificate Delivery') }}
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6>{{ __('Current Delivery Status') }}:</h6>
+                    @php
+                        $deliveryStatus = $graduate->delivery_status;
+                        $deliveryBadge = match($deliveryStatus) {
+                            'returned' => 'warning',
+                            'delivered' => 'success',
+                            'dispatched' => 'info',
+                            default => 'secondary',
+                        };
+                        $deliveryLabel = match($deliveryStatus) {
+                            'returned' => __('Certificate Returned'),
+                            'delivered' => __('Certificate Delivered'),
+                            'dispatched' => __('Certificate Dispatched'),
+                            default => __('Certificate Not Yet Dispatched'),
+                        };
+                    @endphp
+                    <span class="badge bg-{{ $deliveryBadge }} fs-6">{{ $deliveryLabel }}</span>
+
+                    @if($graduate->certificate_dispatched_at)
+                        <div class="small text-muted mt-2">
+                            <i class="bi bi-calendar"></i> {{ __('Dispatched') }}: {{ $graduate->certificate_dispatched_at->format('F d, Y H:i') }}
+                        </div>
+                    @endif
+                    @if($graduate->certificate_delivered_at)
+                        <div class="small text-muted">
+                            <i class="bi bi-calendar-check"></i> {{ __('Delivered') }}: {{ $graduate->certificate_delivered_at->format('F d, Y H:i') }}
+                        </div>
+                    @endif
+                    @if($graduate->certificate_returned_at)
+                        <div class="small text-muted">
+                            <i class="bi bi-arrow-return-left"></i> {{ __('Returned') }}: {{ $graduate->certificate_returned_at->format('F d, Y H:i') }}
+                        </div>
+                    @endif
+                </div>
+
+                <div class="btn-group d-flex gap-2 mt-3" role="group">
+                    @if(!$graduate->certificate_dispatched_at)
+                        <form method="POST" action="{{ route('ministry.credentials.delivery.dispatch', $graduate) }}" class="flex-fill">
+                            @csrf
+                            <button type="submit" class="btn btn-primary w-100" onclick="return confirm('{{ __('Mark certificate as dispatched?') }}')">
+                                <i class="bi bi-box-seam me-2"></i>{{ __('Mark as Dispatched') }}
+                            </button>
+                        </form>
+                    @endif
+
+                    @if($graduate->certificate_dispatched_at && !$graduate->certificate_delivered_at && !$graduate->certificate_returned_at)
+                        <form method="POST" action="{{ route('ministry.credentials.delivery.deliver', $graduate) }}" class="flex-fill">
+                            @csrf
+                            <button type="submit" class="btn btn-success w-100" onclick="return confirm('{{ __('Mark certificate as delivered?') }}')">
+                                <i class="bi bi-check-circle me-2"></i>{{ __('Mark as Delivered') }}
+                            </button>
+                        </form>
+
+                        <form method="POST" action="{{ route('ministry.credentials.delivery.return', $graduate) }}" class="flex-fill">
+                            @csrf
+                            <button type="submit" class="btn btn-warning w-100" onclick="return confirm('{{ __('Mark certificate as returned?') }}')">
+                                <i class="bi bi-arrow-return-left me-2"></i>{{ __('Mark as Returned') }}
+                            </button>
+                        </form>
+                    @endif
                 </div>
             </div>
         </div>

@@ -61,19 +61,33 @@ class DemoDataSeeder extends Seeder
 
         // ============ SAMPLE HEI STAFF ============
 
-        // AAU Admin
-        $aauAdmin = User::firstOrCreate(
-            ['email' => 'admin@aau.edu.et'],
+        // AAU Dean
+        $aauDean = User::firstOrCreate(
+            ['email' => 'dean@aau.edu.et'],
             [
-                'name'     => 'AAU Admin',
+                'name'     => 'AAU Dean',
                 'password' => Hash::make('admin123456'),
                 'phone'    => '+251911100001',
                 'is_active' => true,
                 'email_verified_at' => now(),
             ]
         );
-        $aauAdmin->assignRole('hei-admin');
-        $aauAdmin->institutions()->syncWithoutDetaching([$aau->id => ['role_in_hei' => 'Academic Vice President']]);
+        $aauDean->assignRole('hei-dean');
+        $aauDean->institutions()->syncWithoutDetaching([$aau->id => ['role_in_hei' => 'Dean of Students']]);
+
+        // AAU Vice President
+        $aauVP = User::firstOrCreate(
+            ['email' => 'vp@aau.edu.et'],
+            [
+                'name'     => 'AAU Vice President',
+                'password' => Hash::make('admin123456'),
+                'phone'    => '+251911100002',
+                'is_active' => true,
+                'email_verified_at' => now(),
+            ]
+        );
+        $aauVP->assignRole('hei-vp');
+        $aauVP->institutions()->syncWithoutDetaching([$aau->id => ['role_in_hei' => 'Academic Vice President']]);
 
         // AAU Registrar
         $aauReg = User::firstOrCreate(
@@ -81,7 +95,7 @@ class DemoDataSeeder extends Seeder
             [
                 'name'     => 'AAU Registrar',
                 'password' => Hash::make('admin123456'),
-                'phone'    => '+251911100002',
+                'phone'    => '+251911100003',
                 'is_active' => true,
                 'email_verified_at' => now(),
             ]
@@ -89,19 +103,47 @@ class DemoDataSeeder extends Seeder
         $aauReg->assignRole('hei-registrar');
         $aauReg->institutions()->syncWithoutDetaching([$aau->id => ['role_in_hei' => 'Head Registrar']]);
 
-        // JU Admin
-        $juAdmin = User::firstOrCreate(
-            ['email' => 'admin@ju.edu.et'],
+        // JU Dean
+        $juDean = User::firstOrCreate(
+            ['email' => 'dean@ju.edu.et'],
             [
-                'name'     => 'JU Admin',
+                'name'     => 'JU Dean',
                 'password' => Hash::make('admin123456'),
                 'phone'    => '+251911200001',
                 'is_active' => true,
                 'email_verified_at' => now(),
             ]
         );
-        $juAdmin->assignRole('hei-admin');
-        $juAdmin->institutions()->syncWithoutDetaching([$ju->id => ['role_in_hei' => 'Dean']]);
+        $juDean->assignRole('hei-dean');
+        $juDean->institutions()->syncWithoutDetaching([$ju->id => ['role_in_hei' => 'Dean']]);
+
+        // JU Vice President
+        $juVP = User::firstOrCreate(
+            ['email' => 'vp@ju.edu.et'],
+            [
+                'name'     => 'JU Vice President',
+                'password' => Hash::make('admin123456'),
+                'phone'    => '+251911200002',
+                'is_active' => true,
+                'email_verified_at' => now(),
+            ]
+        );
+        $juVP->assignRole('hei-vp');
+        $juVP->institutions()->syncWithoutDetaching([$ju->id => ['role_in_hei' => 'Vice President']]);
+
+        // Legacy HEI Admin (for backward compatibility)
+        $aauAdmin = User::firstOrCreate(
+            ['email' => 'admin@aau.edu.et'],
+            [
+                'name'     => 'AAU Admin (Legacy)',
+                'password' => Hash::make('admin123456'),
+                'phone'    => '+251911100099',
+                'is_active' => true,
+                'email_verified_at' => now(),
+            ]
+        );
+        $aauAdmin->assignRole('hei-admin');
+        $aauAdmin->institutions()->syncWithoutDetaching([$aau->id => ['role_in_hei' => 'Admin']]);
 
         // ============ SAMPLE GRADUATES ============
 
@@ -145,10 +187,12 @@ class DemoDataSeeder extends Seeder
                 'graduation_year'   => 2024,
                 'graduation_date'   => '2024-07-15',
                 'cgpa'              => 3.50,
-                'status'            => 'hei_approved',
+                'status'            => 'vp_approved',
                 'submitted_by'      => $aauReg->id,
-                'hei_approved_by'   => $aauAdmin->id,
-                'hei_approved_at'   => '2024-08-01',
+                'dean_approved_by'  => $aauDean->id,
+                'dean_approved_at'  => '2024-07-20',
+                'vp_approved_by'    => $aauVP->id,
+                'vp_approved_at'    => '2024-08-01',
             ],
             [
                 'institution_id'    => $ju->id,
@@ -167,7 +211,7 @@ class DemoDataSeeder extends Seeder
                 'graduation_date'   => '2024-06-20',
                 'cgpa'              => 3.85,
                 'status'            => 'pending',
-                'submitted_by'      => $juAdmin->id,
+                'submitted_by'      => $juDean->id,
             ],
         ];
 
@@ -226,6 +270,6 @@ class DemoDataSeeder extends Seeder
             SystemSetting::firstOrCreate(['key' => $s['key']], $s);
         }
 
-        $this->command->info('✅ 3 Institutions, 3 HEI staff, 3 sample graduates, and system settings created.');
+        $this->command->info('✅ 3 Institutions, 7 HEI staff (Dean + VP + Registrar for AAU/JU + legacy admin), 3 sample graduates, and system settings created.');
     }
 }

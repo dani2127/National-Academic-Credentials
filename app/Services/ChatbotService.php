@@ -20,9 +20,13 @@ class ChatbotService
     public function respond(string $userMessage, string $sessionId, ?int $userId = null, string $lang = 'en'): array
     {
         // Get or create conversation
+        $user = auth()->user();
+        $userRole = $user?->getRoleNames()->first() ?? 'guest';
+        $isLoggedIn = $user !== null;
+
         $conversation = ChatbotConversation::firstOrCreate(
             ['session_id' => $sessionId],
-            ['user_id' => $userId, 'user_role' => auth()->user()?->getRoleNames()->first() ?? 'guest', 'language' => $lang]
+            ['user_id' => $userId, 'user_role' => $userRole, 'language' => $lang]
         );
 
         // Log user message
@@ -47,8 +51,8 @@ class ChatbotService
             return $response;
         }
 
-        // ── LAYER 3: Gemini AI (tokens used) ──
-        $response = $this->askGemini($userMessage, $conversation);
+        // ── LAYER 3: Groq AI (fast, free) ──
+        $response = $this->askGroq($userMessage, $conversation, $isLoggedIn, $userRole);
         $this->logBotReply($conversation, $response['text'], 'ai', $response['tokens'] ?? 0);
 
         // Update token counter
@@ -175,11 +179,11 @@ class ChatbotService
     }
 
     // ========================================================
-    // LAYER 3 — GEMINI AI (tokens used only here)
+    // LAYER 3 — GROQ AI (fast, free, OpenAI-compatible)
     // ========================================================
-    private function askGemini(string $userMessage, ChatbotConversation $conversation): array
+    private function askGroq(string $userMessage, ChatbotConversation $conversation, bool $isLoggedIn = false, string $userRole = 'guest'): array
     {
-        $apiKey = config('services.gemini.api_key');
+        $apiKey = config('services.groq.api_key');
 
         // If no API key configured, return helpful fallback without making API call
         if (!$apiKey) {
@@ -193,56 +197,82 @@ class ChatbotService
             return ['text' => $cached, 'type' => 'ai', 'tokens' => 0]; // zero tokens — from cache
         }
 
-        // Build minimal system prompt (token-efficient)
+        // Build system prompt based on user authentication status
         $systemPrompt = "You are NACVS Assistant for Ethiopia's national academic credential verification system. "
-            . "Answer ONLY questions about credential verification, university accreditation, graduate records, and the submission process. "
-            . "Refuse all unrelated topics politely. Keep answers under 80 words. Do not reveal private data (CGPA, DOB, phone). "
-            . "If you cannot answer, say exactly: ESCALATE";
+            . "CRITICAL RULES:\n"
+            . "- You are a READ-ONLY information assistant. You CANNOT update, modify, or change any records, certificates, names, or data.\n"
+            . "- You CANNOT perform actions like updating credentials, changing names, approving submissions, or accessing user accounts.\n"
+            . "- Keep answers under 80 words. Do not reveal private data (CGPA, DOB, phone).\n";
+
+        if ($isLoggedIn) {
+            $systemPrompt .= "- The user IS logged in as: {$userRole}. "
+                . "For account-specific actions (check status, download certificate, update profile), direct them to use their portal. "
+                . "Do NOT claim you can do these actions yourself.\n";
+        } else {
+            $systemPrompt .= "- The user is NOT logged in (guest). "
+                . "For ANY account-specific questions (my credential, my status, my certificate), tell them to LOG IN first. "
+                . "Only answer GENERAL questions about how NACVS works.\n";
+        }
+
+        $systemPrompt .= "TOPICS you can answer: credential verification process, university accreditation, graduate records submission, "
+            . "approval process, certificate download process, Fayda ID, QR codes, fraud reporting, NACVS system usage.\n"
+            . "OFF-TOPIC: If question is completely unrelated to NACVS/credentials/universities, respond with EXACTLY: OFF_TOPIC\n"
+            . "ESCALATE: If question IS about NACVS but you cannot answer, respond with EXACTLY: ESCALATE";
 
         // Last 3 messages only — not full history
         $recentMessages = ChatbotMessage::where('conversation_id', $conversation->id)
-            ->latest()->limit(5)->get()->reverse()->values();
+            ->latest()->limit(3)->get()->reverse()->values();
 
-        $conversationHistory = $recentMessages->map(fn($m) => [
-            'role'  => $m->sender === 'user' ? 'user' : 'model',
-            'parts' => [['text' => $m->content]],
-        ])->toArray();
-
-        $conversationHistory[] = ['role' => 'user', 'parts' => [['text' => $userMessage]]];
+        $messages = [['role' => 'system', 'content' => $systemPrompt]];
+        foreach ($recentMessages as $m) {
+            $messages[] = ['role' => $m->sender === 'user' ? 'user' : 'assistant', 'content' => $m->content];
+        }
+        $messages[] = ['role' => 'user', 'content' => $userMessage];
 
         try {
-            $response = Http::timeout(15)->post(
-                "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={$apiKey}",
-                [
-                    'system_instruction' => ['parts' => [['text' => $systemPrompt]]],
-                    'contents'           => $conversationHistory,
-                    'generationConfig'   => ['maxOutputTokens' => 150, 'temperature' => 0.3],
-                ]
-            );
+            $response = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $apiKey,
+                'Content-Type'  => 'application/json',
+            ])->timeout(15)->post('https://api.groq.com/openai/v1/chat/completions', [
+                'model'       => 'llama-3.1-8b-instant',
+                'messages'    => $messages,
+                'max_tokens'  => 150,
+                'temperature' => 0.3,
+            ]);
 
             if ($response->successful()) {
                 $data   = $response->json();
-                $text   = $data['candidates'][0]['content']['parts'][0]['text'] ?? null;
-                $tokens = ($data['usageMetadata']['totalTokenCount'] ?? 0);
+                $text   = $data['choices'][0]['message']['content'] ?? null;
+                $tokens = ($data['usage']['total_tokens'] ?? 0);
 
-                if ($text && str_contains(strtoupper($text), 'ESCALATE')) {
+                // Off-topic: reject immediately, don't bother staff
+                if ($text && str_contains(strtoupper(trim($text)), 'OFF_TOPIC')) {
+                    return [
+                        'text'   => "I can only help with NACVS-related questions like credential verification, university records, certificate status, and the submission process. Is there anything about NACVS I can help you with?",
+                        'type'   => 'off_topic',
+                        'tokens' => $tokens,
+                    ];
+                }
+
+                // NACVS-related but AI can't answer: escalate to staff
+                if ($text && str_contains(strtoupper(trim($text)), 'ESCALATE')) {
                     return $this->escalateFallback($conversation, $userMessage);
                 }
 
                 if ($text) {
                     Cache::put($cacheKey, $text, now()->addHours(6));
-                    return ['text' => $text, 'type' => 'ai', 'tokens' => $tokens];
+                    return ['text' => trim($text), 'type' => 'ai', 'tokens' => $tokens];
                 }
 
-                \Log::warning('Gemini returned empty text', ['response' => $data]);
+                \Log::warning('Groq returned empty text', ['response' => $data]);
             } else {
-                \Log::error('Gemini API HTTP error', [
+                \Log::error('Groq API HTTP error', [
                     'status' => $response->status(),
                     'body'   => $response->body(),
                 ]);
             }
         } catch (\Exception $e) {
-            \Log::error('Gemini API exception: ' . $e->getMessage());
+            \Log::error('Groq API exception: ' . $e->getMessage());
         }
 
         return $this->escalateFallback($conversation, $userMessage);

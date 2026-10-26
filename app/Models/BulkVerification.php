@@ -11,11 +11,17 @@ class BulkVerification extends Model
         'user_id', 'file_path', 'original_filename',
         'total_records', 'found_count', 'not_found_count',
         'status', 'result_file_path', 'error_message',
+        'subscription_id',
     ];
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function subscription(): BelongsTo
+    {
+        return $this->belongsTo(EmployerSubscription::class, 'subscription_id');
     }
 
     public function getSuccessRateAttribute(): float

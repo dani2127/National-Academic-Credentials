@@ -1,7 +1,9 @@
 @extends('layouts.nacvs')
 
 @section('title', 'HEI Dashboard')
-@section('page-title', '🏛️ HEI Portal — {{ $institution->name ?? "My Institution" }}')
+@section('page-title')
+    🏛️ HEI Portal — {{ $institution?->name ?? 'My Institution' }}
+@endsection
 @section('breadcrumb')
     <li class="breadcrumb-item active">HEI Dashboard</li>
 @endsection

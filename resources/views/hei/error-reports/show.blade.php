@@ -1,0 +1,174 @@
+@extends('layouts.nacvs')
+
+@section('title', __('Error Report') . ' #' . $errorReport->id)
+@section('page-title', '⚠️ ' . __('Error Report') . ' #' . $errorReport->id)
+@section('breadcrumb')
+    <li class="breadcrumb-item"><a href="{{ route('hei.dashboard') }}">{{ __('HEI') }}</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('hei.error-reports.index') }}">{{ __('Error Reports') }}</a></li>
+    <li class="breadcrumb-item active">{{ __('Report') }} #{{ $errorReport->id }}</li>
+@endsection
+
+@section('content')
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        {{-- Error Report Details --}}
+        <div class="card mb-4">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>{{ __('Error Report Details') }}</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tbody>
+                        <tr>
+                            <th style="width: 200px;">{{ __('Graduate Name') }}:</th>
+                            <td>{{ $errorReport->graduate->full_name }}</td>
+                        </tr>
+                        <tr>
+                            <th>{{ __('Field') }}:</th>
+                            <td><span class="badge bg-secondary">{{ $errorReport->field_label }}</span></td>
+                        </tr>
+                        <tr>
+                            <th>{{ __('Description') }}:</th>
+                            <td>{{ $errorReport->description }}</td>
+                        </tr>
+                        <tr>
+                            <th>{{ __('Expected Value') }}:</th>
+                            <td><code>{{ $errorReport->expected_value }}</code></td>
+                        </tr>
+                        <tr>
+                            <th>{{ __('Status') }}:</th>
+                            <td>
+                                <span class="badge bg-{{ $errorReport->status_color }} fs-6">
+                                    {{ ucfirst($errorReport->status) }}
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>{{ __('Reported By') }}:</th>
+                            <td>{{ $errorReport->reportedBy->name ?? __('Unknown') }}</td>
+                        </tr>
+                        <tr>
+                            <th>{{ __('Submitted At') }}:</th>
+                            <td>{{ $errorReport->created_at->format('F d, Y H:i') }}</td>
+                        </tr>
+                        @if($errorReport->resolved_by)
+                            <tr>
+                                <th>{{ __('Resolved By') }}:</th>
+                                <td>{{ $errorReport->resolvedBy->name ?? __('Unknown') }}</td>
+                            </tr>
+                            <tr>
+                                <th>{{ __('Resolved At') }}:</th>
+                                <td>{{ $errorReport->resolved_at?->format('F d, Y H:i') }}</td>
+                            </tr>
+                            <tr>
+                                <th>{{ __('Resolution Note') }}:</th>
+                                <td>{{ $errorReport->resolution_note }}</td>
+                            </tr>
+                        @endif
+                    </tbody>
+                </table>
+
+                {{-- Action Forms --}}
+                @if(!in_array($errorReport->status, ['resolved', 'dismissed']))
+                    <div class="mt-4 p-3 bg-light rounded">
+                        <h6 class="mb-3">{{ __('Resolution Actions') }}</h6>
+
+                        @if($errorReport->status === 'open')
+                            <form method="POST" action="{{ route('hei.error-reports.under-review', $errorReport) }}" class="mb-3">
+                                @csrf
+                                <button type="submit" class="btn btn-info" onclick="return confirm('{{ __('Mark this report as under review?') }}')">
+                                    <i class="bi bi-eye me-2"></i>{{ __('Mark Under Review') }}
+                                </button>
+                            </form>
+                        @endif
+
+                        <form method="POST" action="{{ route('hei.error-reports.resolve', $errorReport) }}" class="mb-3">
+                            @csrf
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">{{ __('Resolution Note') }} <span class="text-danger">*</span></label>
+                                <textarea name="resolution_note" class="form-control" rows="4" required minlength="1" maxlength="1000" placeholder="{{ __('Provide details about the resolution...') }}"></textarea>
+                                <div class="form-text">{{ __('Minimum 1 character, maximum 1000 characters') }}</div>
+                            </div>
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-circle me-2"></i>{{ __('Resolve') }}
+                            </button>
+                        </form>
+
+                        <form method="POST" action="{{ route('hei.error-reports.dismiss', $errorReport) }}">
+                            @csrf
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">{{ __('Dismissal Note') }} <span class="text-danger">*</span></label>
+                                <textarea name="resolution_note" class="form-control" rows="4" required minlength="1" maxlength="1000" placeholder="{{ __('Provide reason for dismissal...') }}"></textarea>
+                                <div class="form-text">{{ __('Minimum 1 character, maximum 1000 characters') }}</div>
+                            </div>
+                            <button type="submit" class="btn btn-secondary">
+                                <i class="bi bi-x-circle me-2"></i>{{ __('Dismiss') }}
+                            </button>
+                        </form>
+                    </div>
+                @endif
+            </div>
+        </div>
+
+        {{-- Approval Workflow History --}}
+        @if($errorReport->graduate->approvalWorkflows->count() > 0)
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="bi bi-clock-history me-2"></i>{{ __('Graduate Approval History') }}</h6>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        @foreach($errorReport->graduate->approvalWorkflows->sortBy('created_at') as $workflow)
+                            <div class="d-flex gap-3 mb-3">
+                                <div>
+                                    <span class="badge bg-secondary">{{ $workflow->action_icon }}</span>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold">{{ $workflow->action_label }}</div>
+                                    <div class="small text-muted">
+                                        {{ __('By') }}: {{ $workflow->actor->name ?? __('System') }} |
+                                        {{ __('Stage') }}: {{ ucfirst($workflow->stage) }} |
+                                        {{ $workflow->created_at->format('M d, Y H:i') }}
+                                    </div>
+                                    @if($workflow->remarks)
+                                        <div class="small mt-1 fst-italic">{{ $workflow->remarks }}</div>
+                                    @endif
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        @endif
+    </div>
+
+    <div class="col-xl-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>{{ __('Graduate Info') }}</h6>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-5 small text-muted">{{ __('Name') }}:</dt>
+                    <dd class="col-7 small">{{ $errorReport->graduate->full_name }}</dd>
+                    
+                    <dt class="col-5 small text-muted">{{ __('Institution') }}:</dt>
+                    <dd class="col-7 small">{{ $errorReport->graduate->institution->short_name }}</dd>
+                    
+                    <dt class="col-5 small text-muted">{{ __('Program') }}:</dt>
+                    <dd class="col-7 small">{{ $errorReport->graduate->program_name }}</dd>
+                    
+                    <dt class="col-5 small text-muted">{{ __('Status') }}:</dt>
+                    <dd class="col-7 small">
+                        <span class="badge bg-{{ $errorReport->graduate->status_color }}">
+                            {{ $errorReport->graduate->status_label }}
+                        </span>
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+@endsection

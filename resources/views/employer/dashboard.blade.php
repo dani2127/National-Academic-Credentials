@@ -6,6 +6,29 @@
 @endsection
 
 @section('content')
+<!-- Subscription Status Banner -->
+@if(isset($subscriptionAnalytics) && $subscriptionAnalytics['has_subscription'])
+<div class="alert alert-{{ $subscriptionAnalytics['days_remaining'] <= 7 ? 'warning' : 'success' }} mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <strong>{{ __('nacvs.active_subscription') }}:</strong> {{ $subscriptionAnalytics['plan_name'] }}
+            | <strong>{{ __('nacvs.quota') }}:</strong> {{ $subscriptionAnalytics['quota_remaining'] }} / {{ $subscriptionAnalytics['quota_total'] }} {{ __('nacvs.remaining') }}
+            | <strong>{{ __('nacvs.expires') }}:</strong> {{ $subscriptionAnalytics['expires_at']->format('M d, Y') }}
+        </div>
+        <a href="{{ route('employer.subscriptions.current') }}" class="btn btn-sm btn-light">{{ __('nacvs.manage') }}</a>
+    </div>
+</div>
+@else
+<div class="alert alert-info mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <strong>{{ __('nacvs.no_active_subscription') }}</strong> — {{ __('nacvs.subscribe_to_access_features') }}
+        </div>
+        <a href="{{ route('employer.subscriptions.index') }}" class="btn btn-sm btn-primary">{{ __('nacvs.view_plans') }}</a>
+    </div>
+</div>
+@endif
+
 <div class="row g-4">
     {{-- Quick Single Verify --}}
     <div class="col-xl-7">

@@ -16,6 +16,9 @@ return [
     // Max records per bulk Excel verification upload
     'max_bulk_records' => env('NACVS_MAX_BULK', 500),
 
+    // Number of days a certificate email download link remains valid
+    'certificate_download_expiry_days' => env('NACVS_CERTIFICATE_DOWNLOAD_EXPIRY_DAYS', 7),
+
     // Official system name
     'name'    => env('NACVS_NAME', 'National Academic Credentials Verification System'),
     'acronym' => 'NACVS',

@@ -107,7 +107,29 @@ class RolesAndPermissionsSeeder extends Seeder
             'analytics.view', 'analytics.export',
         ]);
 
-        // 3. HEI Admin — internal HEI approval
+        // 3. HEI Dean — first-level HEI approval
+        $heiDean = Role::firstOrCreate(['name' => 'hei-dean', 'guard_name' => 'web']);
+        $heiDean->givePermissionTo([
+            'credential.view-institution', 'credential.edit',
+            'credential.hei-approve', 'credential.hei-reject',
+            'credential.download-pdf', 'credential.view-qr',
+            'institution.view-own',
+            'error-report.view-institution', 'error-report.resolve',
+            'fraud.flag',
+        ]);
+
+        // 4. HEI Vice President — final HEI approval
+        $heiVP = Role::firstOrCreate(['name' => 'hei-vp', 'guard_name' => 'web']);
+        $heiVP->givePermissionTo([
+            'credential.view-institution', 'credential.edit',
+            'credential.hei-approve', 'credential.hei-reject',
+            'credential.download-pdf', 'credential.view-qr',
+            'institution.view-own',
+            'error-report.view-institution', 'error-report.resolve',
+            'fraud.flag',
+        ]);
+
+        // 5. HEI Admin — institution-level admin (routes and DemoDataSeeder still rely on this role)
         $heiAdmin = Role::firstOrCreate(['name' => 'hei-admin', 'guard_name' => 'web']);
         $heiAdmin->givePermissionTo([
             'credential.create', 'credential.view-institution', 'credential.edit',
@@ -118,7 +140,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'fraud.flag',
         ]);
 
-        // 4. HEI Registrar — data entry
+        // 6. HEI Registrar — data entry
         $heiRegistrar = Role::firstOrCreate(['name' => 'hei-registrar', 'guard_name' => 'web']);
         $heiRegistrar->givePermissionTo([
             'credential.create', 'credential.view-institution', 'credential.edit',
@@ -127,7 +149,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'error-report.view-institution',
         ]);
 
-        // 5. Graduate — self-service
+        // 7. Graduate — self-service
         $graduate = Role::firstOrCreate(['name' => 'graduate', 'guard_name' => 'web']);
         $graduate->givePermissionTo([
             'credential.view-own',
@@ -137,14 +159,14 @@ class RolesAndPermissionsSeeder extends Seeder
             'verification.public',
         ]);
 
-        // 6. Employer — verification
+        // 8. Employer — verification
         $employer = Role::firstOrCreate(['name' => 'employer', 'guard_name' => 'web']);
         $employer->givePermissionTo([
             'verification.public',
             'verification.bulk-upload',
         ]);
 
-        // 7. Auditor — read-only audit access
+        // 9. Auditor — read-only audit access
         $auditor = Role::firstOrCreate(['name' => 'auditor', 'guard_name' => 'web']);
         $auditor->givePermissionTo([
             'credential.view-all',
@@ -157,7 +179,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'analytics.view',
         ]);
 
-        // 8. Chatbot Admin — AI chatbot management
+        // 10. Chatbot Admin — AI chatbot management
         $chatbotAdmin = Role::firstOrCreate(['name' => 'chatbot-admin', 'guard_name' => 'web']);
         $chatbotAdmin->givePermissionTo([
             'chatbot.manage-faqs',
@@ -166,6 +188,6 @@ class RolesAndPermissionsSeeder extends Seeder
             'chatbot.view-analytics',
         ]);
 
-        $this->command->info('✅ 8 Roles and ' . count($permissions) . ' Permissions created.');
+        $this->command->info('✅ 10 Roles and ' . count($permissions) . ' Permissions created.');
     }
 }

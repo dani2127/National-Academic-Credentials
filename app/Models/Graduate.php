@@ -22,18 +22,31 @@ class Graduate extends Model
         'graduation_year', 'graduation_date', 'cgpa',
         'certificate_number', 'status',
         'qr_code_path', 'pdf_path',
+        'certificate_emailed_at',
+        'certificate_dispatched_at',
+        'certificate_delivered_at',
+        'certificate_returned_at',
         'is_flagged_for_fraud', 'fraud_flag_reason',
-        'submitted_by', 'hei_approved_by', 'moe_approved_by',
-        'hei_approved_at', 'moe_approved_at', 'remarks',
+        'submitted_by', 'dean_approved_by', 'vp_approved_by', 'moe_approved_by',
+        'dean_approved_at', 'vp_approved_at', 'moe_approved_at',
+        // Legacy fields for backward compatibility
+        'hei_approved_by', 'hei_approved_at',
+        'remarks',
     ];
 
     protected $casts = [
-        'date_of_birth'    => 'date',
-        'graduation_date'  => 'date',
-        'hei_approved_at'  => 'datetime',
-        'moe_approved_at'  => 'datetime',
+        'date_of_birth'        => 'date',
+        'graduation_date'      => 'date',
+        'dean_approved_at'     => 'datetime',
+        'vp_approved_at'       => 'datetime',
+        'hei_approved_at'      => 'datetime', // Legacy
+        'moe_approved_at'      => 'datetime',
+        'certificate_emailed_at' => 'datetime',
+        'certificate_dispatched_at' => 'datetime',
+        'certificate_delivered_at' => 'datetime',
+        'certificate_returned_at' => 'datetime',
         'is_flagged_for_fraud' => 'boolean',
-        'cgpa'             => 'float',
+        'cgpa'                 => 'float',
     ];
 
     // Spatie Activity Log — track status changes
@@ -47,20 +60,28 @@ class Graduate extends Model
     }
 
     // ---- STATUS CONSTANTS ----
-    const STATUS_PENDING       = 'pending';
-    const STATUS_HEI_APPROVED  = 'hei_approved';
-    const STATUS_MOE_APPROVED  = 'moe_approved';
-    const STATUS_HEI_REJECTED  = 'hei_rejected';
-    const STATUS_MOE_REJECTED  = 'moe_rejected';
-    const STATUS_REVOKED       = 'revoked';
+    const STATUS_PENDING           = 'pending';
+    const STATUS_DEAN_APPROVED     = 'dean_approved';
+    const STATUS_VP_APPROVED       = 'vp_approved';
+    const STATUS_MOE_APPROVED      = 'moe_approved';
+    const STATUS_DEAN_REJECTED     = 'dean_rejected';
+    const STATUS_VP_REJECTED       = 'vp_rejected';
+    const STATUS_MOE_REJECTED      = 'moe_rejected';
+    const STATUS_REVOKED           = 'revoked';
+
+    // Legacy constant for backward compatibility
+    const STATUS_HEI_APPROVED      = 'vp_approved';
+    const STATUS_HEI_REJECTED      = 'dean_rejected';
 
     const STATUSES = [
-        self::STATUS_PENDING      => 'Pending HEI Review',
-        self::STATUS_HEI_APPROVED => 'HEI Approved (Pending MoE)',
-        self::STATUS_MOE_APPROVED => 'Verified & Approved',
-        self::STATUS_HEI_REJECTED => 'Rejected by HEI',
-        self::STATUS_MOE_REJECTED => 'Rejected by Ministry',
-        self::STATUS_REVOKED      => 'Revoked',
+        self::STATUS_PENDING           => 'Pending Dean Review',
+        self::STATUS_DEAN_APPROVED     => 'Dean Approved (Pending VP)',
+        self::STATUS_VP_APPROVED       => 'VP Approved (Pending MoE)',
+        self::STATUS_MOE_APPROVED      => 'Verified & Approved',
+        self::STATUS_DEAN_REJECTED     => 'Rejected by Dean',
+        self::STATUS_VP_REJECTED       => 'Rejected by Vice President',
+        self::STATUS_MOE_REJECTED      => 'Rejected by Ministry',
+        self::STATUS_REVOKED           => 'Revoked',
     ];
 
     const DEGREE_TYPES = ['Diploma', 'BSc', 'BA', 'MSc', 'MA', 'MBA', 'PhD', 'Certificate'];
@@ -80,6 +101,16 @@ class Graduate extends Model
     public function submittedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'submitted_by');
+    }
+
+    public function deanApprovedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'dean_approved_by');
+    }
+
+    public function vpApprovedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'vp_approved_by');
     }
 
     public function heiApprovedBy(): BelongsTo
@@ -119,10 +150,12 @@ class Graduate extends Model
 
     // --- Scopes ---
 
-    public function scopePending($query)       { return $query->where('status', self::STATUS_PENDING); }
-    public function scopeHeiApproved($query)   { return $query->where('status', self::STATUS_HEI_APPROVED); }
-    public function scopeMoeApproved($query)   { return $query->where('status', self::STATUS_MOE_APPROVED); }
-    public function scopeFlagged($query)       { return $query->where('is_flagged_for_fraud', true); }
+    public function scopePending($query)         { return $query->where('status', self::STATUS_PENDING); }
+    public function scopeDeanApproved($query)    { return $query->where('status', self::STATUS_DEAN_APPROVED); }
+    public function scopeVpApproved($query)      { return $query->where('status', self::STATUS_VP_APPROVED); }
+    public function scopeHeiApproved($query)     { return $query->whereIn('status', [self::STATUS_DEAN_APPROVED, self::STATUS_VP_APPROVED]); }
+    public function scopeMoeApproved($query)     { return $query->where('status', self::STATUS_MOE_APPROVED); }
+    public function scopeFlagged($query)         { return $query->where('is_flagged_for_fraud', true); }
 
     public function scopeForInstitution($query, int $institutionId)
     {
@@ -144,13 +177,15 @@ class Graduate extends Model
     public function getStatusColorAttribute(): string
     {
         return match($this->status) {
-            self::STATUS_MOE_APPROVED  => 'success',
-            self::STATUS_HEI_APPROVED  => 'info',
-            self::STATUS_PENDING       => 'warning',
-            self::STATUS_HEI_REJECTED,
-            self::STATUS_MOE_REJECTED  => 'danger',
-            self::STATUS_REVOKED       => 'dark',
-            default                    => 'secondary',
+            self::STATUS_MOE_APPROVED      => 'success',
+            self::STATUS_VP_APPROVED       => 'info',
+            self::STATUS_DEAN_APPROVED     => 'primary',
+            self::STATUS_PENDING           => 'warning',
+            self::STATUS_DEAN_REJECTED,
+            self::STATUS_VP_REJECTED,
+            self::STATUS_MOE_REJECTED      => 'danger',
+            self::STATUS_REVOKED           => 'dark',
+            default                        => 'secondary',
         };
     }
 
@@ -167,5 +202,13 @@ class Graduate extends Model
     public function hasPdf(): bool
     {
         return !empty($this->pdf_path);
+    }
+
+    public function getDeliveryStatusAttribute(): string
+    {
+        if ($this->certificate_returned_at) return 'returned';
+        if ($this->certificate_delivered_at) return 'delivered';
+        if ($this->certificate_dispatched_at) return 'dispatched';
+        return 'not_dispatched';
     }
 }
