@@ -1,4 +1,10 @@
-FROM php:8.2-cli
+# Pinned to at least 8.2.35: earlier versions have the critical "PHP2Shell"
+# remote-code-execution flaws (CVE-2026-109618, CVE-2026-109619, fixed 21 Oct 2026).
+# A floating tag like php:8.2-cli can keep using an old cached image on rebuild.
+FROM php:8.2.35-cli
+
+# Security settings (PHP2Shell mitigation, request size limits)
+COPY docker/php/security.ini /usr/local/etc/php/conf.d/zz-security.ini
 
 # Install system dependencies (includes GD libs)
 RUN apt-get update && apt-get install -y \
