@@ -39,4 +39,14 @@ return [
         'api_key' => env('GEMINI_API_KEY'),
     ],
 
+    'groq' => [
+        'api_key' => env('GROQ_API_KEY'),
+    ],
+
+    'chapa' => [
+        'secret_key' => env('CHAPA_SECRET_KEY'),
+        'public_key' => env('CHAPA_PUBLIC_KEY'),
+        'webhook_secret' => env('CHAPA_WEBHOOK_SECRET'),
+    ],
+
 ];

@@ -11,7 +11,10 @@ use App\Models\Verification;
 use App\Services\QrCodeService;
 use App\Services\PdfService;
 use App\Services\CertificateNumberService;
+use App\Mail\CertificateIssued;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
 
 class MinistryDashboardController extends Controller
 {
@@ -24,23 +27,23 @@ class MinistryDashboardController extends Controller
     public function index()
     {
         $stats = [
-            'pending_moe'    => Graduate::heiApproved()->count(),
+            'pending_moe'    => Graduate::vpApproved()->count(),
             'approved_today' => Graduate::moeApproved()->whereDate('moe_approved_at', today())->count(),
             'approved_month' => Graduate::moeApproved()->whereMonth('moe_approved_at', now()->month)->count(),
             'total_approved' => Graduate::moeApproved()->count(),
             'open_fraud'     => FraudFlag::where('status', 'open')->count(),
             'institutions'   => HigherEducationInstitution::count(),
         ];
-        $pendingQueue = Graduate::with('institution', 'submittedBy')->heiApproved()->latest('hei_approved_at')->take(10)->get();
+        $pendingQueue = Graduate::with('institution', 'submittedBy')->vpApproved()->latest('vp_approved_at')->take(10)->get();
         $recentFraud  = FraudFlag::with('graduate.institution')->where('status', 'open')->latest()->take(5)->get();
         return view('ministry.dashboard', compact('stats', 'pendingQueue', 'recentFraud'));
     }
 
     public function pending()
     {
-        $graduates = Graduate::with('institution', 'submittedBy', 'heiApprovedBy')
-            ->heiApproved()
-            ->latest('hei_approved_at')
+        $graduates = Graduate::with('institution', 'submittedBy', 'deanApprovedBy', 'vpApprovedBy')
+            ->vpApproved()
+            ->latest('vp_approved_at')
             ->paginate(20);
         return view('ministry.pending', compact('graduates'));
     }
@@ -55,7 +58,7 @@ class MinistryDashboardController extends Controller
 
     public function show(Graduate $graduate)
     {
-        $graduate->load('institution', 'submittedBy', 'heiApprovedBy', 'documents', 'approvalWorkflows.actor');
+        $graduate->load('institution', 'submittedBy', 'deanApprovedBy', 'vpApprovedBy', 'documents', 'approvalWorkflows.actor');
         return view('ministry.show', compact('graduate'));
     }
 
@@ -82,6 +85,16 @@ class MinistryDashboardController extends Controller
             'moe_approved_at' => now(),
             'remarks'         => $request->remarks,
         ]);
+
+        if (filter_var($graduate->email, FILTER_VALIDATE_EMAIL)) {
+            Mail::to($graduate->email)->queue(new CertificateIssued($graduate->fresh(['institution'])));
+            $graduate->update(['certificate_emailed_at' => now()]);
+        } else {
+            Log::warning('Approved credential has no deliverable graduate email.', [
+                'graduate_id' => $graduate->id,
+                'certificate_number' => $certNumber,
+            ]);
+        }
 
         // Log workflow
         ApprovalWorkflow::create([
@@ -180,5 +193,155 @@ class MinistryDashboardController extends Controller
                 ->where('created_at', '>=', now()->subDays(30))
                 ->groupBy('date')->pluck('count', 'date'),
         ]);
+    }
+
+    public function deliveryDispatch(Request $request, Graduate $graduate)
+    {
+        abort_if($graduate->status !== Graduate::STATUS_MOE_APPROVED, 422, __('Credential must be approved before delivery tracking'));
+        abort_if($graduate->certificate_dispatched_at, 422, __('Already dispatched'));
+
+        $graduate->update(['certificate_dispatched_at' => now()]);
+
+        ApprovalWorkflow::create([
+            'graduate_id' => $graduate->id,
+            'actor_id'    => auth()->id(),
+            'action'      => 'certificate_dispatched',
+            'stage'       => 'delivery',
+            'ip_address'  => $request->ip(),
+        ]);
+
+        activity('credential')->causedBy(auth()->user())->performedOn($graduate)
+            ->withProperties(['field' => 'certificate_dispatched_at'])
+            ->log('Certificate marked as dispatched');
+
+        return redirect()->back()->with('success', __('Certificate marked as dispatched'));
+    }
+
+    public function deliveryDeliver(Request $request, Graduate $graduate)
+    {
+        abort_if($graduate->status !== Graduate::STATUS_MOE_APPROVED, 422, __('Credential must be approved before delivery tracking'));
+        abort_if(!$graduate->certificate_dispatched_at, 422, __('Certificate must be dispatched first'));
+        abort_if($graduate->certificate_delivered_at, 422, __('Already delivered'));
+
+        $graduate->update(['certificate_delivered_at' => now()]);
+
+        ApprovalWorkflow::create([
+            'graduate_id' => $graduate->id,
+            'actor_id'    => auth()->id(),
+            'action'      => 'certificate_delivered',
+            'stage'       => 'delivery',
+            'ip_address'  => $request->ip(),
+        ]);
+
+        activity('credential')->causedBy(auth()->user())->performedOn($graduate)
+            ->withProperties(['field' => 'certificate_delivered_at'])
+            ->log('Certificate marked as delivered');
+
+        return redirect()->back()->with('success', __('Certificate marked as delivered'));
+    }
+
+    public function deliveryReturn(Request $request, Graduate $graduate)
+    {
+        abort_if($graduate->status !== Graduate::STATUS_MOE_APPROVED, 422, __('Credential must be approved before delivery tracking'));
+        abort_if(!$graduate->certificate_dispatched_at, 422, __('Certificate must be dispatched first'));
+        abort_if($graduate->certificate_delivered_at, 422, __('Cannot mark as returned if already delivered'));
+        abort_if($graduate->certificate_returned_at, 422, __('Already returned'));
+
+        $graduate->update(['certificate_returned_at' => now()]);
+
+        ApprovalWorkflow::create([
+            'graduate_id' => $graduate->id,
+            'actor_id'    => auth()->id(),
+            'action'      => 'certificate_returned',
+            'stage'       => 'delivery',
+            'ip_address'  => $request->ip(),
+        ]);
+
+        activity('credential')->causedBy(auth()->user())->performedOn($graduate)
+            ->withProperties(['field' => 'certificate_returned_at'])
+            ->log('Certificate marked as returned');
+
+        return redirect()->back()->with('success', __('Certificate marked as returned'));
+    }
+
+    public function errorReports()
+    {
+        $reports = \App\Models\ErrorReport::with(['graduate.institution', 'reportedBy', 'resolvedBy'])
+            ->latest()
+            ->paginate(20);
+
+        return view('ministry.error-reports.index', compact('reports'));
+    }
+
+    public function showErrorReport(\App\Models\ErrorReport $errorReport)
+    {
+        $errorReport->load([
+            'graduate.institution',
+            'graduate.approvalWorkflows.actor',
+            'reportedBy',
+            'resolvedBy'
+        ]);
+
+        return view('ministry.error-reports.show', compact('errorReport'));
+    }
+
+    public function markErrorUnderReview(Request $request, \App\Models\ErrorReport $errorReport)
+    {
+        abort_if(in_array($errorReport->status, ['resolved', 'dismissed']), 422, 'Cannot modify a resolved or dismissed report.');
+
+        $errorReport->update(['status' => 'under_review']);
+
+        activity('error_report')
+            ->causedBy(auth()->user())
+            ->performedOn($errorReport)
+            ->log('Error report marked as under review');
+
+        return redirect()->back()->with('success', __('Error report marked as under review.'));
+    }
+
+    public function resolveErrorReport(Request $request, \App\Models\ErrorReport $errorReport)
+    {
+        abort_if(in_array($errorReport->status, ['resolved', 'dismissed']), 422, 'Cannot modify a resolved or dismissed report.');
+
+        $request->validate([
+            'resolution_note' => 'required|string|min:1|max:1000',
+        ]);
+
+        $errorReport->update([
+            'status'          => 'resolved',
+            'resolved_by'     => auth()->id(),
+            'resolved_at'     => now(),
+            'resolution_note' => $request->resolution_note,
+        ]);
+
+        activity('error_report')
+            ->causedBy(auth()->user())
+            ->performedOn($errorReport)
+            ->log('Error report resolved');
+
+        return redirect()->back()->with('success', __('Error report resolved successfully.'));
+    }
+
+    public function dismissErrorReport(Request $request, \App\Models\ErrorReport $errorReport)
+    {
+        abort_if(in_array($errorReport->status, ['resolved', 'dismissed']), 422, 'Cannot modify a resolved or dismissed report.');
+
+        $request->validate([
+            'resolution_note' => 'required|string|min:1|max:1000',
+        ]);
+
+        $errorReport->update([
+            'status'          => 'dismissed',
+            'resolved_by'     => auth()->id(),
+            'resolved_at'     => now(),
+            'resolution_note' => $request->resolution_note,
+        ]);
+
+        activity('error_report')
+            ->causedBy(auth()->user())
+            ->performedOn($errorReport)
+            ->log('Error report dismissed');
+
+        return redirect()->back()->with('success', __('Error report dismissed.'));
     }
 }

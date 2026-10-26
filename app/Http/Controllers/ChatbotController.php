@@ -74,37 +74,36 @@ class ChatbotController extends Controller
         }
 
         // 2. Check API key
-        $apiKey = config('services.gemini.api_key');
+        $apiKey = config('services.groq.api_key');
         if (!$apiKey) {
-            $results['gemini_api_key'] = '❌ GEMINI_API_KEY not set in Railway Variables';
+            $results['groq_api_key'] = '❌ GROQ_API_KEY not set in .env';
         } else {
-            $results['gemini_api_key'] = '✅ API key is set (starts with: ' . substr($apiKey, 0, 8) . '...)';
+            $results['groq_api_key'] = '✅ API key is set (starts with: ' . substr($apiKey, 0, 8) . '...)';
         }
 
-        // 3. Test actual Gemini API call
+        // 3. Test actual Groq API call
         if ($apiKey) {
             try {
-                $response = Http::timeout(10)->post(
-                    "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={$apiKey}",
-                    [
-                        'contents' => [
-                            ['role' => 'user', 'parts' => [['text' => 'Say: NACVS test OK']]]
-                        ],
-                        'generationConfig' => ['maxOutputTokens' => 20],
-                    ]
-                );
+                $response = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $apiKey,
+                    'Content-Type'  => 'application/json',
+                ])->timeout(10)->post('https://api.groq.com/openai/v1/chat/completions', [
+                    'model'    => 'llama-3.1-8b-instant',
+                    'messages' => [['role' => 'user', 'content' => 'Say: NACVS test OK']],
+                    'max_tokens' => 20,
+                ]);
 
                 if ($response->successful()) {
-                    $text = $response->json()['candidates'][0]['content']['parts'][0]['text'] ?? 'no text';
-                    $results['gemini_api_call'] = '✅ Gemini API responded: ' . trim($text);
+                    $text = $response->json()['choices'][0]['message']['content'] ?? 'no text';
+                    $results['groq_api_call'] = '✅ Groq API responded: ' . trim($text);
                 } else {
-                    $results['gemini_api_call'] = '❌ Gemini API error: ' . $response->status() . ' — ' . $response->body();
+                    $results['groq_api_call'] = '❌ Groq API error: ' . $response->status() . ' — ' . $response->body();
                 }
             } catch (\Exception $e) {
-                $results['gemini_api_call'] = '❌ Connection failed: ' . $e->getMessage();
+                $results['groq_api_call'] = '❌ Connection failed: ' . $e->getMessage();
             }
         } else {
-            $results['gemini_api_call'] = '⏭️ Skipped — no API key';
+            $results['groq_api_call'] = '⏭️ Skipped — no API key';
         }
 
         // 4. Check FAQ count
@@ -120,8 +119,8 @@ class ChatbotController extends Controller
             'results' => $results,
             'instructions' => [
                 'If tables missing' => 'Run: php artisan migrate --force',
-                'If key missing'    => 'Add GEMINI_API_KEY in Railway → your project → Variables tab',
-                'Get free Gemini key' => 'https://aistudio.google.com/apikey',
+                'If key missing'    => 'Add GROQ_API_KEY in .env file',
+                'Get free Groq key' => 'https://console.groq.com — free, no credit card',
             ]
         ]);
     }

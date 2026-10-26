@@ -14,6 +14,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             \App\Http\Middleware\SetLocale::class,
         ]);
+        // Chapa posts webhooks server-to-server without a CSRF token
+        $middleware->validateCsrfTokens(except: [
+            'chapa/webhook',
+        ]);
         // Spatie Permission middleware aliases
         $middleware->alias([
             'role'              => \Spatie\Permission\Middleware\RoleMiddleware::class,

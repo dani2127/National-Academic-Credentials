@@ -111,6 +111,33 @@ class User extends Authenticatable
         return $this->hasMany(BulkVerification::class);
     }
 
+    /**
+     * Subscriptions for this user (employer).
+     */
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(EmployerSubscription::class);
+    }
+
+    /**
+     * Get the active subscription for this user.
+     */
+    public function activeSubscription(): ?EmployerSubscription
+    {
+        return $this->subscriptions()
+            ->where('status', EmployerSubscription::STATUS_ACTIVE)
+            ->where('expires_at', '>', now())
+            ->first();
+    }
+
+    /**
+     * Check if user has an active subscription.
+     */
+    public function hasActiveSubscription(): bool
+    {
+        return $this->activeSubscription() !== null;
+    }
+
     // --- Helpers ---
 
     /**

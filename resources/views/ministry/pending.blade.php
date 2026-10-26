@@ -45,8 +45,8 @@
                     <td><span class="badge bg-secondary">{{ $g->degree_type }}</span></td>
                     <td>{{ Str::limit($g->program_name, 25) }}</td>
                     <td>
-                        <div style="font-size:.8rem;">{{ $g->hei_approved_at?->format('d M Y') }}</div>
-                        <small class="text-muted">{{ $g->hei_approved_at?->diffForHumans() }}</small>
+                        <div style="font-size:.8rem;">{{ $g->vp_approved_at?->format('d M Y') }}</div>
+                        <small class="text-muted">{{ $g->vp_approved_at?->diffForHumans() }}</small>
                     </td>
                     <td>
                         @if($g->is_flagged_for_fraud)

@@ -111,33 +111,164 @@ class GraduateController extends Controller
     {
         $this->authorizeInstitution($graduate);
         $request->validate(['remarks' => 'nullable|string|max:500']);
+        
+        $user = auth()->user();
+        
+        // Dean approval: pending → dean_approved
+        if ($user->hasRole('hei-dean') && $graduate->status === Graduate::STATUS_PENDING) {
+            $graduate->update([
+                'status'           => Graduate::STATUS_DEAN_APPROVED,
+                'dean_approved_by' => auth()->id(),
+                'dean_approved_at' => now(),
+                'remarks'          => $request->remarks,
+            ]);
 
-        $graduate->update([
-            'status'          => Graduate::STATUS_HEI_APPROVED,
-            'hei_approved_by' => auth()->id(),
-            'hei_approved_at' => now(),
-            'remarks'         => $request->remarks,
-        ]);
+            ApprovalWorkflow::create([
+                'graduate_id' => $graduate->id,
+                'actor_id'    => auth()->id(),
+                'action'      => 'dean_approved',
+                'stage'       => 'hei_dean',
+                'remarks'     => $request->remarks,
+                'ip_address'  => $request->ip(),
+            ]);
 
-        ApprovalWorkflow::create([
-            'graduate_id' => $graduate->id,
-            'actor_id'    => auth()->id(),
-            'action'      => 'hei_approved',
-            'stage'       => 'hei',
-            'remarks'     => $request->remarks,
-            'ip_address'  => $request->ip(),
-        ]);
+            return back()->with('success', "Graduate approved by Dean and forwarded to Vice President.");
+        }
+        
+        // VP approval: dean_approved → vp_approved
+        if ($user->hasRole('hei-vp') && $graduate->status === Graduate::STATUS_DEAN_APPROVED) {
+            $graduate->update([
+                'status'         => Graduate::STATUS_VP_APPROVED,
+                'vp_approved_by' => auth()->id(),
+                'vp_approved_at' => now(),
+                'remarks'        => $request->remarks,
+            ]);
 
-        return back()->with('success', "Graduate approved and forwarded to Ministry of Education.");
+            ApprovalWorkflow::create([
+                'graduate_id' => $graduate->id,
+                'actor_id'    => auth()->id(),
+                'action'      => 'vp_approved',
+                'stage'       => 'hei_vp',
+                'remarks'     => $request->remarks,
+                'ip_address'  => $request->ip(),
+            ]);
+
+            return back()->with('success', "Graduate approved by Vice President and forwarded to HEI Admin.");
+        }
+        
+        // HEI Admin approval: vp_approved → remains vp_approved (feeds Ministry queue)
+        if ($user->hasRole('hei-admin') && $graduate->status === Graduate::STATUS_VP_APPROVED) {
+            $graduate->update([
+                'hei_approved_by' => auth()->id(),
+                'hei_approved_at' => now(),
+                'remarks'         => $request->remarks,
+            ]);
+
+            ApprovalWorkflow::create([
+                'graduate_id' => $graduate->id,
+                'actor_id'    => auth()->id(),
+                'action'      => 'hei_approved',
+                'stage'       => 'hei',
+                'remarks'     => $request->remarks,
+                'ip_address'  => $request->ip(),
+            ]);
+
+            return back()->with('success', "Graduate approved by HEI Admin and forwarded to Ministry of Education.");
+        }
+        
+        // Legacy support for super-admin
+        if ($user->hasRole('super-admin')) {
+            $graduate->update([
+                'status'           => Graduate::STATUS_VP_APPROVED,
+                'hei_approved_by'  => auth()->id(),
+                'hei_approved_at'  => now(),
+                'vp_approved_by'   => auth()->id(),
+                'vp_approved_at'   => now(),
+                'remarks'          => $request->remarks,
+            ]);
+
+            ApprovalWorkflow::create([
+                'graduate_id' => $graduate->id,
+                'actor_id'    => auth()->id(),
+                'action'      => 'hei_approved',
+                'stage'       => 'hei',
+                'remarks'     => $request->remarks,
+                'ip_address'  => $request->ip(),
+            ]);
+
+            return back()->with('success', "Graduate approved and forwarded to Ministry of Education.");
+        }
+
+        return back()->with('error', 'You do not have permission to approve at this stage.');
     }
 
     public function heiReject(Request $request, Graduate $graduate)
     {
         $this->authorizeInstitution($graduate);
-        $request->validate(['remarks' => 'required|string|max:500']);
+        $request->validate(['remarks' => 'required|string|min:1|max:1000']);
+        
+        $user = auth()->user();
+        
+        // Dean rejection
+        if ($user->hasRole('hei-dean') && $graduate->status === Graduate::STATUS_PENDING) {
+            $graduate->update([
+                'status'  => Graduate::STATUS_DEAN_REJECTED,
+                'remarks' => $request->remarks,
+            ]);
 
+            ApprovalWorkflow::create([
+                'graduate_id' => $graduate->id,
+                'actor_id'    => auth()->id(),
+                'action'      => 'dean_rejected',
+                'stage'       => 'hei_dean',
+                'remarks'     => $request->remarks,
+                'ip_address'  => $request->ip(),
+            ]);
+
+            return back()->with('success', "Graduate record rejected by Dean. Registrar has been notified.");
+        }
+        
+        // VP rejection
+        if ($user->hasRole('hei-vp') && $graduate->status === Graduate::STATUS_DEAN_APPROVED) {
+            $graduate->update([
+                'status'  => Graduate::STATUS_VP_REJECTED,
+                'remarks' => $request->remarks,
+            ]);
+
+            ApprovalWorkflow::create([
+                'graduate_id' => $graduate->id,
+                'actor_id'    => auth()->id(),
+                'action'      => 'vp_rejected',
+                'stage'       => 'hei_vp',
+                'remarks'     => $request->remarks,
+                'ip_address'  => $request->ip(),
+            ]);
+
+            return back()->with('success', "Graduate record rejected by Vice President. Registrar has been notified.");
+        }
+        
+        // HEI Admin rejection
+        if ($user->hasRole('hei-admin') && $graduate->status === Graduate::STATUS_VP_APPROVED) {
+            $graduate->update([
+                'status'  => Graduate::STATUS_DEAN_REJECTED, // Maps to legacy rejected status
+                'remarks' => $request->remarks,
+            ]);
+
+            ApprovalWorkflow::create([
+                'graduate_id' => $graduate->id,
+                'actor_id'    => auth()->id(),
+                'action'      => 'hei_rejected',
+                'stage'       => 'hei',
+                'remarks'     => $request->remarks,
+                'ip_address'  => $request->ip(),
+            ]);
+
+            return back()->with('success', "Graduate record rejected by HEI Admin. Registrar has been notified.");
+        }
+        
+        // Legacy support
         $graduate->update([
-            'status'  => Graduate::STATUS_HEI_REJECTED,
+            'status'  => Graduate::STATUS_DEAN_REJECTED,
             'remarks' => $request->remarks,
         ]);
 
