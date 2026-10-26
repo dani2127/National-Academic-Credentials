@@ -193,7 +193,7 @@ class SubscriptionPayment extends Model
     /**
      * Mark payment as failed.
      */
-    public function markAsFailed(string $reason = null): void
+    public function markAsFailed(?string $reason = null): void
     {
         $this->update([
             'status' => self::STATUS_FAILED,
@@ -204,7 +204,7 @@ class SubscriptionPayment extends Model
     /**
      * Mark payment as refunded.
      */
-    public function markAsRefunded(string $reason = null): void
+    public function markAsRefunded(?string $reason = null): void
     {
         $this->update([
             'status' => self::STATUS_REFUNDED,
