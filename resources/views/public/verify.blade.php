@@ -1,18 +1,7 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verify Credential — NACVS</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; background: #f0f4f8; }
-        .verify-hero { background: linear-gradient(135deg,#0a3d62,#1a5f7a); padding: 60px 0; }
-        .verify-card { background: #fff; border-radius: 20px; padding: 40px; box-shadow: 0 4px 24px rgba(0,0,0,.1); }
-        .btn-primary { background: #0a3d62; border-color: #0a3d62; }
-    </style>
+    <x-head title="Verify Credential" :styles="['resources/css/pages/verify.css']" />
 </head>
 <body>
 <div class="verify-hero text-white text-center">
@@ -62,6 +51,7 @@
         </div>
     </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+@include('partials.chat-widget')
 </body>
 </html>

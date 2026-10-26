@@ -39,9 +39,7 @@
                         <tr>
                             <th>{{ __('Status') }}:</th>
                             <td>
-                                <span class="badge bg-{{ $errorReport->status_color }} fs-6">
-                                    {{ ucfirst($errorReport->status) }}
-                                </span>
+                                <x-status-badge :for="$errorReport" class="fs-6" />
                             </td>
                         </tr>
                         <tr>
@@ -161,9 +159,7 @@
                     
                     <dt class="col-5 small text-muted">{{ __('Status') }}:</dt>
                     <dd class="col-7 small">
-                        <span class="badge bg-{{ $errorReport->graduate->status_color }}">
-                            {{ $errorReport->graduate->status_label }}
-                        </span>
+                        <x-status-badge :for="$errorReport->graduate" />
                     </dd>
                 </dl>
             </div>

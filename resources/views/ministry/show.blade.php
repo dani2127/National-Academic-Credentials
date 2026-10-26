@@ -21,7 +21,7 @@
         <div class="nacvs-card mb-4">
             <div class="card-header">
                 <i class="bi bi-person-badge me-2"></i>Graduate Summary
-                <span class="badge bg-{{ $graduate->status_color }} ms-2">{{ $graduate->status_label }}</span>
+                <x-status-badge :for="$graduate" class="ms-2" />
             </div>
             <div class="card-body">
                 <div class="row g-4">

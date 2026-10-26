@@ -20,9 +20,7 @@
                     <h5 class="mb-0">
                         <i class="bi bi-box-seam"></i> {{ $subscription->plan->name ?? ucfirst($subscription->plan_type) }} {{ __('nacvs.plan') }}
                     </h5>
-                    <span class="badge {{ $subscription->status_badge_class }}">
-                        {{ $subscription->status_label }}
-                    </span>
+                    <x-status-badge :for="$subscription" />
                 </div>
             </div>
             <div class="card-body">
@@ -155,7 +153,7 @@
                                 <td>{{ $payment->created_at->format('M d, Y') }}</td>
                                 <td><strong>{{ $payment->formatted_amount }}</strong></td>
                                 <td>{{ $payment->payment_method_label }}</td>
-                                <td><span class="badge {{ $payment->status_badge_class }}">{{ $payment->status_label }}</span></td>
+                                <td><x-status-badge :for="$payment" /></td>
                             </tr>
                             @endforeach
                         </tbody>

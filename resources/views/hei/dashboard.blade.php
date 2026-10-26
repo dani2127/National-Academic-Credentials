@@ -35,32 +35,16 @@
 {{-- Stat Cards --}}
 <div class="row g-4 mb-4">
     <div class="col-sm-6 col-xl-3">
-        <div class="stat-card">
-            <div class="stat-icon" style="background:#dbeafe;color:#1e40af;"><i class="bi bi-mortarboard-fill"></i></div>
-            <div class="stat-value text-primary">{{ $stats['total'] }}</div>
-            <div class="stat-label">Total Graduates</div>
-        </div>
+        <x-stat-card icon="mortarboard-fill" tone="primary" :value="$stats['total']" label="Total Graduates" />
     </div>
     <div class="col-sm-6 col-xl-3">
-        <div class="stat-card">
-            <div class="stat-icon" style="background:#fff3cd;color:#856404;"><i class="bi bi-clock-history"></i></div>
-            <div class="stat-value text-warning">{{ $stats['pending'] }}</div>
-            <div class="stat-label">Pending HEI Review</div>
-        </div>
+        <x-stat-card icon="clock-history" tone="warning" :value="$stats['pending']" label="Pending HEI Review" />
     </div>
     <div class="col-sm-6 col-xl-3">
-        <div class="stat-card">
-            <div class="stat-icon" style="background:#d1fae5;color:#065f46;"><i class="bi bi-send-check"></i></div>
-            <div class="stat-value text-info">{{ $stats['hei_approved'] }}</div>
-            <div class="stat-label">Sent to Ministry</div>
-        </div>
+        <x-stat-card icon="send-check" tone="info" :value="$stats['hei_approved']" label="Sent to Ministry" />
     </div>
     <div class="col-sm-6 col-xl-3">
-        <div class="stat-card">
-            <div class="stat-icon" style="background:#d1fae5;color:#065f46;"><i class="bi bi-patch-check-fill"></i></div>
-            <div class="stat-value text-success">{{ $stats['approved'] }}</div>
-            <div class="stat-label">Fully Approved</div>
-        </div>
+        <x-stat-card icon="patch-check-fill" tone="success" :value="$stats['approved']" label="Fully Approved" />
     </div>
 </div>
 
@@ -94,9 +78,7 @@
                     <td>{{ $g->degree_type }}</td>
                     <td>{{ $g->graduation_year }}</td>
                     <td>
-                        <span class="badge rounded-pill bg-{{ $g->status_color }} badge-status">
-                            {{ $g->status_label }}
-                        </span>
+                        <x-status-badge :for="$g" class="rounded-pill badge-status" />
                     </td>
                     <td><small class="text-muted">{{ $g->created_at->diffForHumans() }}</small></td>
                     <td>

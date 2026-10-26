@@ -10,11 +10,13 @@ use App\Services\FraudDetectionService;
 use App\Services\PdfService;
 use App\Services\QrCodeService;
 use App\Services\SystemSettings;
+use App\Support\NavigationMenu;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -30,6 +32,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(PdfService::class);
         $this->app->singleton(FraudDetectionService::class);
         $this->app->singleton(SystemSettings::class);
+
+        // The signed-in user's menu, built once per request
+        $this->app->scoped(NavigationMenu::class, fn () => new NavigationMenu(auth()->user()));
     }
 
     /**
@@ -48,6 +53,11 @@ class AppServiceProvider extends ServiceProvider
         });
 
         $this->configureRateLimits();
+
+        // One menu (config/navigation.php) for the sidebar and the phone bottom bar
+        View::composer(['layouts.partials.sidebar-nav', 'layouts.partials.mobile-nav'], function ($view) {
+            $view->with('nav', app(NavigationMenu::class));
+        });
     }
 
     /**

@@ -32,7 +32,7 @@
                         <td><code>{{ $payment->transaction_id }}</code></td>
                         <td><strong>{{ $payment->formatted_amount }}</strong></td>
                         <td>{{ $payment->payment_method_label }}</td>
-                        <td><span class="badge {{ $payment->status_badge_class }}">{{ $payment->status_label }}</span></td>
+                        <td><x-status-badge :for="$payment" /></td>
                         <td>{{ $payment->verified_at ? $payment->verified_at->format('M d, Y') : '—' }}</td>
                     </tr>
                     @endforeach

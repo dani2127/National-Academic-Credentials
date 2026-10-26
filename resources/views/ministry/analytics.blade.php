@@ -42,6 +42,7 @@
 @endsection
 
 @push('scripts')
+@vite('resources/js/charts.js')
 <script>
 async function loadCharts() {
     const res  = await fetch('{{ route("ministry.analytics.data") }}');
@@ -96,6 +97,6 @@ async function loadCharts() {
         options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
     });
 }
-loadCharts();
+document.addEventListener('DOMContentLoaded', loadCharts); // Chart comes from charts.js, loaded just above
 </script>
 @endpush

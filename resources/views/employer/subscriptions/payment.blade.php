@@ -53,7 +53,7 @@
                     </div>
                     <div class="col-md-6">
                         <p class="text-muted mb-1">{{ __('nacvs.status') }}</p>
-                        <span class="badge {{ $payment->status_badge_class }}">{{ $payment->status_label }}</span>
+                        <x-status-badge :for="$payment" />
                     </div>
                     <div class="col-md-6">
                         <p class="text-muted mb-1">{{ __('nacvs.created') }}</p>
@@ -194,7 +194,7 @@
         <!-- Manual payment already decided (completed, failed or refunded) -->
         <div class="card">
             <div class="card-body text-center">
-                <span class="badge {{ $payment->status_badge_class }} fs-6">{{ $payment->status_label }}</span>
+                <x-status-badge :for="$payment" class="fs-6" />
                 <p class="text-muted mt-3">{{ __('nacvs.transaction_id') }}: <strong>{{ $payment->transaction_id }}</strong></p>
                 <a href="{{ route('employer.subscriptions.index') }}" class="btn btn-primary mt-2">
                     {{ __('nacvs.back_to_subscriptions') }}
