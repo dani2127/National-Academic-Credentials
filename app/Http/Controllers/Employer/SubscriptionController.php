@@ -230,7 +230,12 @@ class SubscriptionController extends Controller
             ->ordered()
             ->get();
 
-        return view('employer.subscriptions.upgrade', compact('currentSubscription', 'plans'));
+        // What each plan would cost today, after credit for the unused part of the current plan
+        $quotes = $plans->mapWithKeys(fn ($plan) => [
+            $plan->slug => $this->subscriptionService->upgradeQuote($currentSubscription, $plan),
+        ]);
+
+        return view('employer.subscriptions.upgrade', compact('currentSubscription', 'plans', 'quotes'));
     }
 
     /**
@@ -262,6 +267,12 @@ class SubscriptionController extends Controller
             $request->plan_slug,
             $request->payment_method
         );
+
+        // A cheaper plan costs nothing after credit, so it was switched straight away
+        if ($result['applied']) {
+            return redirect()->route('employer.subscriptions.current')
+                ->with('success', __('Your plan has been changed. Nothing to pay: your credit covers it.'));
+        }
 
         return $this->redirectToPayment($result['payment'], __('nacvs.subscription_upgrade_initiated'));
     }

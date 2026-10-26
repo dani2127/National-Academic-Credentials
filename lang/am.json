@@ -426,5 +426,12 @@
     "nacvs.period_comparison": "የጊዜ ንጽጽር",
     "nacvs.refunded": "ተመላሽ ተደርጓል",
     "nacvs.revenue": "ገቢ",
-    "nacvs.revenue_by_method": "ገቢ በክፍያ ዘዴ"
+    "nacvs.revenue_by_method": "ገቢ በክፍያ ዘዴ",
+    ":days days left": ":days ቀናት ቀርተዋል",
+    "You get credit for the days left on your current plan. The new plan takes over for those same days; your expiry date stays the same.": "በአሁኑ እቅድዎ ላይ ለቀሩት ቀናት ክሬዲት ያገኛሉ። አዲሱ እቅድ ለእነዚያው ቀናት ይተካል፤ የማብቂያ ቀንዎ አይቀየርም።",
+    "New plan for :days days": "አዲስ እቅድ ለ:days ቀናት",
+    "Credit for your current plan": "ለአሁኑ እቅድዎ ክሬዲት",
+    "You pay today": "ዛሬ የሚከፍሉት",
+    "This plan costs less, so the switch is free. Unused credit is not refunded.": "ይህ እቅድ ዋጋው ያነሰ ስለሆነ ለውጡ ነፃ ነው። ያልተጠቀሙበት ክሬዲት አይመለስም።",
+    "Your plan has been changed. Nothing to pay: your credit covers it.": "እቅድዎ ተቀይሯል። የሚከፈል ነገር የለም፤ ክሬዲትዎ ይሸፍነዋል።"
 }

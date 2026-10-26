@@ -14,6 +14,9 @@
     <div class="col-12">
         <div class="alert alert-info">
             <strong>{{ __('nacvs.current_plan') }}:</strong> {{ $currentSubscription->plan->name ?? ucfirst($currentSubscription->plan_type) }}
+            · {{ __('nacvs.expires') }} {{ $currentSubscription->expires_at->format('M d, Y') }}
+            ({{ __(':days days left', ['days' => $currentSubscription->days_until_expiry]) }})<br>
+            <small>{{ __('You get credit for the days left on your current plan. The new plan takes over for those same days; your expiry date stays the same.') }}</small>
         </div>
     </div>
 </div>
@@ -26,10 +29,29 @@
                 <h4 class="mb-0">{{ $plan->name }}</h4>
             </div>
             <div class="card-body">
+                @php($quote = $quotes[$plan->slug])
                 <div class="text-center mb-3">
                     <h2 class="mb-0">{{ number_format($plan->monthly_price, 2) }} <small>ETB</small></h2>
                     <p class="text-muted mb-0">{{ __('nacvs.per_month') }}</p>
                 </div>
+
+                <table class="table table-sm mb-3">
+                    <tr>
+                        <td>{{ __('New plan for :days days', ['days' => $quote['remaining_days']]) }}</td>
+                        <td class="text-end">{{ number_format($quote['new_cost'], 2) }} ETB</td>
+                    </tr>
+                    <tr class="text-success">
+                        <td>{{ __('Credit for your current plan') }}</td>
+                        <td class="text-end">− {{ number_format($quote['credit'], 2) }} ETB</td>
+                    </tr>
+                    <tr class="fw-bold">
+                        <td>{{ __('You pay today') }}</td>
+                        <td class="text-end">{{ number_format($quote['amount'], 2) }} ETB</td>
+                    </tr>
+                </table>
+                @if($quote['amount'] <= 0)
+                <p class="small text-muted">{{ __('This plan costs less, so the switch is free. Unused credit is not refunded.') }}</p>
+                @endif
 
                 <ul class="list-unstyled mb-4">
                     @foreach($plan->features as $feature)

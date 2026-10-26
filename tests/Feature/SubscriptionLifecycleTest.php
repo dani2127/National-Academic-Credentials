@@ -84,6 +84,60 @@ class SubscriptionLifecycleTest extends TestCase
         $this->assertSame($subscription->plan->monthly_quota, $subscription->monthly_quota);
     }
 
+    public function test_upgrade_price_gives_credit_for_the_unused_days(): void
+    {
+        $this->freezeTime();
+        $employer = $this->makeUser('employer');
+        // Basic is 500/month, Premium 1500/month; 15 days left
+        $this->makeSubscription($employer, ['expires_at' => now()->addDays(15)]);
+
+        $this->actingAs($employer)->post(route('employer.subscriptions.upgrade.process'), [
+            'plan_slug' => 'premium',
+            'payment_method' => 'bank_transfer',
+        ]);
+
+        // New plan 1500/30*15 = 750.00, credit 500/30*15 = 250.00 → pay 500.00
+        $payment = SubscriptionPayment::where('purpose', SubscriptionPayment::PURPOSE_UPGRADE)->sole();
+        $this->assertEquals(500.00, $payment->amount);
+        $this->assertStringContainsString('credit 250.00', $payment->notes);
+    }
+
+    public function test_switching_to_a_cheaper_plan_is_free_and_immediate(): void
+    {
+        $this->freezeTime();
+        $employer = $this->makeUser('employer');
+        $subscription = $this->makeSubscription($employer, [
+            'plan_type' => 'premium', 'monthly_quota' => 200, 'price' => 1500, 'expires_at' => now()->addDays(15),
+        ]);
+
+        $this->actingAs($employer)->post(route('employer.subscriptions.upgrade.process'), [
+            'plan_slug' => 'basic',
+            'payment_method' => 'chapa',
+        ])->assertRedirect(route('employer.subscriptions.current'));
+
+        $subscription->refresh();
+        $this->assertSame('basic', $subscription->plan_type);
+        $this->assertSame(now()->addDays(15)->timestamp, $subscription->expires_at->timestamp, 'expiry unchanged');
+
+        $payment = SubscriptionPayment::where('purpose', SubscriptionPayment::PURPOSE_UPGRADE)->sole();
+        $this->assertEquals(0, $payment->amount);
+        $this->assertSame(SubscriptionPayment::STATUS_COMPLETED, $payment->status);
+    }
+
+    public function test_upgrade_page_shows_the_price_breakdown(): void
+    {
+        $this->freezeTime();
+        $employer = $this->makeUser('employer');
+        $this->makeSubscription($employer, ['expires_at' => now()->addDays(15)]);
+
+        $this->actingAs($employer)->get(route('employer.subscriptions.upgrade'))
+            ->assertOk()
+            ->assertSee('Credit for your current plan')
+            ->assertSee('250.00 ETB')   // credit
+            ->assertSee('750.00 ETB')   // premium for 15 days
+            ->assertSee('500.00 ETB');  // to pay
+    }
+
     public function test_unpaid_new_subscription_is_reused_not_duplicated(): void
     {
         $employer = $this->makeUser('employer');

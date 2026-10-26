@@ -207,8 +207,44 @@ class SubscriptionService
     }
 
     /**
+     * Price of switching plans for the rest of the current period, with credit for
+     * the unused part of the current plan. Both plans are priced per day at their
+     * monthly price / 30, for the days left until the subscription expires:
+     *
+     *   amount = new plan for the days left − current plan for the days left (credit)
+     *
+     * A cheaper plan gives no refund: the amount is 0 and the switch is free.
+     *
+     * @return array{remaining_days: int, credit: float, new_cost: float, amount: float}
+     */
+    public function upgradeQuote(EmployerSubscription $subscription, SubscriptionPlan $newPlan): array
+    {
+        $remainingDays = $subscription->days_until_expiry;
+        $currentMonthly = (float) ($subscription->plan?->monthly_price ?? $subscription->price);
+
+        $credit  = round($currentMonthly / 30 * $remainingDays, 2);
+        $newCost = round((float) $newPlan->monthly_price / 30 * $remainingDays, 2);
+        $amount  = max(0, round($newCost - $credit, 2));
+
+        // Payment gateways can't charge a few cents; anything above zero costs at least 1 ETB
+        if ($amount > 0 && $amount < 1) {
+            $amount = 1.0;
+        }
+
+        return [
+            'remaining_days' => $remainingDays,
+            'credit'         => $credit,
+            'new_cost'       => $newCost,
+            'amount'         => $amount,
+        ];
+    }
+
+    /**
      * Start a plan change. The current plan stays in effect until the payment
-     * completes; completePayment() then switches plan and quota.
+     * completes; completePayment() then switches plan and quota (expiry unchanged).
+     * A change that costs nothing (a cheaper plan) is applied straight away.
+     *
+     * @return array{subscription: EmployerSubscription, payment: SubscriptionPayment, applied: bool}
      */
     public function upgradeSubscription(
         EmployerSubscription $subscription,
@@ -216,22 +252,32 @@ class SubscriptionService
         string $paymentMethod
     ): array {
         $newPlan = SubscriptionPlan::where('slug', $newPlanSlug)->where('is_active', true)->firstOrFail();
+        $quote = $this->upgradeQuote($subscription, $newPlan);
 
-        // Charges the new plan's full monthly price (no proration) — a pricing decision, unchanged
         $payment = SubscriptionPayment::create([
             'employer_subscription_id' => $subscription->id,
-            'amount' => $newPlan->monthly_price,
+            'amount' => $quote['amount'],
             'payment_method' => $paymentMethod,
             'purpose' => SubscriptionPayment::PURPOSE_UPGRADE,
             'target_plan' => $newPlan->slug,
             'status' => SubscriptionPayment::STATUS_PENDING,
             'transaction_id' => $this->generateTransactionId(),
-            'notes' => "Change plan from {$subscription->plan_type} to {$newPlan->slug}",
+            'notes' => sprintf(
+                'Change plan from %s to %s for %d remaining day(s): new plan %.2f ETB - credit %.2f ETB = %.2f ETB',
+                $subscription->plan_type, $newPlan->slug, $quote['remaining_days'],
+                $quote['new_cost'], $quote['credit'], $quote['amount']
+            ),
         ]);
+
+        $applied = $quote['amount'] <= 0;
+        if ($applied) {
+            $this->completePayment($payment, null);
+        }
 
         return [
             'subscription' => $subscription->fresh(),
-            'payment' => $payment,
+            'payment' => $payment->fresh(),
+            'applied' => $applied,
         ];
     }
 
