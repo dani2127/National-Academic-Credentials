@@ -37,7 +37,7 @@
                     <td><span class="badge bg-secondary">{{ $g->degree_type }}</span></td>
                     <td>{{ $g->graduation_year }}</td>
                     <td>
-                        <span class="badge bg-{{ $g->status_color }}">{{ $g->status_label }}</span>
+                        <x-status-badge :for="$g" />
                     </td>
                     <td><small>{{ $g->submittedBy?->name ?? '—' }}</small></td>
                     <td>

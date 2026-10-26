@@ -135,17 +135,21 @@
 </div>
 
 @push('scripts')
+@vite('resources/js/charts.js')
 <script>
-new Chart(document.getElementById('layerChart'), {
-    type: 'doughnut',
-    data: {
-        labels: ['Keyword Match', 'Database Lookup', 'AI (Groq)', 'Escalated'],
-        datasets: [{
-            data: [{{ $stats['keyword_answered'] }}, {{ $stats['db_answered'] }}, {{ $stats['ai_answered'] }}, {{ $stats['escalated'] }}],
-            backgroundColor: ['#27ae60', '#2980b9', '#8e44ad', '#e67e22'],
-        }]
-    },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+// Chart comes from charts.js (loaded above), which has run by DOMContentLoaded
+document.addEventListener('DOMContentLoaded', () => {
+    new Chart(document.getElementById('layerChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Keyword Match', 'Database Lookup', 'AI (Groq)', 'Escalated'],
+            datasets: [{
+                data: [{{ $stats['keyword_answered'] }}, {{ $stats['db_answered'] }}, {{ $stats['ai_answered'] }}, {{ $stats['escalated'] }}],
+                backgroundColor: ['#27ae60', '#2980b9', '#8e44ad', '#e67e22'],
+            }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
 });
 </script>
 @endpush

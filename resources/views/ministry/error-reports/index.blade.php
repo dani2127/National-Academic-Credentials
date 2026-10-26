@@ -36,7 +36,7 @@
                         <td>{{ $report->graduate->institution->short_name }}</td>
                         <td>{{ $report->field_label }}</td>
                         <td>
-                            <span class="badge bg-{{ $report->status_color }}">{{ ucfirst($report->status) }}</span>
+                            <x-status-badge :for="$report" />
                         </td>
                         <td>{{ $report->created_at->format('M d, Y H:i') }}</td>
                         <td>

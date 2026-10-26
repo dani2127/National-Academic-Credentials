@@ -164,6 +164,7 @@
 @endsection
 
 @push('scripts')
+@vite('resources/js/charts.js')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const canvas = document.getElementById('dailyRevenueChart');

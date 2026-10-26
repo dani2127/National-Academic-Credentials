@@ -32,9 +32,7 @@
                     </td>
                     <td style="max-width:250px;font-size:.83rem;">{{ Str::limit($flag->description, 70) }}</td>
                     <td>
-                        <span class="badge bg-{{ $flag->status_color }}">
-                            {{ ucfirst($flag->status) }}
-                        </span>
+                        <x-status-badge :for="$flag" />
                     </td>
                     <td><small class="text-muted">{{ $flag->created_at->diffForHumans() }}</small></td>
                     <td>

@@ -1,27 +1,24 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
+@extends('layouts.auth')
+@section('title', __('Confirm Password'))
+
+@section('content')
+<p class="text-muted small mb-3">
+    {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
+</p>
+
+<form method="POST" action="{{ route('password.confirm') }}">
+    @csrf
+
+    <div class="mb-4">
+        <label for="password" class="form-label">{{ __('Password') }}</label>
+        <div class="input-icon">
+            <i class="bi bi-lock"></i>
+            <input id="password" type="password" class="form-control" name="password" required autofocus autocomplete="current-password">
+        </div>
     </div>
 
-    <form method="POST" action="{{ route('password.confirm') }}">
-        @csrf
-
-        <!-- Password -->
-        <div>
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <div class="flex justify-end mt-4">
-            <x-primary-button>
-                {{ __('Confirm') }}
-            </x-primary-button>
-        </div>
-    </form>
-</x-guest-layout>
+    <button type="submit" class="btn btn-login">
+        <i class="bi bi-shield-check me-2"></i>{{ __('Confirm') }}
+    </button>
+</form>
+@endsection

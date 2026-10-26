@@ -42,7 +42,7 @@
                     </div>
                     <div class="col-md-4">
                         <p class="text-muted mb-1">{{ __('nacvs.status') }}</p>
-                        <span class="badge {{ $payment->status_badge_class }}">{{ $payment->status_label }}</span>
+                        <x-status-badge :for="$payment" />
                     </div>
                 </div>
 

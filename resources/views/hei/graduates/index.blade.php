@@ -72,9 +72,7 @@
                     <td><span class="badge bg-secondary">{{ $g->degree_type }}</span></td>
                     <td>{{ $g->graduation_year }}</td>
                     <td>
-                        <span class="badge rounded-pill bg-{{ $g->status_color }} badge-status">
-                            {{ $g->status_label }}
-                        </span>
+                        <x-status-badge :for="$g" class="rounded-pill badge-status" />
                         @if($g->is_flagged_for_fraud)
                             <span class="badge bg-danger ms-1"><i class="bi bi-flag-fill"></i></span>
                         @endif

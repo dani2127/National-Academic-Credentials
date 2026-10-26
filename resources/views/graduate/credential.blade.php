@@ -32,7 +32,7 @@
         </div>
     @else
         <div class="alert alert-{{ $graduate->status_color }} mb-4" role="alert">
-            <span class="badge bg-{{ $graduate->status_color }}">{{ $graduate->status_label }}</span>
+            <x-status-badge :for="$graduate" />
         </div>
     @endif
 

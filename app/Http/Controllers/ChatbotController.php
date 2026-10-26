@@ -36,6 +36,8 @@ class ChatbotController extends Controller
                 'reply'  => $result['text'],
                 'type'   => $result['type'],
                 'action' => $result['action'] ?? null,
+                // The widget needs this to offer "type yes to report" for an unknown certificate
+                'cert_number' => $result['cert_number'] ?? null,
             ]);
 
         } catch (\Illuminate\Database\QueryException $e) {

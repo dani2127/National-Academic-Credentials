@@ -10,52 +10,22 @@
 {{-- STAT CARDS --}}
 <div class="row g-4 mb-4">
     <div class="col-sm-6 col-xl-2">
-        <div class="stat-card">
-            <div class="stat-icon" style="background:#fff3cd;color:#856404;"><i class="bi bi-hourglass-split"></i></div>
-            <div class="stat-value text-warning">{{ $stats['pending_moe'] }}</div>
-            <div class="stat-label">Awaiting MoE Approval</div>
-            <div class="stat-accent"><i class="bi bi-hourglass-split"></i></div>
-        </div>
+        <x-stat-card icon="hourglass-split" tone="warning" :value="$stats['pending_moe']" label="Awaiting MoE Approval" />
     </div>
     <div class="col-sm-6 col-xl-2">
-        <div class="stat-card">
-            <div class="stat-icon" style="background:#d1fae5;color:#065f46;"><i class="bi bi-patch-check-fill"></i></div>
-            <div class="stat-value text-success">{{ $stats['approved_today'] }}</div>
-            <div class="stat-label">Approved Today</div>
-            <div class="stat-accent"><i class="bi bi-patch-check-fill"></i></div>
-        </div>
+        <x-stat-card icon="patch-check-fill" tone="success" :value="$stats['approved_today']" label="Approved Today" />
     </div>
     <div class="col-sm-6 col-xl-2">
-        <div class="stat-card">
-            <div class="stat-icon" style="background:#dbeafe;color:#1e40af;"><i class="bi bi-award-fill"></i></div>
-            <div class="stat-value text-primary">{{ number_format($stats['total_approved']) }}</div>
-            <div class="stat-label">Total Verified</div>
-            <div class="stat-accent"><i class="bi bi-award-fill"></i></div>
-        </div>
+        <x-stat-card icon="award-fill" tone="primary" :value="number_format($stats['total_approved'])" label="Total Verified" />
     </div>
     <div class="col-sm-6 col-xl-2">
-        <div class="stat-card">
-            <div class="stat-icon" style="background:#fce7f3;color:#9d174d;"><i class="bi bi-shield-exclamation"></i></div>
-            <div class="stat-value text-danger">{{ $stats['open_fraud'] }}</div>
-            <div class="stat-label">Open Fraud Flags</div>
-            <div class="stat-accent"><i class="bi bi-shield-exclamation"></i></div>
-        </div>
+        <x-stat-card icon="shield-exclamation" tone="danger" :value="$stats['open_fraud']" label="Open Fraud Flags" />
     </div>
     <div class="col-sm-6 col-xl-2">
-        <div class="stat-card">
-            <div class="stat-icon" style="background:#ede9fe;color:#5b21b6;"><i class="bi bi-calendar-check"></i></div>
-            <div class="stat-value" style="color:#5b21b6;">{{ $stats['approved_month'] }}</div>
-            <div class="stat-label">Approved This Month</div>
-            <div class="stat-accent"><i class="bi bi-calendar-check"></i></div>
-        </div>
+        <x-stat-card icon="calendar-check" tone="purple" :value="$stats['approved_month']" label="Approved This Month" />
     </div>
     <div class="col-sm-6 col-xl-2">
-        <div class="stat-card">
-            <div class="stat-icon" style="background:#fff7ed;color:#c2410c;"><i class="bi bi-building"></i></div>
-            <div class="stat-value" style="color:#c2410c;">{{ $stats['institutions'] }}</div>
-            <div class="stat-label">Registered HEIs</div>
-            <div class="stat-accent"><i class="bi bi-building"></i></div>
-        </div>
+        <x-stat-card icon="building" tone="orange" :value="$stats['institutions']" label="Registered HEIs" />
     </div>
 </div>
 

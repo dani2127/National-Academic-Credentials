@@ -8,46 +8,22 @@
 @section('content')
 <div class="row g-3 mb-4">
     <div class="col-6 col-md-4 col-xl-2">
-        <div class="stat-card">
-            <div class="stat-icon" style="background:#dbeafe;color:#1e40af;"><i class="bi bi-people-fill"></i></div>
-            <div class="stat-value text-primary">{{ $stats['total_users'] }}</div>
-            <div class="stat-label">Total Users</div>
-        </div>
+        <x-stat-card icon="people-fill" tone="primary" :value="$stats['total_users']" label="Total Users" />
     </div>
     <div class="col-6 col-md-4 col-xl-2">
-        <div class="stat-card">
-            <div class="stat-icon" style="background:#ede9fe;color:#5b21b6;"><i class="bi bi-building"></i></div>
-            <div class="stat-value" style="color:#5b21b6;">{{ $stats['total_institutions'] }}</div>
-            <div class="stat-label">Institutions</div>
-        </div>
+        <x-stat-card icon="building" tone="purple" :value="$stats['total_institutions']" label="Institutions" />
     </div>
     <div class="col-6 col-md-4 col-xl-2">
-        <div class="stat-card">
-            <div class="stat-icon" style="background:#fff7ed;color:#c2410c;"><i class="bi bi-mortarboard-fill"></i></div>
-            <div class="stat-value" style="color:#c2410c;">{{ number_format($stats['total_graduates']) }}</div>
-            <div class="stat-label">Total Graduates</div>
-        </div>
+        <x-stat-card icon="mortarboard-fill" tone="orange" :value="number_format($stats['total_graduates'])" label="Total Graduates" />
     </div>
     <div class="col-6 col-md-4 col-xl-2">
-        <div class="stat-card">
-            <div class="stat-icon" style="background:#d1fae5;color:#065f46;"><i class="bi bi-patch-check-fill"></i></div>
-            <div class="stat-value text-success">{{ number_format($stats['approved_graduates']) }}</div>
-            <div class="stat-label">Verified</div>
-        </div>
+        <x-stat-card icon="patch-check-fill" tone="success" :value="number_format($stats['approved_graduates'])" label="Verified" />
     </div>
     <div class="col-6 col-md-4 col-xl-2">
-        <div class="stat-card">
-            <div class="stat-icon" style="background:#fff3cd;color:#856404;"><i class="bi bi-hourglass-split"></i></div>
-            <div class="stat-value text-warning">{{ $stats['pending_graduates'] }}</div>
-            <div class="stat-label">Pending</div>
-        </div>
+        <x-stat-card icon="hourglass-split" tone="warning" :value="$stats['pending_graduates']" label="Pending" />
     </div>
     <div class="col-6 col-md-4 col-xl-2">
-        <div class="stat-card">
-            <div class="stat-icon" style="background:#fee2e2;color:#991b1b;"><i class="bi bi-shield-exclamation"></i></div>
-            <div class="stat-value text-danger">{{ $stats['flagged_graduates'] }}</div>
-            <div class="stat-label">Fraud Flags</div>
-        </div>
+        <x-stat-card icon="shield-exclamation" tone="danger" :value="$stats['flagged_graduates']" label="Fraud Flags" />
     </div>
 </div>
 

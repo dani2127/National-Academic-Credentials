@@ -63,7 +63,7 @@
         <div class="nacvs-card">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <span><i class="bi bi-award me-2"></i>Credential Details</span>
-                <span class="badge bg-{{ $graduate->status_color }} badge-status">{{ $graduate->status_label }}</span>
+                <x-status-badge :for="$graduate" class="badge-status" />
             </div>
             <div class="card-body">
                 <dl class="row mb-0" style="font-size:.9rem;">
@@ -111,7 +111,7 @@
                         <div class="fw-600 small">{{ $report->field_label }}</div>
                         <div class="text-muted small">{{ Str::limit($report->description, 60) }}</div>
                     </div>
-                    <span class="badge bg-{{ $report->status_color }}">{{ ucfirst($report->status) }}</span>
+                    <x-status-badge :for="$report" />
                 </div>
                 @endforeach
             </div>

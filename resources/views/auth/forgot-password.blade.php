@@ -1,25 +1,28 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
+@extends('layouts.auth')
+@section('title', __('Forgot Password'))
+
+@section('content')
+<p class="text-muted small mb-3">
+    {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
+</p>
+
+<form method="POST" action="{{ route('password.email') }}">
+    @csrf
+
+    <div class="mb-4">
+        <label for="email" class="form-label">{{ __('Email') }}</label>
+        <div class="input-icon">
+            <i class="bi bi-envelope"></i>
+            <input id="email" type="email" class="form-control" name="email" value="{{ old('email') }}" required autofocus autocomplete="username">
+        </div>
     </div>
 
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    <button type="submit" class="btn btn-login">
+        <i class="bi bi-send me-2"></i>{{ __('Email Password Reset Link') }}
+    </button>
+</form>
+@endsection
 
-    <form method="POST" action="{{ route('password.email') }}">
-        @csrf
-
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
-        </div>
-    </form>
-</x-guest-layout>
+@section('footer')
+    <a href="{{ route('login') }}"><i class="bi bi-arrow-left me-1"></i>{{ __('Back to Login') }}</a>
+@endsection

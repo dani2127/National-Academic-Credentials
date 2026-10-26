@@ -113,6 +113,6 @@ class ChatbotAdminController extends Controller
     public function showConversation(ChatbotConversation $conversation)
     {
         $conversation->load('messages', 'escalations');
-        return view('chatbot.admin.conversation_detail', compact('conversation'));
+        return view('chatbot.admin.conversation-detail', compact('conversation'));
     }
 }
