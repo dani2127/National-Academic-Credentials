@@ -34,8 +34,9 @@ Route::get('/', function () {
 Route::get('/lang/{locale}', [LanguageController::class, 'switch'])->name('lang.switch');
 
 Route::get('/verify', [VerificationController::class, 'index'])->name('public.verify');
-Route::post('/verify/search', [VerificationController::class, 'search'])->name('public.verify.search');
-Route::get('/verify/{certificate}', [VerificationController::class, 'show'])->name('public.verify.show');
+// Rate limited (AppServiceProvider): stops scraping and keeps fraud statistics meaningful
+Route::post('/verify/search', [VerificationController::class, 'search'])->middleware('throttle:public-lookup')->name('public.verify.search');
+Route::get('/verify/{certificate}', [VerificationController::class, 'show'])->middleware('throttle:public-lookup')->name('public.verify.show');
 Route::get('/verify/{graduate}/certificate.pdf', [VerificationController::class, 'downloadCertificate'])
     ->middleware('signed')
     ->name('public.certificate.download');
@@ -201,8 +202,9 @@ Route::middleware(['auth', 'role:employer|super-admin'])
     });
 
 // ── CHAPA (server-to-server, no auth) ──────────────────────
-Route::post('/chapa/webhook', [ChapaWebhookController::class, 'webhook'])->name('chapa.webhook');
-Route::get('/chapa/callback', [ChapaWebhookController::class, 'callback'])->name('chapa.callback');
+Route::post('/chapa/webhook', [ChapaWebhookController::class, 'webhook'])->name('chapa.webhook'); // signature-checked
+// Unauthenticated and each hit calls Chapa's API, so it is rate limited
+Route::get('/chapa/callback', [ChapaWebhookController::class, 'callback'])->middleware('throttle:gateway-callback')->name('chapa.callback');
 
 // ── AUDITOR ────────────────────────────────────────────────
 Route::middleware(['auth', 'role:auditor|super-admin'])
@@ -214,9 +216,9 @@ Route::middleware(['auth', 'role:auditor|super-admin'])
     });
 
 // ── CHATBOT (public API — no auth required for chat) ───────
-Route::post('/chatbot/message', [ChatbotController::class, 'message'])->name('chatbot.message');
-Route::post('/chatbot/report-fraud', [ChatbotController::class, 'reportFraud'])->name('chatbot.report-fraud');
-Route::get('/chatbot/diagnose', [ChatbotController::class, 'diagnose'])->name('chatbot.diagnose');
+// Rate limited: each message may cost a paid AI call; fraud reports create staff work
+Route::post('/chatbot/message', [ChatbotController::class, 'message'])->middleware('throttle:chatbot')->name('chatbot.message');
+Route::post('/chatbot/report-fraud', [ChatbotController::class, 'reportFraud'])->middleware('throttle:fraud-report')->name('chatbot.report-fraud');
 
 // ── CHATBOT ADMIN ───────────────────────────────────────────
 Route::middleware(['auth', 'role:chatbot-admin|super-admin'])
@@ -232,6 +234,8 @@ Route::middleware(['auth', 'role:chatbot-admin|super-admin'])
         Route::post('/escalations/{escalation}/resolve', [ChatbotAdminController::class, 'resolveEscalation'])->name('escalations.resolve');
         Route::get('/conversations', [ChatbotAdminController::class, 'conversations'])->name('conversations');
         Route::get('/conversations/{conversation}', [ChatbotAdminController::class, 'showConversation'])->name('conversations.show');
+        // Makes a paid Groq call, so admins only
+        Route::get('/diagnose', [ChatbotController::class, 'diagnose'])->name('diagnose');
     });
 
 require __DIR__.'/auth.php';

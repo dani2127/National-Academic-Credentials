@@ -239,7 +239,9 @@
                         <div class="col-md-4">
                             <select name="search_type" class="form-select">
                                 <option value="certificate_number">Certificate Number</option>
+                                @if(auth()->user()?->canLookupByFayda())
                                 <option value="fayda_id">Fayda National ID</option>
+                                @endif
                             </select>
                         </div>
                         <div class="col-md-8">

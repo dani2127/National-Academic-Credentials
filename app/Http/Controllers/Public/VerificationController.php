@@ -23,12 +23,19 @@ class VerificationController extends Controller
 
     public function search(Request $request)
     {
-        $request->validate([
-            'search_type'  => 'required|in:' . VerificationService::TYPE_CERTIFICATE . ',' . VerificationService::TYPE_FAYDA,
-            'search_query' => 'required|string|min:3|max:100',
-        ]);
-
         $user = auth()->user();
+
+        // Fayda ID lookups are for signed-in employers only (see User::canLookupByFayda)
+        $allowedTypes = $user?->canLookupByFayda()
+            ? [VerificationService::TYPE_CERTIFICATE, VerificationService::TYPE_FAYDA]
+            : [VerificationService::TYPE_CERTIFICATE];
+
+        $request->validate([
+            'search_type'  => 'required|in:' . implode(',', $allowedTypes),
+            'search_query' => 'required|string|min:3|max:100',
+        ], [
+            'search_type.in' => __('Searching by Fayda National ID is only available to signed-in employers. Please use the certificate number.'),
+        ]);
         $subscription = null;
 
         // Employers verify against their subscription quota (taken atomically up front)

@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Exceptions\WorkflowException;
 use App\Models\SubscriptionPayment;
 use App\Models\EmployerSubscription;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -49,6 +51,7 @@ class PaymentService
         ?string $notes = null
     ): void {
         if ($approved) {
+            // Throws WorkflowException if the payment isn't pending any more
             $this->subscriptions->completePayment($payment, $verifiedBy);
 
             activity()
@@ -57,7 +60,14 @@ class PaymentService
                 ->withProperties(['notes' => $notes])
                 ->log('Payment verified and approved');
         } else {
-            $payment->markAsFailed($notes ?? 'Payment verification failed');
+            DB::transaction(function () use ($payment, $notes) {
+                $locked = SubscriptionPayment::lockForUpdate()->findOrFail($payment->id);
+                if (!$locked->isPending()) {
+                    throw new WorkflowException('This payment has already been processed.');
+                }
+                $locked->markAsFailed($notes ?? 'Payment verification failed');
+            });
+            $payment->refresh();
 
             activity()
                 ->performedOn($payment)
@@ -75,13 +85,21 @@ class PaymentService
         string $reason,
         int $processedBy
     ): void {
-        $payment->markAsRefunded($reason);
+        DB::transaction(function () use ($payment, $reason) {
+            $locked = SubscriptionPayment::lockForUpdate()->findOrFail($payment->id);
+            if ($locked->status !== SubscriptionPayment::STATUS_COMPLETED) {
+                throw new WorkflowException('Only completed payments can be refunded.');
+            }
 
-        // Update subscription status if needed
-        $subscription = $payment->subscription;
-        if ($subscription->status === EmployerSubscription::STATUS_ACTIVE) {
-            $subscription->cancel();
-        }
+            $locked->markAsRefunded($reason);
+
+            // Update subscription status if needed
+            $subscription = $locked->subscription;
+            if ($subscription->status === EmployerSubscription::STATUS_ACTIVE) {
+                $subscription->cancel();
+            }
+        });
+        $payment->refresh();
 
         activity()
             ->performedOn($payment)
@@ -127,7 +145,8 @@ class PaymentService
     {
         return SubscriptionPayment::with(['subscription.user', 'subscription.plan'])
             ->where('status', SubscriptionPayment::STATUS_PENDING)
-            ->where('payment_method', SubscriptionPayment::METHOD_BANK_TRANSFER)
+            // Every manual method uploads proof for the Ministry to check, not just bank transfer
+            ->whereIn('payment_method', SubscriptionPayment::MANUAL_METHODS)
             ->whereNotNull('payment_proof_path')
             ->orderBy('created_at', 'desc')
             ->paginate(20);
@@ -138,25 +157,39 @@ class PaymentService
      */
     public function getPaymentStatistics(int $days = 30): array
     {
-        $startDate = now()->subDays($days);
+        // Aggregated in the database (a few grouped rows) instead of loading every
+        // payment in the period into memory
+        $recent = fn () => SubscriptionPayment::where('created_at', '>=', now()->subDays($days));
+        $completed = SubscriptionPayment::STATUS_COMPLETED;
 
-        $payments = SubscriptionPayment::where('created_at', '>=', $startDate)->get();
+        $byStatus = $recent()
+            ->selectRaw('status, COUNT(*) as payments, COALESCE(SUM(amount), 0) as total')
+            ->groupBy('status')
+            ->get()
+            ->keyBy('status');
+
+        $count = fn (string $status) => (int) ($byStatus[$status]->payments ?? 0);
+        $sum   = fn (string $status) => (float) ($byStatus[$status]->total ?? 0);
 
         return [
-            'total_revenue' => $payments->where('status', SubscriptionPayment::STATUS_COMPLETED)->sum('amount'),
-            'pending_revenue' => $payments->where('status', SubscriptionPayment::STATUS_PENDING)->sum('amount'),
-            'completed_count' => $payments->where('status', SubscriptionPayment::STATUS_COMPLETED)->count(),
-            'pending_count' => $payments->where('status', SubscriptionPayment::STATUS_PENDING)->count(),
-            'failed_count' => $payments->where('status', SubscriptionPayment::STATUS_FAILED)->count(),
-            'refunded_amount' => $payments->where('status', SubscriptionPayment::STATUS_REFUNDED)->sum('amount'),
-            'by_method' => $payments->groupBy('payment_method')->map(fn($group) => [
-                'count' => $group->count(),
-                'amount' => $group->where('status', SubscriptionPayment::STATUS_COMPLETED)->sum('amount'),
-            ]),
-            'daily_revenue' => $payments
-                ->where('status', SubscriptionPayment::STATUS_COMPLETED)
-                ->groupBy(fn($payment) => $payment->paid_at?->format('Y-m-d') ?? 'unknown')
-                ->map(fn($dayPayments) => $dayPayments->sum('amount')),
+            'total_revenue'   => $sum($completed),
+            'pending_revenue' => $sum(SubscriptionPayment::STATUS_PENDING),
+            'completed_count' => $count($completed),
+            'pending_count'   => $count(SubscriptionPayment::STATUS_PENDING),
+            'failed_count'    => $count(SubscriptionPayment::STATUS_FAILED),
+            'refunded_amount' => $sum(SubscriptionPayment::STATUS_REFUNDED),
+            'by_method' => $recent()
+                ->selectRaw('payment_method, COUNT(*) as payments, COALESCE(SUM(CASE WHEN status = ? THEN amount ELSE 0 END), 0) as revenue', [$completed])
+                ->groupBy('payment_method')
+                ->get()
+                ->mapWithKeys(fn ($row) => [$row->payment_method => ['count' => (int) $row->payments, 'amount' => (float) $row->revenue]]),
+            'daily_revenue' => $recent()
+                ->where('status', $completed)
+                ->whereNotNull('paid_at')
+                ->selectRaw('DATE(paid_at) as day, SUM(amount) as revenue')
+                ->groupBy('day')
+                ->pluck('revenue', 'day')
+                ->map(fn ($revenue) => (float) $revenue),
         ];
     }
 

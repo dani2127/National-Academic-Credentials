@@ -65,6 +65,9 @@ class SuperAdminController extends Controller
             'is_active'=> true,
         ]);
 
+        // The admin vouches for the address, so a graduate account can claim its record by email
+        $user->forceFill(['email_verified_at' => now()])->save();
+
         $user->assignRole($data['role']);
 
         // Attach to institution via pivot if provided
@@ -114,7 +117,8 @@ class SuperAdminController extends Controller
     {
         $data = $request->validate([
             'name'                    => 'required|string|max:255|unique:higher_education_institutions',
-            'short_name'              => 'required|string|max:10|unique:higher_education_institutions',
+            // Becomes part of certificate numbers (ETH-2025-AAU-000001): letters and digits only
+            'short_name'              => 'required|alpha_num:ascii|max:10|unique:higher_education_institutions',
             'institution_type'        => 'required|string',
             'moe_registration_number' => 'required|string|unique:higher_education_institutions',
             'established_year'        => 'nullable|integer|min:1900|max:' . date('Y'),

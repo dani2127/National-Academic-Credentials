@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Ministry;
 
+use App\Exceptions\WorkflowException;
 use App\Http\Controllers\Controller;
 use App\Models\SubscriptionPayment;
 use App\Models\EmployerSubscription;
@@ -55,12 +56,16 @@ class PaymentController extends Controller
 
         $approved = $request->action === 'approve';
 
-        $this->paymentService->verifyPayment(
-            $payment,
-            auth()->id(),
-            $approved,
-            $request->notes
-        );
+        try {
+            $this->paymentService->verifyPayment(
+                $payment,
+                auth()->id(),
+                $approved,
+                $request->notes
+            );
+        } catch (WorkflowException $e) {
+            return back()->with('error', $e->getMessage());
+        }
 
         $message = $approved 
             ? __('nacvs.payment_approved_subscription_activated')
@@ -84,11 +89,15 @@ class PaymentController extends Controller
             return back()->with('error', __('nacvs.only_completed_payments_can_be_refunded'));
         }
 
-        $this->paymentService->refundPayment(
-            $payment,
-            $request->reason,
-            auth()->id()
-        );
+        try {
+            $this->paymentService->refundPayment(
+                $payment,
+                $request->reason,
+                auth()->id()
+            );
+        } catch (WorkflowException $e) {
+            return back()->with('error', $e->getMessage());
+        }
 
         return redirect()
             ->route('ministry.payments.index')
