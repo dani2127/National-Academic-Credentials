@@ -155,8 +155,15 @@ class ChatbotService
             ];
         }
 
-        // Fayda ID lookup
+        // Fayda ID lookup — signed-in employers only (see User::canLookupByFayda)
         if (preg_match('/FID-[A-Z0-9-]+/i', $msg, $matches)) {
+            if (!auth()->user()?->canLookupByFayda()) {
+                return [
+                    'text' => "🔒 Looking up a credential by **Fayda National ID** is only available to signed-in employers. Anyone can verify a credential with its **certificate number** (for example `ETH-2024-AAU-000001`).",
+                    'type' => 'database',
+                ];
+            }
+
             $faydaId = strtoupper($matches[0]);
             $result = $this->verifier->verify(VerificationService::TYPE_FAYDA, $faydaId, 'chatbot', [
                 'verifier_ip' => request()?->ip(),

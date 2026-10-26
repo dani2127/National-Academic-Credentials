@@ -168,6 +168,16 @@ class User extends Authenticatable
     /**
      * Check if user is an HEI staff member.
      */
+    /**
+     * Fayda National ID lookups reveal a person's education history, so only signed-in
+     * employers (whose lookups are logged against their subscription) may use them.
+     * Everyone else verifies by certificate number.
+     */
+    public function canLookupByFayda(): bool
+    {
+        return $this->hasRole('employer');
+    }
+
     public function isHeiStaff(): bool
     {
         return $this->hasAnyRole(['hei-admin', 'hei-registrar']);

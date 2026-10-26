@@ -31,7 +31,7 @@
                         <td>#{{ $conv->id }}</td>
                         <td>{{ $conv->user?->name ?? 'Guest' }}</td>
                         <td><span class="badge bg-secondary">{{ $conv->user_role ?? 'guest' }}</span></td>
-                        <td>{{ $conv->messages->count() }}</td>
+                        <td>{{ $conv->messages_count }}</td>
                         <td>{{ number_format($conv->tokens_used) }}</td>
                         <td>{{ strtoupper($conv->language) }}</td>
                         <td class="text-muted small">{{ $conv->created_at->diffForHumans() }}</td>

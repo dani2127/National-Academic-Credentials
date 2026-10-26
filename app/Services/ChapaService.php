@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\SubscriptionPayment;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -111,10 +113,23 @@ class ChapaService
 
     private function postInitialize(array $data)
     {
+        return $this->client()->post($this->baseUrl . '/transaction/initialize', $data);
+    }
+
+    /**
+     * Shared HTTP client: an employer waits on these calls (checkout, return page),
+     * so fail fast instead of hanging for the 30-second default, and retry only
+     * when the connection itself failed (never on an error answer from Chapa).
+     */
+    private function client(): PendingRequest
+    {
         return Http::withHeaders([
-            'Authorization' => 'Bearer ' . $this->secretKey,
-            'Content-Type' => 'application/json',
-        ])->post($this->baseUrl . '/transaction/initialize', $data);
+                'Authorization' => 'Bearer ' . $this->secretKey,
+                'Content-Type' => 'application/json',
+            ])
+            ->connectTimeout(5)
+            ->timeout(15)
+            ->retry(2, 500, fn ($exception) => $exception instanceof ConnectionException, throw: false);
     }
 
     /**
@@ -137,9 +152,7 @@ class ChapaService
     public function verifyPayment(string $txRef): array
     {
         try {
-            $response = Http::withHeaders([
-                'Authorization' => 'Bearer ' . $this->secretKey,
-            ])->get($this->baseUrl . '/transaction/verify/' . $txRef);
+            $response = $this->client()->get($this->baseUrl . '/transaction/verify/' . rawurlencode($txRef));
 
             if ($response->successful()) {
                 $result = $response->json();
@@ -202,9 +215,7 @@ class ChapaService
     public function getBanks(): array
     {
         try {
-            $response = Http::withHeaders([
-                'Authorization' => 'Bearer ' . $this->secretKey,
-            ])->get($this->baseUrl . '/banks');
+            $response = $this->client()->get($this->baseUrl . '/banks');
 
             if ($response->successful()) {
                 return [
@@ -231,10 +242,7 @@ class ChapaService
     public function createSubaccount(array $data): array
     {
         try {
-            $response = Http::withHeaders([
-                'Authorization' => 'Bearer ' . $this->secretKey,
-                'Content-Type' => 'application/json',
-            ])->post($this->baseUrl . '/subaccount', $data);
+            $response = $this->client()->post($this->baseUrl . '/subaccount', $data);
 
             if ($response->successful()) {
                 return [

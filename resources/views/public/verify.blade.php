@@ -35,7 +35,9 @@
                         <label class="form-label fw-700">Search By</label>
                         <select name="search_type" class="form-select form-select-lg">
                             <option value="certificate_number">📄 Certificate Number (e.g. ETH-2024-AAU-000001)</option>
+                            @if(auth()->user()?->canLookupByFayda())
                             <option value="fayda_id">🪪 Fayda National ID</option>
+                            @endif
                         </select>
                     </div>
                     <div class="mb-3">

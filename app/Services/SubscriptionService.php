@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\WorkflowException;
 use App\Models\EmployerSubscription;
 use App\Models\SubscriptionPlan;
 use App\Models\SubscriptionPayment;
@@ -73,13 +74,21 @@ class SubscriptionService
     public function completePayment(SubscriptionPayment $payment, ?int $verifiedBy): void
     {
         DB::transaction(function () use ($payment, $verifiedBy) {
-            $payment->markAsCompleted($verifiedBy);
+            // Lock and re-check: a double click, two admins, or the Chapa webhook and
+            // return page arriving together must not apply the same payment twice
+            // (a renewal would otherwise add two months).
+            $locked = SubscriptionPayment::lockForUpdate()->findOrFail($payment->id);
+            if (!$locked->isPending()) {
+                throw new WorkflowException('This payment has already been processed.');
+            }
 
-            $subscription = $payment->subscription;
+            $locked->markAsCompleted($verifiedBy);
 
-            match ($payment->purpose ?? SubscriptionPayment::PURPOSE_NEW) {
-                SubscriptionPayment::PURPOSE_RENEW   => $this->applyRenewal($subscription, $payment),
-                SubscriptionPayment::PURPOSE_UPGRADE => $this->applyUpgrade($subscription, $payment),
+            $subscription = $locked->subscription;
+
+            match ($locked->purpose ?? SubscriptionPayment::PURPOSE_NEW) {
+                SubscriptionPayment::PURPOSE_RENEW   => $this->applyRenewal($subscription, $locked),
+                SubscriptionPayment::PURPOSE_UPGRADE => $this->applyUpgrade($subscription, $locked),
                 default => $subscription->status === EmployerSubscription::STATUS_PENDING
                     ? $subscription->update([
                         'status'          => EmployerSubscription::STATUS_ACTIVE,
@@ -89,6 +98,8 @@ class SubscriptionService
                     : null,
             };
         });
+
+        $payment->refresh();
     }
 
     /** Paid renewal: extend from the later of now and the current expiry, and start a fresh quota. */

@@ -56,8 +56,8 @@ class ChatbotController extends Controller
     }
 
     /**
-     * Diagnostic endpoint — call /chatbot/diagnose to see what's wrong.
-     * Only accessible to super-admin.
+     * Diagnostic endpoint — /chatbot-admin/diagnose, chatbot-admin and super-admin only
+     * (it makes a paid Groq call, so it must not be public).
      */
     public function diagnose(Request $request)
     {
@@ -76,7 +76,7 @@ class ChatbotController extends Controller
         if (!$apiKey) {
             $results['groq_api_key'] = '❌ GROQ_API_KEY not set in .env';
         } else {
-            $results['groq_api_key'] = '✅ API key is set (starts with: ' . substr($apiKey, 0, 8) . '...)';
+            $results['groq_api_key'] = '✅ API key is set'; // never echo any part of the key
         }
 
         // 3. Test actual Groq API call
@@ -95,7 +95,8 @@ class ChatbotController extends Controller
                     $text = $response->json()['choices'][0]['message']['content'] ?? 'no text';
                     $results['groq_api_call'] = '✅ Groq API responded: ' . trim($text);
                 } else {
-                    $results['groq_api_call'] = '❌ Groq API error: ' . $response->status() . ' — ' . $response->body();
+                    $results['groq_api_call'] = '❌ Groq API error: ' . $response->status() . ' — '
+                        . Str::limit((string) ($response->json('error.message') ?? $response->body()), 200);
                 }
             } catch (\Exception $e) {
                 $results['groq_api_call'] = '❌ Connection failed: ' . $e->getMessage();

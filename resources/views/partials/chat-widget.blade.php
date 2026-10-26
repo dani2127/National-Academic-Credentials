@@ -203,8 +203,11 @@ function appendMsg(sender, text) {
     const messages = document.getElementById('chat-messages');
     const div = document.createElement('div');
     div.className = sender === 'bot' ? 'bot-msg' : 'user-msg';
-    // Convert markdown-like **bold** and `code` and \n to HTML
-    const html = text
+    // Escape first: replies can contain text other people control (graduate names, FAQ
+    // answers, cached AI output), so it must never be treated as HTML.
+    const escaped = String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    // Then convert markdown-like **bold** and `code` and \n to HTML
+    const html = escaped
         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
         .replace(/`([^`]+)`/g, '<code>$1</code>')
         .replace(/\n/g, '<br>');

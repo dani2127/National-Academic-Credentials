@@ -18,13 +18,7 @@ class GraduateDashboardController extends Controller
      */
     public function index()
     {
-        $graduate = Graduate::with([
-            'institution', 'approvalWorkflows.actor', 'errorReports'
-        ])
-        ->where('user_id', auth()->id())
-        ->orWhere('email', auth()->user()->email)
-        ->latest()
-        ->first();
+        $graduate = $this->getMyGraduate(['institution', 'approvalWorkflows.actor', 'errorReports']);
 
         return view('graduate.dashboard', compact('graduate'));
     }
@@ -34,13 +28,7 @@ class GraduateDashboardController extends Controller
      */
     public function credential()
     {
-        $graduate = Graduate::with([
-            'institution', 'approvalWorkflows.actor', 'errorReports'
-        ])
-        ->where('user_id', auth()->id())
-        ->orWhere('email', auth()->user()->email)
-        ->latest()
-        ->first();
+        $graduate = $this->getMyGraduate(['institution', 'approvalWorkflows.actor', 'errorReports']);
 
         // Check file existence
         $pdfExists = $graduate && $graduate->hasPdf()
@@ -129,12 +117,30 @@ class GraduateDashboardController extends Controller
             ->with('success', 'Error report submitted. Your institution will review it shortly.');
     }
 
-    private function getMyGraduate(): ?Graduate
+    /**
+     * The graduate record linked to this account. Records are matched by user_id only;
+     * matching on email alone let anyone with a graduate's email address (sign-up does
+     * not prove ownership) see and download that person's certificate.
+     *
+     * An unlinked record with the same email is claimed once, and only when the
+     * account's email is verified (admin-created and seeded accounts are).
+     */
+    private function getMyGraduate(array $with = ['institution']): ?Graduate
     {
-        return Graduate::with('institution')
-            ->where('user_id', auth()->id())
-            ->orWhere('email', auth()->user()->email)
-            ->latest()
-            ->first();
+        $user = auth()->user();
+
+        $graduate = Graduate::with($with)->where('user_id', $user->id)->latest()->first();
+
+        if (!$graduate && $user->hasVerifiedEmail()) {
+            $graduate = Graduate::with($with)
+                ->whereNull('user_id')
+                ->where('email', $user->email)
+                ->latest()
+                ->first();
+
+            $graduate?->update(['user_id' => $user->id]);
+        }
+
+        return $graduate;
     }
 }

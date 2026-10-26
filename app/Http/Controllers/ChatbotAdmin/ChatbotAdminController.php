@@ -104,7 +104,7 @@ class ChatbotAdminController extends Controller
     // ── Conversation Viewer ──
     public function conversations()
     {
-        $conversations = ChatbotConversation::with('messages')
+        $conversations = ChatbotConversation::with('user')->withCount('messages')
             ->latest()
             ->paginate(20);
         return view('chatbot.admin.conversations', compact('conversations'));

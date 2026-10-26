@@ -40,9 +40,14 @@ class GraduateController extends Controller
     {
         $validated = $request->validated();
 
-        // Super-admin may submit for any institution via the form dropdown
-        $institutionId = auth()->user()->institution?->id ?? $request->input('institution_id');
-        abort_if(!$institutionId, 422, 'No institution selected.');
+        // Only a super-admin may choose the institution (form dropdown); everyone else
+        // always submits for their own. Before, any HEI user without a linked institution
+        // could post an institution_id and create records for another university.
+        $user = auth()->user();
+        $institutionId = $user->hasRole('super-admin') && $request->filled('institution_id')
+            ? $request->validate(['institution_id' => 'exists:higher_education_institutions,id'])['institution_id']
+            : $user->institution?->id;
+        abort_if(!$institutionId, 422, 'Your account is not linked to an institution.');
 
         $graduate = Graduate::create($validated + [
             'institution_id' => $institutionId,

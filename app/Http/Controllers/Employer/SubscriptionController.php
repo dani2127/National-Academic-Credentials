@@ -310,6 +310,22 @@ class SubscriptionController extends Controller
                 ->with('error', __('Online payment with Chapa is not configured yet.'));
         }
 
+        // A checkout was already started for this payment (another tab, back button, retry).
+        // Starting a new one would replace the reference we confirm against, so a payment
+        // made in the earlier checkout would never be matched. Check it first, then reuse it.
+        $previousCheckout = json_decode((string) $payment->gateway_response, true)['data']['checkout_url'] ?? null;
+        if ($previousCheckout) {
+            if ($this->subscriptionService->confirmChapaPayment($payment)) {
+                return redirect()->route('employer.subscriptions.current')
+                    ->with('success', __('Payment confirmed. Your subscription is now active.'));
+            }
+
+            // Chapa checkout links stay usable for a while; after an hour start a fresh one
+            if ($payment->updated_at->gt(now()->subHour())) {
+                return redirect()->away($previousCheckout);
+            }
+        }
+
         $result = $this->chapaService->initializePayment(
             $payment,
             route('employer.subscriptions.chapa.return', $payment)
