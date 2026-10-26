@@ -42,7 +42,7 @@
                     @csrf
                     <input type="hidden" name="plan_slug" value="{{ $plan->slug }}">
                     <select name="payment_method" class="form-select form-select-sm mb-2" required>
-                        @if(filled(config('services.chapa.secret_key')))
+                        @if(app(\App\Services\ChapaService::class)->isConfigured())
                         <option value="chapa" selected>{{ __('Pay online with Chapa') }}</option>
                         @endif
                         <option value="bank_transfer">{{ __('nacvs.bank_transfer') }}</option>

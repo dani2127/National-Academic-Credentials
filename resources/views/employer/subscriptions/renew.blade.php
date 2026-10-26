@@ -26,7 +26,7 @@
                     @csrf
                     <div class="mb-4">
                         <label class="form-label fw-bold">{{ __('nacvs.choose_payment_method') }}</label>
-                        @php($chapaEnabled = filled(config('services.chapa.secret_key')))
+                        @php($chapaEnabled = app(\App\Services\ChapaService::class)->isConfigured())
                         <div class="row g-3">
                             @if($chapaEnabled)
                             <div class="col-12">

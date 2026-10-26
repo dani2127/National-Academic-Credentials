@@ -250,7 +250,7 @@ class GraduateController extends Controller
         // HEI Admin rejection
         if ($user->hasRole('hei-admin') && $graduate->status === Graduate::STATUS_VP_APPROVED) {
             $graduate->update([
-                'status'  => Graduate::STATUS_DEAN_REJECTED, // Maps to legacy rejected status
+                'status'  => Graduate::STATUS_HEI_REJECTED,
                 'remarks' => $request->remarks,
             ]);
 
@@ -265,10 +265,15 @@ class GraduateController extends Controller
 
             return back()->with('success', "Graduate record rejected by HEI Admin. Registrar has been notified.");
         }
-        
-        // Legacy support
+
+        // Anyone else rejecting at the wrong stage (e.g. a Dean on an already VP-approved
+        // or Ministry-approved record) must not change the status. Only super-admin may override.
+        if (!$user->hasRole('super-admin') || $graduate->status === Graduate::STATUS_MOE_APPROVED) {
+            return back()->with('error', 'You do not have permission to reject at this stage.');
+        }
+
         $graduate->update([
-            'status'  => Graduate::STATUS_DEAN_REJECTED,
+            'status'  => Graduate::STATUS_HEI_REJECTED,
             'remarks' => $request->remarks,
         ]);
 

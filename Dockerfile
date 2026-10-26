@@ -64,7 +64,11 @@ RUN php artisan storage:link 2>/dev/null || true
 # Expose the port Railway assigns
 EXPOSE 8000
 
-# On start: run migrations + seed demo data, then serve
+# On start: run migrations + seed demo data, start the background workers, then serve.
+# queue:work runs queued jobs (bulk verification, emails); schedule:work runs
+# subscription expiry and reminders. Both log to storage/logs.
 CMD php artisan migrate --seed --force 2>/dev/null; \
+    php artisan queue:work --tries=3 --sleep=3 >> storage/logs/queue.log 2>&1 & \
+    php artisan schedule:work >> storage/logs/schedule.log 2>&1 & \
     php artisan tinker --execute="use App\Models\User; use Illuminate\Support\Facades\Hash; \$emails=['admin@nacvs.gov.et','ministry@nacvs.gov.et','auditor@nacvs.gov.et','admin@aau.edu.et','registrar@aau.edu.et','admin@ju.edu.et','graduate@nacvs.et','employer@nacvs.et']; foreach(\$emails as \$e){ User::where('email',\$e)->update(['password'=>Hash::make('admin123456')]); } echo 'All demo passwords reset to admin123456';" 2>/dev/null; \
     php artisan serve --host=0.0.0.0 --port=${PORT:-8000}

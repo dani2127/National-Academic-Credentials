@@ -1,7 +1,7 @@
 {{-- ============================================================
      NACVS AI CHAT WIDGET
      Floating chat bubble — appears on public pages
-     Token-efficient: keyword/DB layers first, Gemini only for complex queries
+     Token-efficient: keyword/DB layers first, Groq AI only for complex queries
      ============================================================ --}}
 
 <div id="nacvs-chat-widget">

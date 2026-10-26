@@ -35,10 +35,7 @@ return [
         ],
     ],
 
-    'gemini' => [
-        'api_key' => env('GEMINI_API_KEY'),
-    ],
-
+    // Chatbot AI layer (ChatbotService::askGroq)
     'groq' => [
         'api_key' => env('GROQ_API_KEY'),
     ],
@@ -47,6 +44,8 @@ return [
         'secret_key' => env('CHAPA_SECRET_KEY'),
         'public_key' => env('CHAPA_PUBLIC_KEY'),
         'webhook_secret' => env('CHAPA_WEBHOOK_SECRET'),
+        // Test mode only until the business is verified; set true to accept live keys
+        'allow_live' => (bool) env('CHAPA_ALLOW_LIVE', false),
     ],
 
 ];

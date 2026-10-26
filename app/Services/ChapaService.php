@@ -31,6 +31,13 @@ class ChapaService
      */
     public function initializePayment(SubscriptionPayment $payment, string $returnUrl): array
     {
+        if (!$this->isConfigured()) {
+            return [
+                'success' => false,
+                'error' => 'Chapa is not configured (missing key, or a live key without CHAPA_ALLOW_LIVE=true)',
+            ];
+        }
+
         $txRef = $this->generateTxRef($payment);
         
         $data = [
@@ -275,10 +282,26 @@ class ChapaService
     }
 
     /**
-     * Check if Chapa is properly configured
+     * Check if Chapa is properly configured.
+     * Live keys are refused unless CHAPA_ALLOW_LIVE=true, so a deployment
+     * can't take real money by accident while the account is test-only.
      */
     public function isConfigured(): bool
     {
-        return !empty($this->secretKey);
+        if (empty($this->secretKey)) {
+            return false;
+        }
+
+        if (!$this->isTestKey() && !config('services.chapa.allow_live')) {
+            Log::warning('Chapa live key ignored: set CHAPA_ALLOW_LIVE=true to accept real payments');
+            return false;
+        }
+
+        return true;
+    }
+
+    public function isTestKey(): bool
+    {
+        return str_starts_with($this->secretKey, 'CHASECK_TEST-');
     }
 }

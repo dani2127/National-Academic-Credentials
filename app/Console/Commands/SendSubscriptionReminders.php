@@ -2,8 +2,10 @@
 
 namespace App\Console\Commands;
 
+use App\Mail\SubscriptionExpiringSoon;
 use App\Models\EmployerSubscription;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Mail;
 
 class SendSubscriptionReminders extends Command
 {
@@ -25,15 +27,12 @@ class SendSubscriptionReminders extends Command
         $days = (int) $this->option('days');
         $targetDate = now()->addDays($days);
 
-        $this->info("Checking for subscriptions expiring around " . $targetDate->toDateString() . "...");
+        $this->info("Checking for subscriptions expiring on " . $targetDate->toDateString() . "...");
 
-        // Find subscriptions expiring in the next X days
+        // Only subscriptions expiring on that exact day, so a daily run sends each reminder once
         $expiringSubscriptions = EmployerSubscription::active()
-            ->whereBetween('expires_at', [
-                now(),
-                $targetDate
-            ])
-            ->with('user')
+            ->whereDate('expires_at', $targetDate->toDateString())
+            ->with(['user', 'plan'])
             ->get();
 
         if ($expiringSubscriptions->isEmpty()) {
@@ -43,8 +42,8 @@ class SendSubscriptionReminders extends Command
 
         $count = 0;
         foreach ($expiringSubscriptions as $subscription) {
-            // In production, send actual email notification
-            // For now, just log the activity
+            Mail::to($subscription->user->email)->queue(new SubscriptionExpiringSoon($subscription));
+
             activity()
                 ->performedOn($subscription)
                 ->withProperties([

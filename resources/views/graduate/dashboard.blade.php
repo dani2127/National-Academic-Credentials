@@ -42,13 +42,17 @@
 <div class="alert alert-warning mb-4" style="border-radius:12px;">
     <i class="bi bi-hourglass-split me-2"></i><strong>Awaiting HEI Review</strong> — Your record has been submitted and is pending approval from your institution.
 </div>
-@elseif($graduate->status === 'hei_approved')
+@elseif($graduate->status === \App\Models\Graduate::STATUS_DEAN_APPROVED)
 <div class="alert alert-info mb-4" style="border-radius:12px;">
-    <i class="bi bi-send-check me-2"></i><strong>Approved by HEI</strong> — Your credential has been forwarded to the Ministry of Education for final verification.
+    <i class="bi bi-send-check me-2"></i><strong>Approved by Dean</strong> — Your record is now with the Vice President for review.
 </div>
-@elseif(in_array($graduate->status, ['hei_rejected','moe_rejected']))
+@elseif($graduate->status === \App\Models\Graduate::STATUS_VP_APPROVED)
+<div class="alert alert-info mb-4" style="border-radius:12px;">
+    <i class="bi bi-send-check me-2"></i><strong>Approved by your institution</strong> — Your credential has been forwarded to the Ministry of Education for final verification.
+</div>
+@elseif(in_array($graduate->status, \App\Models\Graduate::REJECTED_STATUSES))
 <div class="alert alert-danger mb-4" style="border-radius:12px;">
-    <i class="bi bi-x-circle me-2"></i><strong>Credential Rejected</strong> — Reason: {{ $graduate->remarks }}
+    <i class="bi bi-x-circle me-2"></i><strong>{{ $graduate->status_label }}</strong> — Reason: {{ $graduate->remarks }}
     <a href="{{ route('graduate.errors.create') }}" class="btn btn-sm btn-danger ms-3">Report Error</a>
 </div>
 @endif
