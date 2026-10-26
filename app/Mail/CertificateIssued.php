@@ -45,7 +45,8 @@ class CertificateIssued extends Mailable implements ShouldQueue
     public function attachments(): array
     {
         return [
-            Attachment::fromPath(storage_path('app/' . $this->graduate->pdf_path))
+            // The local disk lives in storage/app/private, so resolve the file through the disk
+            Attachment::fromStorageDisk('local', $this->graduate->pdf_path)
                 ->as($this->graduate->certificate_number . '_certificate.pdf')
                 ->withMime('application/pdf'),
         ];

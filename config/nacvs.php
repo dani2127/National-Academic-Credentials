@@ -31,6 +31,11 @@ return [
         'mpesa_business'     => env('NACVS_MPESA_BUSINESS', '888777'),
     ],
 
+    // Demo deployments: on start-up, reset the seeded demo accounts to demo_password
+    // (see `php artisan nacvs:reset-demo-passwords`). Off by default in production.
+    'demo_mode'     => (bool) env('NACVS_DEMO_MODE', env('APP_ENV') !== 'production'),
+    'demo_password' => env('NACVS_DEMO_PASSWORD', 'admin123456'),
+
     // Official system name
     'name'    => env('NACVS_NAME', 'National Academic Credentials Verification System'),
     'acronym' => 'NACVS',

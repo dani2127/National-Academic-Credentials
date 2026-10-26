@@ -31,11 +31,11 @@ class VerificationController extends Controller
         $user = auth()->user();
         $subscription = null;
 
-        // Employers verify against their subscription quota
+        // Employers verify against their subscription quota (taken atomically up front)
         if ($user && $user->hasRole('employer')) {
             $subscription = $user->activeSubscription();
 
-            if (!$subscription || !$subscription->hasQuotaAvailable()) {
+            if (!$subscription || !$this->subscriptionService->consumeQuota($subscription)) {
                 return back()->with('error', __('nacvs.no_quota_available'));
             }
         }

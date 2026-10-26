@@ -80,6 +80,11 @@ class SuperAdminController extends Controller
     public function updateRole(Request $request, User $user)
     {
         $data = $request->validate(['role' => 'required|string|exists:roles,name']);
+
+        if ($user->is(auth()->user())) {
+            return back()->with('error', 'You cannot change your own role.');
+        }
+
         $user->syncRoles([$data['role']]);
         activity('admin')->causedBy(auth()->user())->log("Changed role of {$user->email} to {$data['role']}");
         return back()->with('success', "Role updated to '{$data['role']}'.");
@@ -87,6 +92,11 @@ class SuperAdminController extends Controller
 
     public function toggleUser(User $user)
     {
+        // Don't let an admin lock themselves (and possibly everyone) out
+        if ($user->is(auth()->user())) {
+            return back()->with('error', 'You cannot deactivate your own account.');
+        }
+
         $user->update(['is_active' => !$user->is_active]);
         $status = $user->is_active ? 'activated' : 'deactivated';
         activity('admin')->causedBy(auth()->user())->log("User {$user->email} {$status}");

@@ -62,16 +62,15 @@ class GraduateDashboardController extends Controller
         $graduate = $this->getMyGraduate();
         abort_unless($graduate && $graduate->hasPdf(), 404, 'Certificate PDF not yet available.');
 
-        $path = storage_path('app/' . $graduate->pdf_path);
-
-        if (!file_exists($path)) {
-            // Re-generate if missing
-            $this->pdfService->generateCertificate($graduate);
+        // Re-generate if the file went missing, and keep the path it was written to
+        if (!Storage::disk('local')->exists($graduate->pdf_path)) {
+            $graduate->update(['pdf_path' => $this->pdfService->generateCertificate($graduate)]);
         }
 
-        return response()->download(
-            storage_path('app/' . $graduate->pdf_path),
-            $graduate->certificate_number . '_certificate.pdf'
+        return Storage::disk('local')->download(
+            $graduate->pdf_path,
+            $graduate->certificate_number . '_certificate.pdf',
+            ['Content-Type' => 'application/pdf'],
         );
     }
 
@@ -102,7 +101,7 @@ class GraduateDashboardController extends Controller
     public function storeErrorReport(Request $request)
     {
         $data = $request->validate([
-            'field_name'    => 'required|string|max:50',
+            'field_name'    => 'required|in:' . implode(',', array_keys(ErrorReport::FIELDS)),
             'current_value' => 'nullable|string|max:255',
             'correct_value' => 'required|string|max:255',
             'description'   => 'required|string|max:1000',
@@ -111,14 +110,16 @@ class GraduateDashboardController extends Controller
         $graduate = $this->getMyGraduate();
         abort_unless($graduate, 404, 'No graduate record found for your account.');
 
+        // Form field names differ from the table: field_name → field_in_error, correct_value → expected_value
         ErrorReport::create([
-            'graduate_id'   => $graduate->id,
-            'reported_by'   => auth()->id(),
-            'field_name'    => $data['field_name'],
-            'current_value' => $data['current_value'],
-            'correct_value' => $data['correct_value'],
-            'description'   => $data['description'],
-            'status'        => 'pending',
+            'graduate_id'    => $graduate->id,
+            'reported_by'    => auth()->id(),
+            'field_in_error' => $data['field_name'],
+            'expected_value' => $data['correct_value'],
+            'description'    => filled($data['current_value'])
+                ? $data['description'] . "\n\nCurrently shown as: " . $data['current_value']
+                : $data['description'],
+            'status'         => ErrorReport::STATUS_OPEN,
         ]);
 
         activity('error_report')->causedBy(auth()->user())

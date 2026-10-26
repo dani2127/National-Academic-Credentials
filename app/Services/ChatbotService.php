@@ -6,7 +6,6 @@ use App\Models\ChatbotConversation;
 use App\Models\ChatbotMessage;
 use App\Models\ChatbotFaq;
 use App\Models\ChatbotEscalation;
-use App\Models\Graduate;
 use App\Models\HigherEducationInstitution;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Cache;
@@ -14,6 +13,16 @@ use Illuminate\Support\Str;
 
 class ChatbotService
 {
+    public function __construct(private VerificationService $verifier) {}
+
+    public function conversationFor(string $sessionId, ?int $userId = null, string $lang = 'en'): ChatbotConversation
+    {
+        return ChatbotConversation::firstOrCreate(
+            ['session_id' => $sessionId],
+            ['user_id' => $userId, 'user_role' => auth()->user()?->getRoleNames()->first() ?? 'guest', 'language' => $lang]
+        );
+    }
+
     // ========================================================
     // MAIN ENTRY POINT
     // ========================================================
@@ -24,10 +33,7 @@ class ChatbotService
         $userRole = $user?->getRoleNames()->first() ?? 'guest';
         $isLoggedIn = $user !== null;
 
-        $conversation = ChatbotConversation::firstOrCreate(
-            ['session_id' => $sessionId],
-            ['user_id' => $userId, 'user_role' => $userRole, 'language' => $lang]
-        );
+        $conversation = $this->conversationFor($sessionId, $userId, $lang);
 
         // Log user message
         ChatbotMessage::create([
@@ -37,17 +43,19 @@ class ChatbotService
             'layer'           => 'keyword',
         ]);
 
-        // ── LAYER 1: Keyword Matching (zero tokens) ──
-        $response = $this->keywordMatch($userMessage, $conversation);
-        if ($response) {
-            $this->logBotReply($conversation, $response['text'], 'keyword');
-            return $response;
-        }
-
-        // ── LAYER 2: Database Lookup (zero tokens) ──
+        // ── LAYER 1: Database Lookup (zero tokens) ──
+        // Runs first: a message that contains a certificate number or Fayda ID must be
+        // looked up, even if it also matches a generic keyword like "verify certificate".
         $response = $this->databaseLookup($userMessage, $conversation);
         if ($response) {
             $this->logBotReply($conversation, $response['text'], 'database');
+            return $response;
+        }
+
+        // ── LAYER 2: Keyword Matching (zero tokens) ──
+        $response = $this->keywordMatch($userMessage, $conversation);
+        if ($response) {
+            $this->logBotReply($conversation, $response['text'], 'keyword');
             return $response;
         }
 
@@ -106,17 +114,22 @@ class ChatbotService
     }
 
     // ========================================================
-    // LAYER 2 — DATABASE LOOKUP
+    // LAYER 1 — DATABASE LOOKUP
+    // Goes through VerificationService like every other check, so it is
+    // logged and fraud-checked, and only an approved credential's details are shown.
     // ========================================================
     private function databaseLookup(string $message, ChatbotConversation $conversation): ?array
     {
         $msg = trim($message);
 
-        // Detect certificate number pattern: ETH-YYYY-XXX-NNNNNN
-        if (preg_match('/ETH-\d{4}-[A-Z]+-\d+/i', $msg, $matches)) {
+        // Detect certificate number pattern: PREFIX-YYYY-HEI-NNNNNN (prefix is configurable, e.g. ETH)
+        if (preg_match('/\b[A-Z]{2,5}-\d{4}-[A-Z]+-\d+\b/i', $msg, $matches)) {
             $certNo = strtoupper($matches[0]);
-            $graduate = Graduate::with('institution')
-                ->where('certificate_number', $certNo)->first();
+            $result = $this->verifier->verify(VerificationService::TYPE_CERTIFICATE, $certNo, 'chatbot', [
+                'verifier_ip' => request()?->ip(),
+                'verified_by' => auth()->id(),
+            ]);
+            $graduate = $result->graduate;
 
             if (!$graduate) {
                 // Auto-create a phantom_cert fraud flag potential
@@ -128,9 +141,10 @@ class ChatbotService
                 ];
             }
 
-            if (!$graduate->isVerified()) {
+            if (!$result->valid()) {
+                // Don't reveal who the record belongs to unless it is officially verified
                 return [
-                    'text' => "🔄 **Credential found but not yet fully approved.**\n\n**Name:** {$graduate->full_name}\n**Status:** {$graduate->status_label}\n**Institution:** {$graduate->institution?->name}\n\nThis credential is still in the approval process and is not yet officially verified.",
+                    'text' => "❌ **Not a verified credential:** `{$certNo}`\n\nThis certificate number is not officially verified by the Ministry of Education. It may still be in review, or it may have been rejected or revoked. Ask the holder to check their graduate portal.",
                     'type' => 'database',
                 ];
             }
@@ -144,10 +158,11 @@ class ChatbotService
         // Fayda ID lookup
         if (preg_match('/FID-[A-Z0-9-]+/i', $msg, $matches)) {
             $faydaId = strtoupper($matches[0]);
-            $graduate = Graduate::with('institution')
-                ->where('fayda_national_id', $faydaId)
-                ->where('status', Graduate::STATUS_MOE_APPROVED)
-                ->first();
+            $result = $this->verifier->verify(VerificationService::TYPE_FAYDA, $faydaId, 'chatbot', [
+                'verifier_ip' => request()?->ip(),
+                'verified_by' => auth()->id(),
+            ]);
+            $graduate = $result->valid() ? $result->graduate : null;
 
             if ($graduate) {
                 return [
@@ -169,7 +184,7 @@ class ChatbotService
                 ->orWhere('short_name', 'like', "%{$name}%")->first();
             if ($institution) {
                 return [
-                    'text' => "✅ **{$institution->name}** ({$institution->short_name}) is officially registered in NACVS.\n\n**Type:** {$institution->type}\n**Est.:** {$institution->established_year}\n**City:** {$institution->city}\n**MoE Reg #:** {$institution->moe_registration_number}",
+                    'text' => "✅ **{$institution->name}** ({$institution->short_name}) is officially registered in NACVS.\n\n**City:** {$institution->city}, {$institution->region}\n**MoE Reg #:** {$institution->moe_registration_number}",
                     'type' => 'database',
                 ];
             }
@@ -190,8 +205,9 @@ class ChatbotService
             return $this->escalateFallback($conversation, $userMessage);
         }
 
-        // Cache key based on message content — same question from anyone gets cached answer
-        $cacheKey = 'chatbot_ai_' . md5(strtolower(trim($userMessage)));
+        // Cache per question *and* audience: the system prompt differs by role and login,
+        // so an answer written for a logged-in Ministry user must not be served to a guest
+        $cacheKey = 'chatbot_ai_' . md5($userRole . '|' . ($isLoggedIn ? '1' : '0') . '|' . strtolower(trim($userMessage)));
         $cached = Cache::get($cacheKey);
         if ($cached) {
             return ['text' => $cached, 'type' => 'ai', 'tokens' => 0]; // zero tokens — from cache

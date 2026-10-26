@@ -19,23 +19,20 @@ class CertificateNumberService
         $prefix     = $this->settings->get('cert_prefix') ?: 'ETH';
         $year       = $graduate->graduation_year ?? now()->year;
         $heiCode    = $graduate->institution->short_name ?? 'ETH';
+        $base       = "{$prefix}-{$year}-{$heiCode}-";
 
-        // Get next sequence for this HEI in this year
-        $existing = Graduate::where('institution_id', $graduate->institution_id)
-            ->whereYear('graduation_date', $year)
-            ->whereNotNull('certificate_number')
-            ->count();
+        // Next number after the highest one already issued for this prefix/year/HEI.
+        // Counting records was wrong once a graduate was soft-deleted (the count drops but
+        // the number stays taken), so look at the numbers themselves, deleted rows included.
+        // Called inside CredentialWorkflowService's transaction; the row lock serialises
+        // concurrent approvals on databases that support it.
+        $highest = Graduate::withTrashed()
+            ->where('certificate_number', 'like', $base . '%')
+            ->lockForUpdate()
+            ->pluck('certificate_number')
+            ->map(fn (string $number) => (int) substr($number, strlen($base)))
+            ->max() ?? 0;
 
-        $sequence = str_pad($existing + 1, 6, '0', STR_PAD_LEFT);
-
-        $certNumber = "{$prefix}-{$year}-{$heiCode}-{$sequence}";
-
-        // Ensure uniqueness — fallback to timestamp if collision
-        if (Graduate::where('certificate_number', $certNumber)->where('id', '!=', $graduate->id)->exists()) {
-            $sequence = str_pad(Graduate::whereNotNull('certificate_number')->count() + 1, 6, '0', STR_PAD_LEFT);
-            $certNumber = "{$prefix}-{$year}-{$heiCode}-{$sequence}";
-        }
-
-        return $certNumber;
+        return $base . str_pad((string) ($highest + 1), 6, '0', STR_PAD_LEFT);
     }
 }

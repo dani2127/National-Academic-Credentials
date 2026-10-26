@@ -76,11 +76,92 @@ class SubscriptionService
             $payment->markAsCompleted($verifiedBy);
 
             $subscription = $payment->subscription;
-            if ($subscription->status === EmployerSubscription::STATUS_PENDING) {
-                $subscription->update(['last_payment_at' => now()]);
-                $subscription->activate();
+
+            match ($payment->purpose ?? SubscriptionPayment::PURPOSE_NEW) {
+                SubscriptionPayment::PURPOSE_RENEW   => $this->applyRenewal($subscription, $payment),
+                SubscriptionPayment::PURPOSE_UPGRADE => $this->applyUpgrade($subscription, $payment),
+                default => $subscription->status === EmployerSubscription::STATUS_PENDING
+                    ? $subscription->update([
+                        'status'          => EmployerSubscription::STATUS_ACTIVE,
+                        'last_payment_at' => now(),
+                        'quota_reset_at'  => now(),
+                    ])
+                    : null,
+            };
+        });
+    }
+
+    /** Paid renewal: extend from the later of now and the current expiry, and start a fresh quota. */
+    private function applyRenewal(EmployerSubscription $subscription, SubscriptionPayment $payment): void
+    {
+        $base = $subscription->expires_at->isFuture() ? $subscription->expires_at : now();
+
+        $subscription->update([
+            'status'          => EmployerSubscription::STATUS_ACTIVE,
+            'expires_at'      => $base->copy()->addMonths($payment->period_months ?: 1),
+            'quota_used'      => 0,
+            'quota_reset_at'  => now(),
+            'last_payment_at' => now(),
+        ]);
+    }
+
+    /** Paid upgrade: switch plan and quota; the expiry date is unchanged. */
+    private function applyUpgrade(EmployerSubscription $subscription, SubscriptionPayment $payment): void
+    {
+        $plan = SubscriptionPlan::where('slug', $payment->target_plan)->firstOrFail();
+
+        $subscription->update([
+            'status'          => EmployerSubscription::STATUS_ACTIVE,
+            'plan_type'       => $plan->slug,
+            'monthly_quota'   => $plan->monthly_quota,
+            'price'           => $plan->monthly_price,
+            'last_payment_at' => now(),
+        ]);
+    }
+
+    /** A renewal or upgrade already waiting for payment, so the employer isn't charged twice. */
+    public function pendingChangePayment(EmployerSubscription $subscription): ?SubscriptionPayment
+    {
+        return $subscription->payments()
+            ->where('status', SubscriptionPayment::STATUS_PENDING)
+            ->whereIn('purpose', [SubscriptionPayment::PURPOSE_RENEW, SubscriptionPayment::PURPOSE_UPGRADE])
+            ->latest()
+            ->first();
+    }
+
+    /**
+     * Use quota atomically. Returns false when there isn't enough left, so two requests
+     * at the same moment can't both slip under the limit.
+     */
+    public function consumeQuota(EmployerSubscription $subscription, int $amount = 1): bool
+    {
+        $updated = EmployerSubscription::whereKey($subscription->id)
+            ->whereRaw('quota_used + ? <= monthly_quota', [$amount])
+            ->increment('quota_used', $amount);
+
+        if ($updated) {
+            $subscription->quota_used += $amount;
+        }
+
+        return $updated > 0;
+    }
+
+    /**
+     * Reset the quota of every active subscription whose monthly period has rolled over.
+     * Run daily by the scheduler (subscriptions:reset-quotas).
+     */
+    public function resetDueQuotas(): int
+    {
+        $count = 0;
+
+        EmployerSubscription::active()->each(function (EmployerSubscription $subscription) use (&$count) {
+            if ($subscription->isQuotaResetDue()) {
+                $subscription->resetQuota();
+                $count++;
             }
         });
+
+        return $count;
     }
 
     /**
@@ -103,38 +184,67 @@ class SubscriptionService
     }
 
     /**
-     * Renew a subscription.
+     * Start a one-month renewal. The subscription stays as it is (and usable)
+     * until the payment completes; completePayment() then extends it.
      */
     public function renewSubscription(
         EmployerSubscription $subscription,
         string $paymentMethod,
         ?string $paymentReference = null
     ): SubscriptionPayment {
-        $plan = $subscription->plan;
+        $subscription->update(['payment_reference' => $paymentReference ?? $this->generatePaymentReference()]);
 
-        // Calculate new expiry date (extend from current expiry or now, whichever is later)
-        $baseDate = $subscription->expires_at > now() ? $subscription->expires_at : now();
-        $newExpiresAt = $baseDate->copy()->addMonth();
-
-        // Update subscription
-        $subscription->update([
-            'expires_at' => $newExpiresAt,
-            'status' => EmployerSubscription::STATUS_PENDING,
-            'payment_reference' => $paymentReference ?? $this->generatePaymentReference(),
-        ]);
-
-        // Create new payment record
         return SubscriptionPayment::create([
             'employer_subscription_id' => $subscription->id,
-            'amount' => $subscription->price,
+            // A renewal adds one month, so it is charged at the plan's monthly price
+            'amount' => $subscription->plan?->monthly_price ?? $subscription->price,
             'payment_method' => $paymentMethod,
+            'purpose' => SubscriptionPayment::PURPOSE_RENEW,
+            'period_months' => 1,
             'status' => SubscriptionPayment::STATUS_PENDING,
             'transaction_id' => $this->generateTransactionId(),
         ]);
     }
 
     /**
-     * Upgrade a subscription to a higher plan.
+     * Price of switching plans for the rest of the current period, with credit for
+     * the unused part of the current plan. Both plans are priced per day at their
+     * monthly price / 30, for the days left until the subscription expires:
+     *
+     *   amount = new plan for the days left − current plan for the days left (credit)
+     *
+     * A cheaper plan gives no refund: the amount is 0 and the switch is free.
+     *
+     * @return array{remaining_days: int, credit: float, new_cost: float, amount: float}
+     */
+    public function upgradeQuote(EmployerSubscription $subscription, SubscriptionPlan $newPlan): array
+    {
+        $remainingDays = $subscription->days_until_expiry;
+        $currentMonthly = (float) ($subscription->plan?->monthly_price ?? $subscription->price);
+
+        $credit  = round($currentMonthly / 30 * $remainingDays, 2);
+        $newCost = round((float) $newPlan->monthly_price / 30 * $remainingDays, 2);
+        $amount  = max(0, round($newCost - $credit, 2));
+
+        // Payment gateways can't charge a few cents; anything above zero costs at least 1 ETB
+        if ($amount > 0 && $amount < 1) {
+            $amount = 1.0;
+        }
+
+        return [
+            'remaining_days' => $remainingDays,
+            'credit'         => $credit,
+            'new_cost'       => $newCost,
+            'amount'         => $amount,
+        ];
+    }
+
+    /**
+     * Start a plan change. The current plan stays in effect until the payment
+     * completes; completePayment() then switches plan and quota (expiry unchanged).
+     * A change that costs nothing (a cheaper plan) is applied straight away.
+     *
+     * @return array{subscription: EmployerSubscription, payment: SubscriptionPayment, applied: bool}
      */
     public function upgradeSubscription(
         EmployerSubscription $subscription,
@@ -142,31 +252,32 @@ class SubscriptionService
         string $paymentMethod
     ): array {
         $newPlan = SubscriptionPlan::where('slug', $newPlanSlug)->where('is_active', true)->firstOrFail();
+        $quote = $this->upgradeQuote($subscription, $newPlan);
 
-        // Calculate prorated amount (simplified - charge full new price)
-        $proratedAmount = $newPlan->monthly_price;
-
-        // Update subscription
-        $subscription->update([
-            'plan_type' => $newPlan->slug,
-            'monthly_quota' => $newPlan->monthly_quota,
-            'price' => $newPlan->monthly_price,
-            'status' => EmployerSubscription::STATUS_PENDING,
-        ]);
-
-        // Create payment for upgrade
         $payment = SubscriptionPayment::create([
             'employer_subscription_id' => $subscription->id,
-            'amount' => $proratedAmount,
+            'amount' => $quote['amount'],
             'payment_method' => $paymentMethod,
+            'purpose' => SubscriptionPayment::PURPOSE_UPGRADE,
+            'target_plan' => $newPlan->slug,
             'status' => SubscriptionPayment::STATUS_PENDING,
             'transaction_id' => $this->generateTransactionId(),
-            'notes' => 'Upgrade from previous plan',
+            'notes' => sprintf(
+                'Change plan from %s to %s for %d remaining day(s): new plan %.2f ETB - credit %.2f ETB = %.2f ETB',
+                $subscription->plan_type, $newPlan->slug, $quote['remaining_days'],
+                $quote['new_cost'], $quote['credit'], $quote['amount']
+            ),
         ]);
+
+        $applied = $quote['amount'] <= 0;
+        if ($applied) {
+            $this->completePayment($payment, null);
+        }
 
         return [
             'subscription' => $subscription->fresh(),
-            'payment' => $payment,
+            'payment' => $payment->fresh(),
+            'applied' => $applied,
         ];
     }
 
@@ -259,10 +370,7 @@ class SubscriptionService
         int $verificationId,
         int $creditsUsed = 1
     ): void {
-        // Increment quota
-        $subscription->incrementQuota($creditsUsed);
-
-        // Log usage
+        // Quota was already taken atomically by consumeQuota() before the lookup; only log it here
         SubscriptionUsageLog::logVerification(
             $subscription->id,
             $verificationId,
@@ -336,14 +444,6 @@ class SubscriptionService
             'daily_breakdown' => $logs->groupBy(fn($log) => $log->created_at->format('Y-m-d'))
                 ->map(fn($dayLogs) => $dayLogs->sum('credits_used')),
         ];
-    }
-
-    /**
-     * Reset monthly quota for a subscription (for cron job).
-     */
-    public function resetMonthlyQuota(EmployerSubscription $subscription): void
-    {
-        $subscription->resetQuota();
     }
 
     /**

@@ -3,8 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Services\ChatbotService;
-use App\Models\ChatbotConversation;
-use App\Models\ChatbotEscalation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -132,18 +130,17 @@ class ChatbotController extends Controller
     {
         $request->validate(['cert_number' => 'required|string|max:50', 'details' => 'nullable|string|max:500']);
 
-        $sessionId = $request->session()->get('chatbot_session_id');
-        $conversation = $sessionId
-            ? ChatbotConversation::where('session_id', $sessionId)->first()
-            : null;
+        // Always record the report: before, it was silently dropped (while still saying
+        // "submitted") when the visitor had no chat conversation in their session yet
+        $sessionId = $request->session()->get('chatbot_session_id', Str::uuid()->toString());
+        $request->session()->put('chatbot_session_id', $sessionId);
+        $conversation = $this->chatbot->conversationFor($sessionId, auth()->id(), $request->input('lang', 'en'));
 
-        if ($conversation) {
-            $this->chatbot->escalate(
-                conversationId: $conversation->id,
-                userQuestion:   "Suspected fraudulent certificate: {$request->cert_number}. Details: {$request->details}",
-                type:           'fraud_officer',
-            );
-        }
+        $this->chatbot->escalate(
+            conversationId: $conversation->id,
+            userQuestion:   "Suspected fraudulent certificate: {$request->cert_number}. Details: {$request->details}",
+            type:           'fraud_officer',
+        );
 
         return response()->json(['reply' => "✅ Your fraud report has been submitted. Our Fraud Officer at the Ministry of Education will investigate certificate `{$request->cert_number}` and follow up. Thank you for helping keep Ethiopia's credential system secure. 🛡️"]);
     }

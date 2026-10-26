@@ -22,10 +22,21 @@ class SubscriptionPayment extends Model
     const METHOD_MPESA = 'mpesa';
     const METHOD_CHAPA = 'chapa';
 
+    /** Methods where the employer pays outside the app and uploads proof for the Ministry to check. */
+    const MANUAL_METHODS = [self::METHOD_BANK_TRANSFER, self::METHOD_TELEBIRR, self::METHOD_CBE_BIRR, self::METHOD_MPESA];
+
+    /** What the payment is for; the change is applied only once the payment completes. */
+    const PURPOSE_NEW     = 'new';
+    const PURPOSE_RENEW   = 'renew';
+    const PURPOSE_UPGRADE = 'upgrade';
+
     protected $fillable = [
         'employer_subscription_id',
         'amount',
         'payment_method',
+        'purpose',
+        'target_plan',
+        'period_months',
         'status',
         'transaction_id',
         'payment_proof_path',
@@ -38,6 +49,7 @@ class SubscriptionPayment extends Model
 
     protected $casts = [
         'amount' => 'decimal:2',
+        'period_months' => 'integer',
         'paid_at' => 'datetime',
         'verified_at' => 'datetime',
     ];
