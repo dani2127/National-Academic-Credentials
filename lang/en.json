@@ -190,5 +190,17 @@
     "nacvs.waiting_ministry_verification": "Waiting for Ministry verification.",
     "nacvs.what_happens_next": "What Happens Next?",
     "nacvs.yes_cancel": "Yes, Cancel",
-    "nacvs.your_plan_includes": "Your plan includes"
+    "nacvs.your_plan_includes": "Your plan includes",
+    "nacvs.active_subscriptions": "Active Subscriptions",
+    "nacvs.all_payments": "All Payments",
+    "nacvs.all_time_revenue": "All-Time Revenue",
+    "nacvs.daily_revenue_30_days": "Daily Revenue (Last 30 Days)",
+    "nacvs.expired_subscriptions": "Expired Subscriptions",
+    "nacvs.last_30_days": "Last 30 Days",
+    "nacvs.last_90_days": "Last 90 Days",
+    "nacvs.payment_analytics": "Payment Analytics",
+    "nacvs.period_comparison": "Period Comparison",
+    "nacvs.refunded": "Refunded",
+    "nacvs.revenue": "Revenue",
+    "nacvs.revenue_by_method": "Revenue by Payment Method"
 }

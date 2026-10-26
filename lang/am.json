@@ -414,5 +414,17 @@
     "nacvs.verifications": "ማረጋገጫዎች",
     "nacvs.verified_at": "የተረጋገጠበት",
     "nacvs.view_details": "ዝርዝሮችን ይመልከቱ",
-    "nacvs.view_history": "ታሪክ ይመልከቱ"
+    "nacvs.view_history": "ታሪክ ይመልከቱ",
+    "nacvs.active_subscriptions": "ንቁ ምዝገባዎች",
+    "nacvs.all_payments": "ሁሉም ክፍያዎች",
+    "nacvs.all_time_revenue": "አጠቃላይ ገቢ",
+    "nacvs.daily_revenue_30_days": "ዕለታዊ ገቢ (ያለፉት 30 ቀናት)",
+    "nacvs.expired_subscriptions": "ጊዜያቸው ያለፈ ምዝገባዎች",
+    "nacvs.last_30_days": "ያለፉት 30 ቀናት",
+    "nacvs.last_90_days": "ያለፉት 90 ቀናት",
+    "nacvs.payment_analytics": "የክፍያ ትንታኔ",
+    "nacvs.period_comparison": "የጊዜ ንጽጽር",
+    "nacvs.refunded": "ተመላሽ ተደርጓል",
+    "nacvs.revenue": "ገቢ",
+    "nacvs.revenue_by_method": "ገቢ በክፍያ ዘዴ"
 }
