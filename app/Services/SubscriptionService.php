@@ -13,6 +13,8 @@ use Illuminate\Support\Str;
 
 class SubscriptionService
 {
+    public function __construct(private ChapaService $chapa) {}
+
     /**
      * Create a new subscription for a user.
      */
@@ -62,20 +64,23 @@ class SubscriptionService
     }
 
     /**
-     * Activate a subscription after payment confirmation.
+     * The one place a payment becomes "paid": completes the payment and activates
+     * its subscription if it was waiting on this payment. Used by Ministry approval
+     * of manual payments and by Chapa confirmation.
+     *
+     * @param  int|null  $verifiedBy  Ministry user who approved it; null for gateway-confirmed payments
      */
-    public function activateSubscription(EmployerSubscription $subscription, int $verifiedBy): void
+    public function completePayment(SubscriptionPayment $payment, ?int $verifiedBy): void
     {
-        $subscription->update([
-            'status' => EmployerSubscription::STATUS_ACTIVE,
-            'last_payment_at' => now(),
-        ]);
-
-        // Mark the latest payment as completed
-        $payment = $subscription->payments()->latest()->first();
-        if ($payment && $payment->isPending()) {
+        DB::transaction(function () use ($payment, $verifiedBy) {
             $payment->markAsCompleted($verifiedBy);
-        }
+
+            $subscription = $payment->subscription;
+            if ($subscription->status === EmployerSubscription::STATUS_PENDING) {
+                $subscription->update(['last_payment_at' => now()]);
+                $subscription->activate();
+            }
+        });
     }
 
     /**
@@ -179,7 +184,7 @@ class SubscriptionService
             return false;
         }
 
-        $result = app(ChapaService::class)->verifyPayment($payment->transaction_id);
+        $result = $this->chapa->verifyPayment($payment->transaction_id);
 
         if (!$result['success']) {
             return false;
@@ -205,13 +210,7 @@ class SubscriptionService
             }
 
             $payment->update(['gateway_response' => json_encode($result['data'])]);
-            $payment->markAsCompleted(null);
-
-            $subscription = $payment->subscription;
-            if ($subscription->status === EmployerSubscription::STATUS_PENDING) {
-                $subscription->update(['last_payment_at' => now()]);
-                $subscription->activate();
-            }
+            $this->completePayment($payment, null);
 
             activity()
                 ->performedOn($payment)

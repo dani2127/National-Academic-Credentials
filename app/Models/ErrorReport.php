@@ -17,7 +17,15 @@ class ErrorReport extends Model
         'resolved_at' => 'datetime',
     ];
 
-    const STATUSES = ['open', 'under_review', 'resolved', 'dismissed'];
+    const STATUS_OPEN         = 'open';
+    const STATUS_UNDER_REVIEW = 'under_review';
+    const STATUS_RESOLVED     = 'resolved';
+    const STATUS_DISMISSED    = 'dismissed';
+
+    const STATUSES = [self::STATUS_OPEN, self::STATUS_UNDER_REVIEW, self::STATUS_RESOLVED, self::STATUS_DISMISSED];
+
+    /** Once closed, a report can no longer change status. */
+    const CLOSED_STATUSES = [self::STATUS_RESOLVED, self::STATUS_DISMISSED];
 
     const FIELDS = [
         'first_name'      => 'First Name',
@@ -58,14 +66,20 @@ class ErrorReport extends Model
     public function getStatusColorAttribute(): string
     {
         return match($this->status) {
-            'open'         => 'warning',
-            'under_review' => 'info',
-            'resolved'     => 'success',
-            'dismissed'    => 'secondary',
+            self::STATUS_OPEN         => 'warning',
+            self::STATUS_UNDER_REVIEW => 'info',
+            self::STATUS_RESOLVED     => 'success',
+            self::STATUS_DISMISSED    => 'secondary',
+            default                   => 'secondary',
         };
     }
 
-    public function scopeOpen($query) { return $query->where('status', 'open'); }
+    public function isClosed(): bool
+    {
+        return in_array($this->status, self::CLOSED_STATUSES, true);
+    }
+
+    public function scopeOpen($query) { return $query->where('status', self::STATUS_OPEN); }
     public function scopeForHei($query, int $institutionId)
     {
         return $query->whereHas('graduate', fn($q) => $q->where('institution_id', $institutionId));

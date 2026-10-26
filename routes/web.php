@@ -1,16 +1,27 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\SuperAdminController;
+use App\Http\Controllers\Auditor\AuditorController;
+use App\Http\Controllers\ChapaWebhookController;
+use App\Http\Controllers\ChatbotAdmin\ChatbotAdminController;
+use App\Http\Controllers\ChatbotController;
+use App\Http\Controllers\Credential\CertificateDeliveryController;
+use App\Http\Controllers\Credential\ErrorReportStatusController;
+use App\Http\Controllers\Employer\EmployerController;
+use App\Http\Controllers\Employer\SubscriptionController;
+use App\Http\Controllers\Graduate\GraduateDashboardController;
+use App\Http\Controllers\HEI\ErrorReportController as HeiErrorReportController;
+use App\Http\Controllers\HEI\GraduateController;
+use App\Http\Controllers\HEI\HEIDashboardController;
+use App\Http\Controllers\LanguageController;
+use App\Http\Controllers\Ministry\CredentialController;
+use App\Http\Controllers\Ministry\ErrorReportController as MinistryErrorReportController;
+use App\Http\Controllers\Ministry\FraudController;
+use App\Http\Controllers\Ministry\MinistryDashboardController;
+use App\Http\Controllers\Ministry\PaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\VerificationController;
-use App\Http\Controllers\Admin\SuperAdminController;
-use App\Http\Controllers\Ministry\MinistryDashboardController;
-use App\Http\Controllers\HEI\HEIDashboardController;
-use App\Http\Controllers\HEI\GraduateController;
-use App\Http\Controllers\Graduate\GraduateDashboardController;
-use App\Http\Controllers\Employer\EmployerController;
-use App\Http\Controllers\Auditor\AuditorController;
-use App\Http\Controllers\LanguageController;
+use Illuminate\Support\Facades\Route;
 
 // ============================================================
 // PUBLIC ROUTES
@@ -67,47 +78,42 @@ Route::middleware(['auth', 'role:ministry-admin|super-admin'])
     ->name('ministry.')
     ->group(function () {
         Route::get('/dashboard', [MinistryDashboardController::class, 'index'])->name('dashboard');
-        Route::get('/credentials', [MinistryDashboardController::class, 'credentials'])->name('credentials');
-        Route::get('/credentials/pending', [MinistryDashboardController::class, 'pending'])->name('credentials.pending');
-        Route::get('/credentials/{graduate}', [MinistryDashboardController::class, 'show'])->name('credentials.show');
-        Route::post('/credentials/{graduate}/approve', [MinistryDashboardController::class, 'approve'])->name('credentials.approve');
-        Route::post('/credentials/{graduate}/reject', [MinistryDashboardController::class, 'reject'])->name('credentials.reject');
-        Route::post('/credentials/{graduate}/revoke', [MinistryDashboardController::class, 'revoke'])->name('credentials.revoke');
-        Route::get('/fraud', [MinistryDashboardController::class, 'fraud'])->name('fraud');
-        Route::post('/fraud/{flag}/resolve', [MinistryDashboardController::class, 'resolveFlag'])->name('fraud.resolve');
         Route::get('/analytics', [MinistryDashboardController::class, 'analytics'])->name('analytics');
         Route::get('/analytics/data', [MinistryDashboardController::class, 'analyticsData'])->name('analytics.data');
 
-        // Certificate Delivery Tracking
-        Route::middleware('role:ministry-admin|hei-admin|super-admin')->group(function () {
-            Route::post('/credentials/{graduate}/delivery/dispatch', [MinistryDashboardController::class, 'deliveryDispatch'])->name('credentials.delivery.dispatch');
-            Route::post('/credentials/{graduate}/delivery/deliver', [MinistryDashboardController::class, 'deliveryDeliver'])->name('credentials.delivery.deliver');
-            Route::post('/credentials/{graduate}/delivery/return', [MinistryDashboardController::class, 'deliveryReturn'])->name('credentials.delivery.return');
-        });
+        // Credential review
+        Route::get('/credentials', [CredentialController::class, 'index'])->name('credentials');
+        Route::get('/credentials/pending', [CredentialController::class, 'pending'])->name('credentials.pending');
+        Route::get('/credentials/{graduate}', [CredentialController::class, 'show'])->name('credentials.show');
+        Route::post('/credentials/{graduate}/approve', [CredentialController::class, 'approve'])->name('credentials.approve');
+        Route::post('/credentials/{graduate}/reject', [CredentialController::class, 'reject'])->name('credentials.reject');
+        Route::post('/credentials/{graduate}/revoke', [CredentialController::class, 'revoke'])->name('credentials.revoke');
 
-        // Error Reports
-        Route::get('/error-reports', [MinistryDashboardController::class, 'errorReports'])->name('error-reports.index');
-        Route::get('/error-reports/{errorReport}', [MinistryDashboardController::class, 'showErrorReport'])->name('error-reports.show');
-        Route::post('/error-reports/{errorReport}/under-review', [MinistryDashboardController::class, 'markErrorUnderReview'])->name('error-reports.under-review');
-        Route::post('/error-reports/{errorReport}/resolve', [MinistryDashboardController::class, 'resolveErrorReport'])->name('error-reports.resolve');
-        Route::post('/error-reports/{errorReport}/dismiss', [MinistryDashboardController::class, 'dismissErrorReport'])->name('error-reports.dismiss');
+        // Certificate delivery tracking (shared controller; GraduatePolicy::trackDelivery)
+        Route::post('/credentials/{graduate}/delivery/dispatch', [CertificateDeliveryController::class, 'markDispatched'])->name('credentials.delivery.dispatch');
+        Route::post('/credentials/{graduate}/delivery/deliver', [CertificateDeliveryController::class, 'markDelivered'])->name('credentials.delivery.deliver');
+        Route::post('/credentials/{graduate}/delivery/return', [CertificateDeliveryController::class, 'markReturned'])->name('credentials.delivery.return');
+
+        // Fraud
+        Route::get('/fraud', [FraudController::class, 'index'])->name('fraud');
+        Route::post('/fraud/{flag}/resolve', [FraudController::class, 'resolve'])->name('fraud.resolve');
+
+        // Error reports (status changes shared with HEI; ErrorReportPolicy)
+        Route::get('/error-reports', [MinistryErrorReportController::class, 'index'])->name('error-reports.index');
+        Route::get('/error-reports/{errorReport}', [MinistryErrorReportController::class, 'show'])->name('error-reports.show');
+        Route::post('/error-reports/{errorReport}/under-review', [ErrorReportStatusController::class, 'markUnderReview'])->name('error-reports.under-review');
+        Route::post('/error-reports/{errorReport}/resolve', [ErrorReportStatusController::class, 'resolve'])->name('error-reports.resolve');
+        Route::post('/error-reports/{errorReport}/dismiss', [ErrorReportStatusController::class, 'dismiss'])->name('error-reports.dismiss');
 
         // Payment Management
         Route::prefix('payments')->name('payments.')->group(function () {
-            Route::get('/', [App\Http\Controllers\Ministry\PaymentController::class, 'index'])
-                ->name('index');
-            Route::get('/all', [App\Http\Controllers\Ministry\PaymentController::class, 'all'])
-                ->name('all');
-            Route::get('/analytics', [App\Http\Controllers\Ministry\PaymentController::class, 'analytics'])
-                ->name('analytics');
-            Route::get('/{payment}', [App\Http\Controllers\Ministry\PaymentController::class, 'show'])
-                ->name('show');
-            Route::get('/{payment}/download-proof', [App\Http\Controllers\Ministry\PaymentController::class, 'downloadProof'])
-                ->name('download-proof');
-            Route::post('/{payment}/verify', [App\Http\Controllers\Ministry\PaymentController::class, 'verify'])
-                ->name('verify');
-            Route::post('/{payment}/refund', [App\Http\Controllers\Ministry\PaymentController::class, 'refund'])
-                ->name('refund');
+            Route::get('/', [PaymentController::class, 'index'])->name('index');
+            Route::get('/all', [PaymentController::class, 'all'])->name('all');
+            Route::get('/analytics', [PaymentController::class, 'analytics'])->name('analytics');
+            Route::get('/{payment}', [PaymentController::class, 'show'])->name('show');
+            Route::get('/{payment}/download-proof', [PaymentController::class, 'downloadProof'])->name('download-proof');
+            Route::post('/{payment}/verify', [PaymentController::class, 'verify'])->name('verify');
+            Route::post('/{payment}/refund', [PaymentController::class, 'refund'])->name('refund');
         });
     });
 
@@ -118,14 +124,13 @@ Route::middleware(['auth', 'role:hei-admin|hei-dean|hei-vp|hei-registrar|super-a
     ->group(function () {
         Route::get('/dashboard', [HEIDashboardController::class, 'index'])->name('dashboard');
 
-        // Graduates CRUD
+        // Graduates CRUD (GraduatePolicy limits staff to their own institution)
         Route::get('/graduates', [GraduateController::class, 'index'])->name('graduates.index');
         Route::get('/graduates/create', [GraduateController::class, 'create'])->name('graduates.create');
         Route::post('/graduates', [GraduateController::class, 'store'])->name('graduates.store');
         Route::get('/graduates/{graduate}', [GraduateController::class, 'show'])->name('graduates.show');
         Route::get('/graduates/{graduate}/edit', [GraduateController::class, 'edit'])->name('graduates.edit');
         Route::put('/graduates/{graduate}', [GraduateController::class, 'update'])->name('graduates.update');
-        Route::post('/graduates/{graduate}/submit', [GraduateController::class, 'submit'])->name('graduates.submit');
 
         // HEI Approvals — Dean, VP, and HEI Admin
         Route::middleware('role:hei-admin|hei-dean|hei-vp|super-admin')->group(function () {
@@ -134,20 +139,17 @@ Route::middleware(['auth', 'role:hei-admin|hei-dean|hei-vp|hei-registrar|super-a
             Route::post('/graduates/{graduate}/reject', [GraduateController::class, 'heiReject'])->name('graduates.reject');
         });
 
-        // Certificate Delivery Tracking (HEI Admin can track delivery too)
+        // HEI Admin only: delivery tracking and error reports for their own institution
         Route::middleware('role:hei-admin|super-admin')->group(function () {
-            Route::post('/graduates/{graduate}/delivery/dispatch', [MinistryDashboardController::class, 'deliveryDispatch'])->name('graduates.delivery.dispatch');
-            Route::post('/graduates/{graduate}/delivery/deliver', [MinistryDashboardController::class, 'deliveryDeliver'])->name('graduates.delivery.deliver');
-            Route::post('/graduates/{graduate}/delivery/return', [MinistryDashboardController::class, 'deliveryReturn'])->name('graduates.delivery.return');
-        });
+            Route::post('/graduates/{graduate}/delivery/dispatch', [CertificateDeliveryController::class, 'markDispatched'])->name('graduates.delivery.dispatch');
+            Route::post('/graduates/{graduate}/delivery/deliver', [CertificateDeliveryController::class, 'markDelivered'])->name('graduates.delivery.deliver');
+            Route::post('/graduates/{graduate}/delivery/return', [CertificateDeliveryController::class, 'markReturned'])->name('graduates.delivery.return');
 
-        // Error Reports (HEI Admin only)
-        Route::middleware('role:hei-admin|super-admin')->group(function () {
-            Route::get('/error-reports', [HEIDashboardController::class, 'errorReports'])->name('error-reports.index');
-            Route::get('/error-reports/{errorReport}', [HEIDashboardController::class, 'showErrorReport'])->name('error-reports.show');
-            Route::post('/error-reports/{errorReport}/under-review', [HEIDashboardController::class, 'markErrorUnderReview'])->name('error-reports.under-review');
-            Route::post('/error-reports/{errorReport}/resolve', [HEIDashboardController::class, 'resolveErrorReport'])->name('error-reports.resolve');
-            Route::post('/error-reports/{errorReport}/dismiss', [HEIDashboardController::class, 'dismissErrorReport'])->name('error-reports.dismiss');
+            Route::get('/error-reports', [HeiErrorReportController::class, 'index'])->name('error-reports.index');
+            Route::get('/error-reports/{errorReport}', [HeiErrorReportController::class, 'show'])->name('error-reports.show');
+            Route::post('/error-reports/{errorReport}/under-review', [ErrorReportStatusController::class, 'markUnderReview'])->name('error-reports.under-review');
+            Route::post('/error-reports/{errorReport}/resolve', [ErrorReportStatusController::class, 'resolve'])->name('error-reports.resolve');
+            Route::post('/error-reports/{errorReport}/dismiss', [ErrorReportStatusController::class, 'dismiss'])->name('error-reports.dismiss');
         });
     });
 
@@ -175,44 +177,28 @@ Route::middleware(['auth', 'role:employer|super-admin'])
         Route::get('/bulk-history', [EmployerController::class, 'history'])->name('verify.history');
         Route::get('/bulk-history/{bulkVerification}/download', [EmployerController::class, 'download'])->name('verify.download');
 
-        // Subscription routes
         Route::prefix('subscriptions')->name('subscriptions.')->group(function () {
-            Route::get('/', [App\Http\Controllers\Employer\SubscriptionController::class, 'index'])
-                ->name('index');
-            Route::get('/current', [App\Http\Controllers\Employer\SubscriptionController::class, 'current'])
-                ->name('current');
-            Route::get('/plans/{planSlug}', [App\Http\Controllers\Employer\SubscriptionController::class, 'show'])
-                ->name('show');
-            Route::post('/plans/{planSlug}/subscribe', [App\Http\Controllers\Employer\SubscriptionController::class, 'subscribe'])
-                ->name('subscribe');
-            Route::get('/payment/{payment}', [App\Http\Controllers\Employer\SubscriptionController::class, 'payment'])
-                ->name('payment');
-            Route::post('/payment/{payment}/upload-proof', [App\Http\Controllers\Employer\SubscriptionController::class, 'uploadProof'])
-                ->name('payment.upload-proof');
-            Route::get('/payment/{payment}/chapa', [App\Http\Controllers\Employer\SubscriptionController::class, 'chapaCheckout'])
-                ->name('chapa.checkout');
-            Route::get('/chapa/return/{payment}', [App\Http\Controllers\Employer\SubscriptionController::class, 'chapaReturn'])
-                ->name('chapa.return');
-            Route::get('/renew', [App\Http\Controllers\Employer\SubscriptionController::class, 'renewForm'])
-                ->name('renew');
-            Route::post('/renew', [App\Http\Controllers\Employer\SubscriptionController::class, 'renew'])
-                ->name('renew.process');
-            Route::get('/upgrade', [App\Http\Controllers\Employer\SubscriptionController::class, 'upgradeForm'])
-                ->name('upgrade');
-            Route::post('/upgrade', [App\Http\Controllers\Employer\SubscriptionController::class, 'upgrade'])
-                ->name('upgrade.process');
-            Route::post('/cancel', [App\Http\Controllers\Employer\SubscriptionController::class, 'cancel'])
-                ->name('cancel');
-            Route::get('/payment-history', [App\Http\Controllers\Employer\SubscriptionController::class, 'paymentHistory'])
-                ->name('payment-history');
-            Route::get('/usage-history', [App\Http\Controllers\Employer\SubscriptionController::class, 'usageHistory'])
-                ->name('usage-history');
+            Route::get('/', [SubscriptionController::class, 'index'])->name('index');
+            Route::get('/current', [SubscriptionController::class, 'current'])->name('current');
+            Route::get('/plans/{planSlug}', [SubscriptionController::class, 'show'])->name('show');
+            Route::post('/plans/{planSlug}/subscribe', [SubscriptionController::class, 'subscribe'])->name('subscribe');
+            Route::get('/payment/{payment}', [SubscriptionController::class, 'payment'])->name('payment');
+            Route::post('/payment/{payment}/upload-proof', [SubscriptionController::class, 'uploadProof'])->name('payment.upload-proof');
+            Route::get('/payment/{payment}/chapa', [SubscriptionController::class, 'chapaCheckout'])->name('chapa.checkout');
+            Route::get('/chapa/return/{payment}', [SubscriptionController::class, 'chapaReturn'])->name('chapa.return');
+            Route::get('/renew', [SubscriptionController::class, 'renewForm'])->name('renew');
+            Route::post('/renew', [SubscriptionController::class, 'renew'])->name('renew.process');
+            Route::get('/upgrade', [SubscriptionController::class, 'upgradeForm'])->name('upgrade');
+            Route::post('/upgrade', [SubscriptionController::class, 'upgrade'])->name('upgrade.process');
+            Route::post('/cancel', [SubscriptionController::class, 'cancel'])->name('cancel');
+            Route::get('/payment-history', [SubscriptionController::class, 'paymentHistory'])->name('payment-history');
+            Route::get('/usage-history', [SubscriptionController::class, 'usageHistory'])->name('usage-history');
         });
     });
 
 // ── CHAPA (server-to-server, no auth) ──────────────────────
-Route::post('/chapa/webhook', [App\Http\Controllers\ChapaWebhookController::class, 'webhook'])->name('chapa.webhook');
-Route::get('/chapa/callback', [App\Http\Controllers\ChapaWebhookController::class, 'callback'])->name('chapa.callback');
+Route::post('/chapa/webhook', [ChapaWebhookController::class, 'webhook'])->name('chapa.webhook');
+Route::get('/chapa/callback', [ChapaWebhookController::class, 'callback'])->name('chapa.callback');
 
 // ── AUDITOR ────────────────────────────────────────────────
 Route::middleware(['auth', 'role:auditor|super-admin'])
@@ -224,9 +210,6 @@ Route::middleware(['auth', 'role:auditor|super-admin'])
     });
 
 // ── CHATBOT (public API — no auth required for chat) ───────
-use App\Http\Controllers\ChatbotController;
-use App\Http\Controllers\ChatbotAdmin\ChatbotAdminController;
-
 Route::post('/chatbot/message', [ChatbotController::class, 'message'])->name('chatbot.message');
 Route::post('/chatbot/report-fraud', [ChatbotController::class, 'reportFraud'])->name('chatbot.report-fraud');
 Route::get('/chatbot/diagnose', [ChatbotController::class, 'diagnose'])->name('chatbot.diagnose');

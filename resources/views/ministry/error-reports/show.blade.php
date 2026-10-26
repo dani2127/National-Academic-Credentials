@@ -74,11 +74,11 @@
                 </table>
 
                 {{-- Action Forms --}}
-                @if(!in_array($errorReport->status, ['resolved', 'dismissed']))
+                @if(!$errorReport->isClosed())
                     <div class="mt-4 p-3 bg-light rounded">
                         <h6 class="mb-3">{{ __('Resolution Actions') }}</h6>
 
-                        @if($errorReport->status === 'open')
+                        @if($errorReport->status === \App\Models\ErrorReport::STATUS_OPEN)
                             <form method="POST" action="{{ route('ministry.error-reports.under-review', $errorReport) }}" class="mb-3">
                                 @csrf
                                 <button type="submit" class="btn btn-info" onclick="return confirm('{{ __('Mark this report as under review?') }}')">

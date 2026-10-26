@@ -24,7 +24,18 @@ class FraudFlag extends Model
         'reported'           => 'Reported by User',
     ];
 
-    const STATUSES = ['open', 'investigated', 'cleared', 'confirmed_fraud'];
+    const STATUS_OPEN            = 'open';
+    const STATUS_INVESTIGATED    = 'investigated';
+    const STATUS_CLEARED         = 'cleared';
+    const STATUS_CONFIRMED_FRAUD = 'confirmed_fraud';
+    const STATUS_RESOLVED        = 'resolved'; // set by the Ministry "Resolve" button
+
+    const STATUSES = [
+        self::STATUS_OPEN, self::STATUS_INVESTIGATED, self::STATUS_CLEARED,
+        self::STATUS_CONFIRMED_FRAUD, self::STATUS_RESOLVED,
+    ];
+
+    public function scopeOpen($query) { return $query->where('status', self::STATUS_OPEN); }
 
     public function graduate(): BelongsTo
     {
@@ -49,11 +60,12 @@ class FraudFlag extends Model
     public function getStatusColorAttribute(): string
     {
         return match($this->status) {
-            'open'            => 'danger',
-            'investigated'    => 'info',
-            'cleared'         => 'success',
-            'confirmed_fraud' => 'dark',
-            default           => 'secondary',
+            self::STATUS_OPEN            => 'danger',
+            self::STATUS_INVESTIGATED    => 'info',
+            self::STATUS_CLEARED,
+            self::STATUS_RESOLVED        => 'success',
+            self::STATUS_CONFIRMED_FRAUD => 'dark',
+            default                      => 'secondary',
         };
     }
 }

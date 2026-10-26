@@ -34,15 +34,16 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-600">System Email (From)</label>
-                            <input type="email" name="system_email" class="form-control"
+                            <input type="email" class="form-control" disabled
                                 value="{{ $settings['system_email'] ?? 'noreply@nacvs.gov.et' }}">
+                            <div class="form-text">Set by MAIL_FROM_ADDRESS on the server.</div>
                         </div>
                         <div class="col-12">
                             <label class="form-label fw-600">System Maintenance Mode</label>
                             <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" name="maintenance_mode"
-                                    id="maintSwitch" {{ ($settings['maintenance_mode'] ?? false) ? 'checked' : '' }}>
-                                <label class="form-check-label" for="maintSwitch">Enable Maintenance Mode (disables public verification)</label>
+                                <input class="form-check-input" type="checkbox" id="maintSwitch" disabled
+                                    {{ ($settings['maintenance_mode'] ?? false) ? 'checked' : '' }}>
+                                <label class="form-check-label" for="maintSwitch">Maintenance mode is {{ ($settings['maintenance_mode'] ?? false) ? 'on' : 'off' }} (controlled on the server with <code>php artisan down</code> / <code>up</code>)</label>
                             </div>
                         </div>
                     </div>

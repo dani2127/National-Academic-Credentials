@@ -10,7 +10,7 @@
 <div class="nacvs-table">
     <div class="table-header">
         <h6><i class="bi bi-shield-exclamation text-danger me-2"></i>All Fraud Flags</h6>
-        <span class="badge bg-danger">{{ $flags->where('status','open')->count() }} Open</span>
+        <span class="badge bg-danger">{{ $openCount }} Open</span>
     </div>
     <div class="table-responsive">
         <table class="table table-hover">
@@ -32,13 +32,13 @@
                     </td>
                     <td style="max-width:250px;font-size:.83rem;">{{ Str::limit($flag->description, 70) }}</td>
                     <td>
-                        <span class="badge {{ $flag->status === 'open' ? 'bg-danger' : 'bg-success' }}">
+                        <span class="badge bg-{{ $flag->status_color }}">
                             {{ ucfirst($flag->status) }}
                         </span>
                     </td>
                     <td><small class="text-muted">{{ $flag->created_at->diffForHumans() }}</small></td>
                     <td>
-                        @if($flag->status === 'open')
+                        @if($flag->status === \App\Models\FraudFlag::STATUS_OPEN)
                         <form method="POST" action="{{ route('ministry.fraud.resolve', $flag) }}" class="d-inline">
                             @csrf
                             <button type="submit" class="btn btn-sm btn-success"

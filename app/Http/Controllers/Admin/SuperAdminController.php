@@ -7,6 +7,7 @@ use App\Models\Graduate;
 use App\Models\HigherEducationInstitution;
 use App\Models\User;
 use App\Models\FraudFlag;
+use App\Services\SystemSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Spatie\Permission\Models\Role;
@@ -122,22 +123,35 @@ class SuperAdminController extends Controller
     }
 
     // ── SETTINGS ───────────────────────────────────────────────
-    public function settings()
+    public function settings(SystemSettings $systemSettings)
     {
         $settings = [
-            'cert_prefix'      => config('nacvs.cert_prefix'),
-            'fraud_threshold'  => config('nacvs.fraud_lookup_threshold'),
-            'max_bulk'         => config('nacvs.max_bulk_records'),
+            'cert_prefix'      => $systemSettings->get('cert_prefix'),
+            'fraud_threshold'  => $systemSettings->int('fraud_lookup_threshold'),
+            'max_bulk'         => $systemSettings->int('max_bulk_records'),
             'system_email'     => config('mail.from.address'),
             'maintenance_mode' => app()->isDownForMaintenance(),
         ];
         return view('admin.settings', compact('settings'));
     }
 
-    public function updateSettings(Request $request)
+    public function updateSettings(Request $request, SystemSettings $systemSettings)
     {
-        // Settings are .env-driven; for demo just redirect with success
-        return back()->with('success', 'Settings noted. Update your .env file to persist permanently.');
+        $validated = $request->validate([
+            'cert_prefix'     => 'required|alpha|max:5',
+            'fraud_threshold' => 'required|integer|min:1|max:100',
+            'max_bulk'        => 'required|integer|min:10|max:5000',
+        ]);
+
+        $systemSettings->save([
+            'cert_prefix'            => strtoupper($validated['cert_prefix']),
+            'fraud_lookup_threshold' => $validated['fraud_threshold'],
+            'max_bulk_records'       => $validated['max_bulk'],
+        ]);
+
+        activity('settings')->causedBy(auth()->user())->withProperties($validated)->log('System settings updated');
+
+        return back()->with('success', 'Settings saved.');
     }
 
     public function clearCaches()

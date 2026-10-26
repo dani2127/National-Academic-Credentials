@@ -23,7 +23,7 @@ class ChapaService
     public function __construct()
     {
         $this->secretKey = (string) config('services.chapa.secret_key');
-        $this->baseUrl = 'https://api.chapa.co/v1';
+        $this->baseUrl = rtrim((string) config('services.chapa.base_url', 'https://api.chapa.co/v1'), '/');
     }
 
     /**

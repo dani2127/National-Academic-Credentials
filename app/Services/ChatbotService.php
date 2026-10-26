@@ -233,8 +233,8 @@ class ChatbotService
             $response = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $apiKey,
                 'Content-Type'  => 'application/json',
-            ])->timeout(15)->post('https://api.groq.com/openai/v1/chat/completions', [
-                'model'       => 'llama-3.1-8b-instant',
+            ])->timeout(15)->post(config('services.groq.url'), [
+                'model'       => config('services.groq.model'),
                 'messages'    => $messages,
                 'max_tokens'  => 150,
                 'temperature' => 0.3,

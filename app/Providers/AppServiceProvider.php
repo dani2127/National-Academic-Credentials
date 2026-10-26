@@ -9,6 +9,7 @@ use App\Services\CertificateNumberService;
 use App\Services\FraudDetectionService;
 use App\Services\PdfService;
 use App\Services\QrCodeService;
+use App\Services\SystemSettings;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -20,16 +21,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        // Bind Services as singletons
-        $this->app->singleton(QrCodeService::class, fn () => new QrCodeService());
-
-        $this->app->singleton(CertificateNumberService::class, fn () => new CertificateNumberService());
-
-        $this->app->singleton(PdfService::class, fn ($app) => new PdfService(
-            $app->make(QrCodeService::class)
-        ));
-
-        $this->app->singleton(FraudDetectionService::class, fn () => new FraudDetectionService());
+        // Stateless services shared for the whole request; dependencies are autowired
+        $this->app->singleton(QrCodeService::class);
+        $this->app->singleton(CertificateNumberService::class);
+        $this->app->singleton(PdfService::class);
+        $this->app->singleton(FraudDetectionService::class);
+        $this->app->singleton(SystemSettings::class);
     }
 
     /**

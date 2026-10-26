@@ -3,10 +3,9 @@
 namespace App\Jobs;
 
 use App\Models\BulkVerification;
-use App\Models\Graduate;
-use App\Models\Verification;
 use App\Exports\BulkVerificationResultExport;
 use App\Services\SubscriptionService;
+use App\Services\VerificationService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -21,7 +20,7 @@ class ProcessBulkVerification implements ShouldQueue
 
     public function __construct(public BulkVerification $record) {}
 
-    public function handle(SubscriptionService $subscriptionService): void
+    public function handle(SubscriptionService $subscriptionService, VerificationService $verifier): void
     {
         // Read the uploaded file
         $allRows = Excel::toArray([], storage_path('app/' . $this->record->file_path));
@@ -59,33 +58,21 @@ class ProcessBulkVerification implements ShouldQueue
                 continue;
             }
 
-            // Search for graduate (moe_approved only)
-            $graduate = Graduate::where('status', Graduate::STATUS_MOE_APPROVED)
-                ->where(function($q) use ($certNum, $faydaId) {
-                    if ($certNum) {
-                        $q->where('certificate_number', $certNum);
-                    }
-                    if ($faydaId) {
-                        $q->orWhere('fayda_national_id', $faydaId);
-                    }
-                })
-                ->first();
+            // Same rules as a single lookup: a revoked or rejected record is "Not Valid", not "Verified"
+            [$type, $query] = $certNum
+                ? [VerificationService::TYPE_CERTIFICATE, (string) $certNum]
+                : [VerificationService::TYPE_FAYDA, (string) $faydaId];
 
-            // Create verification record
-            Verification::create([
-                'search_query'        => $certNum ?? $faydaId,
-                'search_type'         => 'bulk',
-                'verified_by_user_id' => $this->record->user_id,
-                'was_found'           => (bool) $graduate,
-                'was_valid'           => (bool) $graduate?->isVerified(),
-                'graduate_id'         => $graduate?->id,
-                'verifier_ip'         => '0.0.0.0', // Bulk verifications don't have individual IPs
+            $result = $verifier->verify($type, $query, 'bulk', [
+                'verified_by'     => $this->record->user_id,
+                'subscription_id' => $this->record->subscription_id,
+                'is_premium'      => $this->record->subscription_id !== null,
+                'verifier_ip'     => '0.0.0.0', // Bulk verifications don't have individual IPs
             ]);
 
-            // Add result column
-            $rowData['Result'] = $graduate ? 'Verified' : 'Not Found';
-            $graduate ? $found++ : $notFound++;
-            
+            $rowData['Result'] = $result->label();
+            $result->valid() ? $found++ : $notFound++;
+
             $resultRows[] = array_values($rowData);
         }
 

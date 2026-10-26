@@ -87,8 +87,8 @@ class ChatbotController extends Controller
                 $response = Http::withHeaders([
                     'Authorization' => 'Bearer ' . $apiKey,
                     'Content-Type'  => 'application/json',
-                ])->timeout(10)->post('https://api.groq.com/openai/v1/chat/completions', [
-                    'model'    => 'llama-3.1-8b-instant',
+                ])->timeout(10)->post(config('services.groq.url'), [
+                    'model'    => config('services.groq.model'),
                     'messages' => [['role' => 'user', 'content' => 'Say: NACVS test OK']],
                     'max_tokens' => 20,
                 ]);
