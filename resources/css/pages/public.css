@@ -1,0 +1,95 @@
+/* Public verification pages (resources/views/layouts/public.blade.php): verify form and result.
+   Colours come from resources/css/tokens.css. */
+
+body { margin: 0; }
+
+.public-hero {
+    background: var(--nacvs-primary-gradient);
+    color: #fff;
+    padding: 14px 0 36px;
+}
+.public-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 24px;
+}
+.public-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    font-weight: 800;
+    font-size: 1.1rem;
+    text-decoration: none;
+}
+.public-brand:hover { color: #fff; }
+.public-hero-body { text-align: center; }
+.public-hero-body h1 {
+    font-size: clamp(1.5rem, 4vw, 2.25rem);
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+.public-hero-body p { color: rgba(255, 255, 255, .78); }
+
+.public-card {
+    background: var(--nacvs-surface);
+    border-radius: var(--nacvs-radius-xl);
+    padding: 40px;
+    box-shadow: var(--nacvs-shadow-md);
+}
+
+/* Result page */
+.result-stamp {
+    width: 96px; height: 96px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.75rem;
+    margin: 0 auto 20px;
+}
+.result-stamp--success { background: var(--nacvs-tone-success-bg); color: var(--nacvs-tone-success-fg); }
+.result-stamp--warning { background: var(--nacvs-tone-warning-bg); color: var(--nacvs-tone-warning-fg); }
+.result-stamp--danger  { background: var(--nacvs-tone-danger-bg);  color: var(--nacvs-tone-danger-fg); }
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--nacvs-border-subtle);
+    font-size: var(--nacvs-fs-base);
+}
+.detail-row:last-child { border-bottom: none; }
+.detail-row dt { font-weight: 600; }
+.detail-row dd { margin: 0; text-align: right; }
+
+.cert-code {
+    background: var(--nacvs-surface-muted);
+    padding: 2px 8px;
+    border-radius: var(--nacvs-radius-sm);
+}
+
+/* QR codes stay black-on-white so phones can scan them in dark mode too */
+.qr-box {
+    display: inline-block;
+    padding: 14px;
+    border-radius: var(--nacvs-radius-lg);
+    border: 1px solid var(--nacvs-border);
+    background: #fff;
+}
+.qr-box img { width: 100%; max-width: 140px; }
+.qr-box .text-muted { color: #556070 !important; }
+
+.result-note {
+    background: var(--bs-success-bg-subtle);
+    border: 1px solid var(--bs-success-border-subtle);
+}
+
+@media (max-width: 575.98px) {
+    .public-card { padding: 24px 18px; }
+    .detail-row dd { text-align: left; }
+}

@@ -3,11 +3,11 @@
     <div class="nav-items">
         @foreach($nav->mobileItems() as $item)
             <a href="{{ $item['url'] }}" class="nav-item {{ $item['active'] ? 'active' : '' }}" @if($item['active']) aria-current="page" @endif>
-                <i class="bi bi-{{ $item['icon'] }}"></i><span>{{ __($item['mobile']) }}</span>
+                <i class="bi bi-{{ $item['icon'] }}" aria-hidden="true"></i><span>{{ __($item['mobile']) }}</span>
             </a>
         @endforeach
         <button type="button" class="nav-item" data-open-sidebar aria-controls="sidebar">
-            <i class="bi bi-list"></i><span>{{ __('Menu') }}</span>
+            <i class="bi bi-list" aria-hidden="true"></i><span>{{ __('Menu') }}</span>
         </button>
     </div>
 </nav>

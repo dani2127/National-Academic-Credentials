@@ -1,41 +1,44 @@
 @extends('layouts.nacvs')
 @section('title', 'Analytics')
-@section('page-title', '📊 National Credential Analytics')
+@section('page-title', __('National Credential Analytics'))
+@section('page-icon', 'bar-chart-line')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('ministry.dashboard') }}">Ministry</a></li>
     <li class="breadcrumb-item active">Analytics</li>
 @endsection
 
-@push('styles')
-<style>
-    .chart-card { background:#fff; border-radius:12px; padding:24px; box-shadow:0 1px 4px rgba(0,0,0,.07); }
-</style>
-@endpush
-
 @section('content')
 <div class="row g-4 mb-4">
     <div class="col-xl-6">
-        <div class="chart-card">
-            <h6 class="fw-700 mb-3"><i class="bi bi-pie-chart me-2 text-primary"></i>Credentials by Status</h6>
-            <canvas id="statusChart" height="250"></canvas>
+        <div class="nacvs-card h-100">
+            <div class="card-header"><h2 class="h6"><i class="bi bi-pie-chart me-2 text-primary" aria-hidden="true"></i>Credentials by Status</h2></div>
+            <div class="card-body">
+                <div class="chart-box"><canvas id="statusChart" role="img" aria-label="Credentials by status chart"></canvas></div>
+            </div>
         </div>
     </div>
     <div class="col-xl-6">
-        <div class="chart-card">
-            <h6 class="fw-700 mb-3"><i class="bi bi-bar-chart me-2 text-success"></i>Top 10 Institutions by Volume</h6>
-            <canvas id="institutionChart" height="250"></canvas>
+        <div class="nacvs-card h-100">
+            <div class="card-header"><h2 class="h6"><i class="bi bi-bar-chart me-2 text-success" aria-hidden="true"></i>Top 10 Institutions by Volume</h2></div>
+            <div class="card-body">
+                <div class="chart-box"><canvas id="institutionChart" role="img" aria-label="Top institutions by volume chart"></canvas></div>
+            </div>
         </div>
     </div>
     <div class="col-12">
-        <div class="chart-card">
-            <h6 class="fw-700 mb-3"><i class="bi bi-graph-up me-2 text-info"></i>Monthly Credential Submissions ({{ now()->year }})</h6>
-            <canvas id="monthlyChart" height="100"></canvas>
+        <div class="nacvs-card">
+            <div class="card-header"><h2 class="h6"><i class="bi bi-graph-up me-2 text-info" aria-hidden="true"></i>Monthly Credential Submissions ({{ now()->year }})</h2></div>
+            <div class="card-body">
+                <div class="chart-box chart-box--sm"><canvas id="monthlyChart" role="img" aria-label="Monthly credential submissions chart"></canvas></div>
+            </div>
         </div>
     </div>
     <div class="col-12">
-        <div class="chart-card">
-            <h6 class="fw-700 mb-3"><i class="bi bi-search me-2 text-warning"></i>Daily Verification Lookups (Last 30 Days)</h6>
-            <canvas id="verifyChart" height="100"></canvas>
+        <div class="nacvs-card">
+            <div class="card-header"><h2 class="h6"><i class="bi bi-search me-2 text-warning" aria-hidden="true"></i>Daily Verification Lookups (Last 30 Days)</h2></div>
+            <div class="card-body">
+                <div class="chart-box chart-box--sm"><canvas id="verifyChart" role="img" aria-label="Daily verification lookups chart"></canvas></div>
+            </div>
         </div>
     </div>
 </div>
@@ -44,59 +47,59 @@
 @push('scripts')
 @vite('resources/js/charts.js')
 <script>
-async function loadCharts() {
+// nacvsChart comes from charts.js (loaded above), which has run by DOMContentLoaded
+document.addEventListener('DOMContentLoaded', async () => {
     const res  = await fetch('{{ route("ministry.analytics.data") }}');
     const data = await res.json();
 
     const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    const COLORS  = ['#0a3d62','#27ae60','#e74c3c','#f39c12','#8e44ad','#2980b9'];
+    const STATUS_LABELS = @json(\App\Models\Graduate::STATUSES);
 
-    // Status pie
+    // Status doughnut
     const statusKeys = Object.keys(data.by_status);
-    new Chart(document.getElementById('statusChart'), {
+    nacvsChart(document.getElementById('statusChart'), (colors) => ({
         type: 'doughnut',
         data: {
-            labels: statusKeys.map(k => k.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase())),
-            datasets: [{ data: Object.values(data.by_status), backgroundColor: COLORS, borderWidth: 0 }]
+            labels: statusKeys.map(k => STATUS_LABELS[k] ?? k),
+            datasets: [{ data: Object.values(data.by_status), backgroundColor: colors, borderWidth: 0 }]
         },
-        options: { plugins: { legend: { position: 'right' } }, cutout: '60%' }
-    });
+        options: { cutout: '60%', plugins: { legend: { position: 'bottom' } } }
+    }));
 
     // Institution bar
-    new Chart(document.getElementById('institutionChart'), {
+    nacvsChart(document.getElementById('institutionChart'), (colors) => ({
         type: 'bar',
         data: {
             labels: data.by_institution.map(i => i.name),
             datasets: [{ label: 'Graduates', data: data.by_institution.map(i => i.count),
-                backgroundColor: '#0a3d62', borderRadius: 6 }]
+                backgroundColor: colors[0], borderRadius: 6, maxBarThickness: 36 }]
         },
-        options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
-    });
+        options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } }
+    }));
 
     // Monthly line
     const monthlyArr = MONTHS.map((_, i) => data.monthly[i+1] || 0);
-    new Chart(document.getElementById('monthlyChart'), {
+    nacvsChart(document.getElementById('monthlyChart'), (colors, alpha) => ({
         type: 'line',
         data: {
             labels: MONTHS,
-            datasets: [{ label: 'Submissions', data: monthlyArr, borderColor: '#0a3d62',
-                backgroundColor: 'rgba(10,61,98,.08)', fill: true, tension: 0.4, pointRadius: 5 }]
+            datasets: [{ label: 'Submissions', data: monthlyArr, borderColor: colors[0],
+                backgroundColor: alpha(colors[0], .1), fill: true, tension: 0.4, pointRadius: 4 }]
         },
-        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
-    });
+        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    }));
 
-    // Verifications line
+    // Verification lookups
     const vKeys = Object.keys(data.verifications_daily).sort();
-    new Chart(document.getElementById('verifyChart'), {
+    nacvsChart(document.getElementById('verifyChart'), (colors) => ({
         type: 'bar',
         data: {
             labels: vKeys,
             datasets: [{ label: 'Lookups', data: vKeys.map(k => data.verifications_daily[k]),
-                backgroundColor: '#f1c40f', borderRadius: 4 }]
+                backgroundColor: colors[2], borderRadius: 4, maxBarThickness: 28 }]
         },
-        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
-    });
-}
-document.addEventListener('DOMContentLoaded', loadCharts); // Chart comes from charts.js, loaded just above
+        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    }));
+});
 </script>
 @endpush

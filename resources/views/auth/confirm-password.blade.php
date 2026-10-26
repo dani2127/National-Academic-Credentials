@@ -12,13 +12,13 @@
     <div class="mb-4">
         <label for="password" class="form-label">{{ __('Password') }}</label>
         <div class="input-icon">
-            <i class="bi bi-lock"></i>
+            <i class="bi bi-lock" aria-hidden="true"></i>
             <input id="password" type="password" class="form-control" name="password" required autofocus autocomplete="current-password">
         </div>
     </div>
 
     <button type="submit" class="btn btn-login">
-        <i class="bi bi-shield-check me-2"></i>{{ __('Confirm') }}
+        <i class="bi bi-shield-check me-2" aria-hidden="true"></i>{{ __('Confirm') }}
     </button>
 </form>
 @endsection

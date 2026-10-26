@@ -22,14 +22,20 @@ export function initChatWidget() {
     let lang = 'en';
     let fraudPending = null;
 
+    const toggleBtn = $('chat-toggle-btn');
+
     const setOpen = (open) => {
         isOpen = open;
-        els.window.style.display = open ? 'flex' : 'none';
-        els.iconOpen.style.display = open ? 'none' : '';
-        els.iconClose.style.display = open ? '' : 'none';
+        els.window.hidden = !open;
+        els.iconOpen.hidden = open;
+        els.iconClose.hidden = !open;
+        toggleBtn.setAttribute('aria-expanded', String(open));
+        toggleBtn.setAttribute('aria-label', open ? 'Close chat assistant' : 'Open chat assistant');
         if (open) {
             els.input.focus();
-            els.badge.style.display = 'none';
+            els.badge.hidden = true;
+        } else if (document.activeElement && els.window.contains(document.activeElement)) {
+            toggleBtn.focus();   // keep keyboard focus somewhere sensible
         }
     };
 
@@ -90,7 +96,7 @@ export function initChatWidget() {
             }
             if (!isOpen) {
                 els.badge.textContent = '!';
-                els.badge.style.display = '';
+                els.badge.hidden = false;
             }
         } catch {
             hideTyping();
@@ -125,8 +131,11 @@ export function initChatWidget() {
     };
 
     // Wiring (replaces the old inline onclick="..." handlers)
-    $('chat-toggle-btn').addEventListener('click', () => setOpen(!isOpen));
+    toggleBtn.addEventListener('click', () => setOpen(!isOpen));
     root.querySelector('[data-chat-close]')?.addEventListener('click', () => setOpen(false));
+    root.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isOpen) setOpen(false);
+    });
     els.langBtn.addEventListener('click', () => {
         lang = lang === 'en' ? 'am' : 'en';
         els.langBtn.textContent = lang.toUpperCase();

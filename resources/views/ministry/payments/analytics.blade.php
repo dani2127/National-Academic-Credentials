@@ -2,6 +2,7 @@
 
 @section('title', __('nacvs.payment_analytics'))
 @section('page-title', __('nacvs.payment_analytics'))
+@section('page-icon', 'graph-up-arrow')
 
 @section('breadcrumb')
 <li class="breadcrumb-item"><a href="{{ route('ministry.dashboard') }}">{{ __('nacvs.dashboard') }}</a></li>
@@ -72,7 +73,7 @@
         </div>
     </div>
     <div class="card-body">
-        <div style="position: relative; height: 280px;">
+        <div class="chart-box">
             <canvas id="dailyRevenueChart"></canvas>
         </div>
     </div>
@@ -86,7 +87,7 @@
             </div>
             <div class="card-body">
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-hover mb-0 table-stack">
                         <thead class="table-light">
                             <tr>
                                 <th></th>
@@ -96,29 +97,29 @@
                         </thead>
                         <tbody>
                             <tr>
-                                <td>{{ __('nacvs.revenue') }}</td>
-                                <td class="text-end"><strong>{{ number_format($statistics30['total_revenue'], 2) }} ETB</strong></td>
-                                <td class="text-end"><strong>{{ number_format($statistics90['total_revenue'], 2) }} ETB</strong></td>
+                                <td data-label="">{{ __('nacvs.revenue') }}</td>
+                                <td data-label="{{ __('nacvs.last_30_days') }}" class="text-end"><strong>{{ number_format($statistics30['total_revenue'], 2) }} ETB</strong></td>
+                                <td data-label="{{ __('nacvs.last_90_days') }}" class="text-end"><strong>{{ number_format($statistics90['total_revenue'], 2) }} ETB</strong></td>
                             </tr>
                             <tr>
-                                <td>{{ __('nacvs.completed') }}</td>
-                                <td class="text-end">{{ $statistics30['completed_count'] }}</td>
-                                <td class="text-end">{{ $statistics90['completed_count'] }}</td>
+                                <td data-label="">{{ __('nacvs.completed') }}</td>
+                                <td data-label="{{ __('nacvs.last_30_days') }}" class="text-end">{{ $statistics30['completed_count'] }}</td>
+                                <td data-label="{{ __('nacvs.last_90_days') }}" class="text-end">{{ $statistics90['completed_count'] }}</td>
                             </tr>
                             <tr>
-                                <td>{{ __('nacvs.pending') }}</td>
-                                <td class="text-end">{{ $statistics30['pending_count'] }} <small class="text-muted">({{ number_format($statistics30['pending_revenue'], 2) }} ETB)</small></td>
-                                <td class="text-end">{{ $statistics90['pending_count'] }} <small class="text-muted">({{ number_format($statistics90['pending_revenue'], 2) }} ETB)</small></td>
+                                <td data-label="">{{ __('nacvs.pending') }}</td>
+                                <td data-label="{{ __('nacvs.last_30_days') }}" class="text-end">{{ $statistics30['pending_count'] }} <small class="text-muted">({{ number_format($statistics30['pending_revenue'], 2) }} ETB)</small></td>
+                                <td data-label="{{ __('nacvs.last_90_days') }}" class="text-end">{{ $statistics90['pending_count'] }} <small class="text-muted">({{ number_format($statistics90['pending_revenue'], 2) }} ETB)</small></td>
                             </tr>
                             <tr>
-                                <td>{{ __('nacvs.failed') }}</td>
-                                <td class="text-end">{{ $statistics30['failed_count'] }}</td>
-                                <td class="text-end">{{ $statistics90['failed_count'] }}</td>
+                                <td data-label="">{{ __('nacvs.failed') }}</td>
+                                <td data-label="{{ __('nacvs.last_30_days') }}" class="text-end">{{ $statistics30['failed_count'] }}</td>
+                                <td data-label="{{ __('nacvs.last_90_days') }}" class="text-end">{{ $statistics90['failed_count'] }}</td>
                             </tr>
                             <tr>
-                                <td>{{ __('nacvs.refunded') }}</td>
-                                <td class="text-end">{{ number_format($statistics30['refunded_amount'], 2) }} ETB</td>
-                                <td class="text-end">{{ number_format($statistics90['refunded_amount'], 2) }} ETB</td>
+                                <td data-label="">{{ __('nacvs.refunded') }}</td>
+                                <td data-label="{{ __('nacvs.last_30_days') }}" class="text-end">{{ number_format($statistics30['refunded_amount'], 2) }} ETB</td>
+                                <td data-label="{{ __('nacvs.last_90_days') }}" class="text-end">{{ number_format($statistics90['refunded_amount'], 2) }} ETB</td>
                             </tr>
                         </tbody>
                     </table>
@@ -135,7 +136,7 @@
             <div class="card-body">
                 @if(count($statistics90['by_method']) > 0)
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-hover mb-0 table-stack">
                         <thead class="table-light">
                             <tr>
                                 <th>{{ __('nacvs.method') }}</th>
@@ -146,9 +147,9 @@
                         <tbody>
                             @foreach($statistics90['by_method'] as $method => $row)
                             <tr>
-                                <td>{{ $methodLabels[$method] ?? ucfirst(str_replace('_', ' ', $method)) }}</td>
-                                <td class="text-end">{{ $row['count'] }}</td>
-                                <td class="text-end"><strong>{{ number_format($row['amount'], 2) }} ETB</strong></td>
+                                <td data-label="{{ __('nacvs.method') }}">{{ $methodLabels[$method] ?? ucfirst(str_replace('_', ' ', $method)) }}</td>
+                                <td data-label="{{ __('nacvs.payments') }}" class="text-end">{{ $row['count'] }}</td>
+                                <td data-label="{{ __('nacvs.revenue') }}" class="text-end"><strong>{{ number_format($row['amount'], 2) }} ETB</strong></td>
                             </tr>
                             @endforeach
                         </tbody>
@@ -167,30 +168,27 @@
 @vite('resources/js/charts.js')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const canvas = document.getElementById('dailyRevenueChart');
-    if (!canvas || typeof Chart === 'undefined') return;
-
-    new Chart(canvas, {
+    // nacvsChart comes from charts.js (loaded above)
+    nacvsChart(document.getElementById('dailyRevenueChart'), (colors) => ({
         type: 'bar',
         data: {
             labels: @json($dailyLabels),
             datasets: [{
                 label: 'ETB',
                 data: @json($dailyValues),
-                backgroundColor: 'rgba(25, 135, 84, 0.7)',
+                backgroundColor: colors[1],
                 borderRadius: 4,
+                maxBarThickness: 28,
             }],
         },
         options: {
-            responsive: true,
-            maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: {
                 y: { beginAtZero: true, ticks: { callback: (v) => v.toLocaleString() + ' ETB' } },
                 x: { grid: { display: false } },
             },
         },
-    });
+    }));
 });
 </script>
 @endpush

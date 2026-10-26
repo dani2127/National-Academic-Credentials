@@ -4,8 +4,7 @@
  * site keeps working if a CDN is slow or blocked.
  */
 
-/* Inter, self-hosted (weights used across the app) */
-@import '@fontsource/inter/300.css';
+/* Inter for Latin text, self-hosted (weights used across the app) */
 @import '@fontsource/inter/400.css';
 @import '@fontsource/inter/500.css';
 @import '@fontsource/inter/600.css';
@@ -13,7 +12,16 @@
 @import '@fontsource/inter/800.css';
 @import '@fontsource/inter/900.css';
 
+/* Noto Sans Ethiopic for Amharic (Inter has no Ethiopic letters). Ethiopic subset only:
+   the browser downloads it only on pages that actually show Amharic text. */
+@import '@fontsource/noto-sans-ethiopic/ethiopic-400.css';
+@import '@fontsource/noto-sans-ethiopic/ethiopic-600.css';
+@import '@fontsource/noto-sans-ethiopic/ethiopic-700.css';
+
 @import 'bootstrap/dist/css/bootstrap.min.css';
 @import 'bootstrap-icons/font/bootstrap-icons.min.css';
+
+/* Design tokens + Bootstrap theming: must come after Bootstrap */
+@import './tokens.css';
 
 @import './components/chat-widget.css';

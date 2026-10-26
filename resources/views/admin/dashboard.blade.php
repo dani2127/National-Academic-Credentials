@@ -1,6 +1,7 @@
 @extends('layouts.nacvs')
 @section('title', 'Super Admin Dashboard')
-@section('page-title', '⚙️ System Administration')
+@section('page-title', __('System Administration'))
+@section('page-icon', 'gear')
 @section('breadcrumb')
     <li class="breadcrumb-item active">Admin Dashboard</li>
 @endsection
@@ -31,31 +32,31 @@
     <div class="col-xl-7">
         <div class="nacvs-table">
             <div class="table-header">
-                <h6><i class="bi bi-people me-2"></i>Recent Users</h6>
+                <h6><i class="bi bi-people me-2" aria-hidden="true"></i>Recent Users</h6>
                 <a href="{{ route('admin.users') }}" class="btn btn-sm btn-primary">Manage All</a>
             </div>
             <div class="table-responsive">
-                <table class="table table-hover">
+                <table class="table table-hover table-stack">
                     <thead>
                         <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th></tr>
                     </thead>
                     <tbody>
                         @foreach($recentUsers as $u)
                         <tr>
-                            <td><strong>{{ $u->name }}</strong></td>
-                            <td>{{ $u->email }}</td>
-                            <td>
+                            <td data-label="Name"><strong>{{ $u->name }}</strong></td>
+                            <td data-label="Email">{{ $u->email }}</td>
+                            <td data-label="Role">
                                 @foreach($u->roles as $role)
-                                    <span class="badge bg-secondary" style="font-size:.7rem;">{{ $role->name }}</span>
+                                    <span class="badge bg-secondary fs-2xs">{{ $role->name }}</span>
                                 @endforeach
                                 @if($u->roles->isEmpty())<span class="text-muted">–</span>@endif
                             </td>
-                            <td>
+                            <td data-label="Status">
                                 <span class="badge {{ $u->is_active ? 'bg-success' : 'bg-danger' }}">
                                     {{ $u->is_active ? 'Active' : 'Inactive' }}
                                 </span>
                             </td>
-                            <td><small class="text-muted">{{ $u->created_at->format('d M Y') }}</small></td>
+                            <td data-label="Joined"><small class="text-muted">{{ $u->created_at->format('d M Y') }}</small></td>
                         </tr>
                         @endforeach
                     </tbody>
@@ -66,13 +67,13 @@
 
     <div class="col-xl-5">
         <div class="nacvs-card h-100">
-            <div class="card-header"><i class="bi bi-lightning-charge me-2"></i>Quick Actions</div>
+            <div class="card-header"><i class="bi bi-lightning-charge me-2" aria-hidden="true"></i>Quick Actions</div>
             <div class="card-body d-flex flex-column gap-2">
-                <a href="{{ route('admin.users') }}" class="btn btn-outline-primary"><i class="bi bi-person-plus me-2"></i>Manage Users & Roles</a>
-                <a href="{{ route('admin.institutions') }}" class="btn btn-outline-secondary"><i class="bi bi-building-add me-2"></i>Register New Institution</a>
-                <a href="{{ route('ministry.credentials.pending') }}" class="btn btn-outline-warning"><i class="bi bi-hourglass me-2"></i>Review Pending Credentials</a>
-                <a href="{{ route('admin.settings') }}" class="btn btn-outline-dark"><i class="bi bi-gear me-2"></i>System Settings</a>
-                <a href="{{ route('auditor.logs') }}" class="btn btn-outline-info"><i class="bi bi-journal-text me-2"></i>View Audit Logs</a>
+                <a href="{{ route('admin.users') }}" class="btn btn-outline-primary"><i class="bi bi-person-plus me-2" aria-hidden="true"></i>Manage Users & Roles</a>
+                <a href="{{ route('admin.institutions') }}" class="btn btn-outline-secondary"><i class="bi bi-building-add me-2" aria-hidden="true"></i>Register New Institution</a>
+                <a href="{{ route('ministry.credentials.pending') }}" class="btn btn-outline-warning"><i class="bi bi-hourglass me-2" aria-hidden="true"></i>Review Pending Credentials</a>
+                <a href="{{ route('admin.settings') }}" class="btn btn-outline-dark"><i class="bi bi-gear me-2" aria-hidden="true"></i>System Settings</a>
+                <a href="{{ route('auditor.logs') }}" class="btn btn-outline-info"><i class="bi bi-journal-text me-2" aria-hidden="true"></i>View Audit Logs</a>
             </div>
         </div>
     </div>

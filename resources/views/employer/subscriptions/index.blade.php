@@ -3,6 +3,7 @@
 @section('title', __('nacvs.subscription_plans'))
 
 @section('page-title', __('nacvs.subscription_plans'))
+@section('page-icon', 'grid-3x3-gap')
 
 @section('breadcrumb')
 <li class="breadcrumb-item"><a href="{{ route('employer.dashboard') }}">{{ __('nacvs.dashboard') }}</a></li>
@@ -18,7 +19,7 @@
             <div class="card-header bg-success text-white">
                 <div class="d-flex justify-content-between align-items-center">
                     <h5 class="mb-0">
-                        <i class="bi bi-check-circle-fill"></i>
+                        <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
                         {{ __('nacvs.active_subscription') }}
                     </h5>
                     <a href="{{ route('employer.subscriptions.current') }}" class="btn btn-sm btn-light">
@@ -48,10 +49,10 @@
                     </div>
                     <div class="col-md-3 text-end">
                         <a href="{{ route('employer.subscriptions.renew') }}" class="btn btn-outline-primary btn-sm">
-                            <i class="bi bi-arrow-clockwise"></i> {{ __('nacvs.renew') }}
+                            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ __('nacvs.renew') }}
                         </a>
                         <a href="{{ route('employer.subscriptions.upgrade') }}" class="btn btn-outline-success btn-sm">
-                            <i class="bi bi-arrow-up-circle"></i> {{ __('nacvs.upgrade') }}
+                            <i class="bi bi-arrow-up-circle" aria-hidden="true"></i> {{ __('nacvs.upgrade') }}
                         </a>
                     </div>
                 </div>
@@ -60,7 +61,7 @@
         @else
         <!-- No Active Subscription Alert -->
         <div class="alert alert-info">
-            <i class="bi bi-info-circle"></i>
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
             <strong>{{ __('nacvs.no_active_subscription') }}</strong>
             {{ __('nacvs.choose_plan_below') }}
         </div>
@@ -94,7 +95,7 @@
                 <ul class="list-unstyled mb-4">
                     @foreach($plan->features as $feature)
                     <li class="mb-2">
-                        <i class="bi bi-check-circle-fill text-success"></i> {{ $feature }}
+                        <i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i> {{ $feature }}
                     </li>
                     @endforeach
                 </ul>
@@ -143,9 +144,9 @@
                         @foreach($plans as $plan)
                         <td class="text-center">
                             @if($plan->bulk_verification)
-                            <i class="bi bi-check-circle-fill text-success"></i>
+                            <i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i>
                             @else
-                            <i class="bi bi-x-circle text-muted"></i>
+                            <i class="bi bi-x-circle text-muted" aria-hidden="true"></i>
                             @endif
                         </td>
                         @endforeach
@@ -155,9 +156,9 @@
                         @foreach($plans as $plan)
                         <td class="text-center">
                             @if($plan->api_access)
-                            <i class="bi bi-check-circle-fill text-success"></i>
+                            <i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i>
                             @else
-                            <i class="bi bi-x-circle text-muted"></i>
+                            <i class="bi bi-x-circle text-muted" aria-hidden="true"></i>
                             @endif
                         </td>
                         @endforeach
@@ -167,9 +168,9 @@
                         @foreach($plans as $plan)
                         <td class="text-center">
                             @if($plan->detailed_reports)
-                            <i class="bi bi-check-circle-fill text-success"></i>
+                            <i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i>
                             @else
-                            <i class="bi bi-x-circle text-muted"></i>
+                            <i class="bi bi-x-circle text-muted" aria-hidden="true"></i>
                             @endif
                         </td>
                         @endforeach
@@ -179,9 +180,9 @@
                         @foreach($plans as $plan)
                         <td class="text-center">
                             @if($plan->fraud_alerts)
-                            <i class="bi bi-check-circle-fill text-success"></i>
+                            <i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i>
                             @else
-                            <i class="bi bi-x-circle text-muted"></i>
+                            <i class="bi bi-x-circle text-muted" aria-hidden="true"></i>
                             @endif
                         </td>
                         @endforeach
@@ -191,9 +192,9 @@
                         @foreach($plans as $plan)
                         <td class="text-center">
                             @if($plan->priority_support)
-                            <i class="bi bi-check-circle-fill text-success"></i>
+                            <i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i>
                             @else
-                            <i class="bi bi-x-circle text-muted"></i>
+                            <i class="bi bi-x-circle text-muted" aria-hidden="true"></i>
                             @endif
                         </td>
                         @endforeach
@@ -209,7 +210,7 @@
     <div class="col-md-6">
         <div class="card">
             <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-clock-history"></i> {{ __('nacvs.payment_history') }}</h5>
+                <h5 class="card-title"><i class="bi bi-clock-history" aria-hidden="true"></i> {{ __('nacvs.payment_history') }}</h5>
                 <p class="card-text text-muted">{{ __('nacvs.view_past_payments') }}</p>
                 <a href="{{ route('employer.subscriptions.payment-history') }}" class="btn btn-outline-primary btn-sm">
                     {{ __('nacvs.view_history') }}
@@ -220,7 +221,7 @@
     <div class="col-md-6">
         <div class="card">
             <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-graph-up"></i> {{ __('nacvs.usage_history') }}</h5>
+                <h5 class="card-title"><i class="bi bi-graph-up" aria-hidden="true"></i> {{ __('nacvs.usage_history') }}</h5>
                 <p class="card-text text-muted">{{ __('nacvs.view_verification_usage') }}</p>
                 @if($activeSubscription)
                 <a href="{{ route('employer.subscriptions.usage-history') }}" class="btn btn-outline-primary btn-sm">

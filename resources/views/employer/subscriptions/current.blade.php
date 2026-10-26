@@ -3,6 +3,7 @@
 @section('title', __('nacvs.current_subscription'))
 
 @section('page-title', __('nacvs.current_subscription'))
+@section('page-icon', 'credit-card')
 
 @section('breadcrumb')
 <li class="breadcrumb-item"><a href="{{ route('employer.dashboard') }}">{{ __('nacvs.dashboard') }}</a></li>
@@ -18,7 +19,7 @@
             <div class="card-header bg-success text-white">
                 <div class="d-flex justify-content-between align-items-center">
                     <h5 class="mb-0">
-                        <i class="bi bi-box-seam"></i> {{ $subscription->plan->name ?? ucfirst($subscription->plan_type) }} {{ __('nacvs.plan') }}
+                        <i class="bi bi-box-seam" aria-hidden="true"></i> {{ $subscription->plan->name ?? ucfirst($subscription->plan_type) }} {{ __('nacvs.plan') }}
                     </h5>
                     <x-status-badge :for="$subscription" />
                 </div>
@@ -51,7 +52,7 @@
 
                 @if($subscription->days_until_expiry <= 7)
                 <div class="alert alert-warning mb-0">
-                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
                     <strong>{{ __('nacvs.subscription_expiring_soon') }}</strong>
                     {{ __('nacvs.expires_in_days', ['days' => $subscription->days_until_expiry]) }}
                     <a href="{{ route('employer.subscriptions.renew') }}" class="alert-link">{{ __('nacvs.renew_now') }}</a>
@@ -63,7 +64,7 @@
         <!-- Quota Usage -->
         <div class="card mb-4">
             <div class="card-header">
-                <h5 class="mb-0"><i class="bi bi-graph-up"></i> {{ __('nacvs.quota_usage') }}</h5>
+                <h5 class="mb-0"><i class="bi bi-graph-up" aria-hidden="true"></i> {{ __('nacvs.quota_usage') }}</h5>
             </div>
             <div class="card-body">
                 <div class="d-flex justify-content-between mb-2">
@@ -94,7 +95,7 @@
 
                 @if($subscription->quota_usage_percent >= 80)
                 <div class="alert alert-warning mt-3 mb-0">
-                    <i class="bi bi-exclamation-circle"></i>
+                    <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
                     {{ __('nacvs.quota_running_low') }}
                     <a href="{{ route('employer.subscriptions.upgrade') }}" class="alert-link">{{ __('nacvs.upgrade_plan') }}</a>
                 </div>
@@ -105,7 +106,7 @@
         <!-- Usage Statistics -->
         <div class="card mb-4">
             <div class="card-header">
-                <h5 class="mb-0"><i class="bi bi-bar-chart"></i> {{ __('nacvs.usage_statistics_30_days') }}</h5>
+                <h5 class="mb-0"><i class="bi bi-bar-chart" aria-hidden="true"></i> {{ __('nacvs.usage_statistics_30_days') }}</h5>
             </div>
             <div class="card-body">
                 <div class="row text-center">
@@ -129,7 +130,7 @@
         <div class="card">
             <div class="card-header">
                 <div class="d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0"><i class="bi bi-receipt"></i> {{ __('nacvs.recent_payments') }}</h5>
+                    <h5 class="mb-0"><i class="bi bi-receipt" aria-hidden="true"></i> {{ __('nacvs.recent_payments') }}</h5>
                     <a href="{{ route('employer.subscriptions.payment-history') }}" class="btn btn-sm btn-outline-primary">
                         {{ __('nacvs.view_all') }}
                     </a>
@@ -138,7 +139,7 @@
             <div class="card-body p-0">
                 @if($payments->count() > 0)
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-hover mb-0 table-stack">
                         <thead class="table-light">
                             <tr>
                                 <th>{{ __('nacvs.date') }}</th>
@@ -150,10 +151,10 @@
                         <tbody>
                             @foreach($payments as $payment)
                             <tr>
-                                <td>{{ $payment->created_at->format('M d, Y') }}</td>
-                                <td><strong>{{ $payment->formatted_amount }}</strong></td>
-                                <td>{{ $payment->payment_method_label }}</td>
-                                <td><x-status-badge :for="$payment" /></td>
+                                <td data-label="{{ __('nacvs.date') }}">{{ $payment->created_at->format('M d, Y') }}</td>
+                                <td data-label="{{ __('nacvs.amount') }}"><strong>{{ $payment->formatted_amount }}</strong></td>
+                                <td data-label="{{ __('nacvs.method') }}">{{ $payment->payment_method_label }}</td>
+                                <td data-label="{{ __('nacvs.status') }}"><x-status-badge :for="$payment" /></td>
                             </tr>
                             @endforeach
                         </tbody>
@@ -175,16 +176,16 @@
             </div>
             <div class="list-group list-group-flush">
                 <a href="{{ route('employer.subscriptions.renew') }}" class="list-group-item list-group-item-action">
-                    <i class="bi bi-arrow-clockwise text-primary"></i> {{ __('nacvs.renew_subscription') }}
+                    <i class="bi bi-arrow-clockwise text-primary" aria-hidden="true"></i> {{ __('nacvs.renew_subscription') }}
                 </a>
                 <a href="{{ route('employer.subscriptions.upgrade') }}" class="list-group-item list-group-item-action">
-                    <i class="bi bi-arrow-up-circle text-success"></i> {{ __('nacvs.upgrade_plan') }}
+                    <i class="bi bi-arrow-up-circle text-success" aria-hidden="true"></i> {{ __('nacvs.upgrade_plan') }}
                 </a>
                 <a href="{{ route('employer.subscriptions.usage-history') }}" class="list-group-item list-group-item-action">
-                    <i class="bi bi-clock-history text-info"></i> {{ __('nacvs.usage_history') }}
+                    <i class="bi bi-clock-history text-info" aria-hidden="true"></i> {{ __('nacvs.usage_history') }}
                 </a>
                 <a href="{{ route('employer.subscriptions.payment-history') }}" class="list-group-item list-group-item-action">
-                    <i class="bi bi-receipt text-warning"></i> {{ __('nacvs.payment_history') }}
+                    <i class="bi bi-receipt text-warning" aria-hidden="true"></i> {{ __('nacvs.payment_history') }}
                 </a>
             </div>
         </div>
@@ -199,7 +200,7 @@
                 <ul class="list-unstyled mb-0">
                     @foreach($subscription->plan->features as $feature)
                     <li class="mb-2">
-                        <i class="bi bi-check-circle-fill text-success"></i> {{ $feature }}
+                        <i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i> {{ $feature }}
                     </li>
                     @endforeach
                 </ul>
@@ -231,7 +232,7 @@
         <div class="modal-content">
             <div class="modal-header bg-danger text-white">
                 <h5 class="modal-title">{{ __('nacvs.confirm_cancellation') }}</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
             </div>
             <form action="{{ route('employer.subscriptions.cancel') }}" method="POST">
                 @csrf

@@ -1,6 +1,7 @@
 @extends('layouts.nacvs')
 @section('title', __('Profile'))
 @section('page-title', __('Profile'))
+@section('page-icon', 'person')
 @section('breadcrumb')
     <li class="breadcrumb-item active">{{ __('Profile') }}</li>
 @endsection
@@ -10,7 +11,7 @@
     <div class="col-lg-8 col-xl-7">
         @if (session('role_notice'))
             <div class="alert alert-warning">
-                <i class="bi bi-info-circle me-2"></i>{{ session('role_notice') }}
+                <i class="bi bi-info-circle me-2" aria-hidden="true"></i>{{ session('role_notice') }}
             </div>
         @endif
 

@@ -2,6 +2,7 @@
 
 @section('title', __('nacvs.upgrade_subscription'))
 @section('page-title', __('nacvs.upgrade_subscription'))
+@section('page-icon', 'arrow-up-circle')
 
 @section('breadcrumb')
 <li class="breadcrumb-item"><a href="{{ route('employer.dashboard') }}">{{ __('nacvs.dashboard') }}</a></li>
@@ -55,7 +56,7 @@
 
                 <ul class="list-unstyled mb-4">
                     @foreach($plan->features as $feature)
-                    <li class="mb-2"><i class="bi bi-check-circle-fill text-success"></i> {{ $feature }}</li>
+                    <li class="mb-2"><i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i> {{ $feature }}</li>
                     @endforeach
                 </ul>
             </div>

@@ -1,6 +1,7 @@
 @extends('layouts.nacvs')
 @section('title', 'Graduates')
-@section('page-title', '🎓 Graduate Records')
+@section('page-title', __('Graduate Records'))
+@section('page-icon', 'mortarboard')
 @section('breadcrumb')
     <li class="breadcrumb-item active">Graduates</li>
 @endsection
@@ -8,9 +9,9 @@
 @section('content')
 <div class="nacvs-table">
     <div class="table-header">
-        <h6><i class="bi bi-mortarboard me-2"></i>All Graduates — {{ $institution?->short_name ?? 'All Institutions' }}</h6>
+        <h6><i class="bi bi-mortarboard me-2" aria-hidden="true"></i>All Graduates — {{ $institution?->short_name ?? 'All Institutions' }}</h6>
         <a href="{{ route('hei.graduates.create') }}" class="btn btn-primary btn-sm">
-            <i class="bi bi-plus-circle me-1"></i> Add Graduate
+            <i class="bi bi-plus-circle me-1" aria-hidden="true"></i> Add Graduate
         </a>
     </div>
 
@@ -45,7 +46,7 @@
     </div>
 
     <div class="table-responsive">
-        <table class="table table-hover">
+        <table class="table table-hover table-stack">
             <thead>
                 <tr>
                     <th>#</th>
@@ -62,36 +63,36 @@
             <tbody>
                 @forelse($graduates as $g)
                 <tr>
-                    <td class="text-muted">{{ $graduates->firstItem() + $loop->index }}</td>
-                    <td>
-                        <div class="fw-600">{{ $g->full_name }}</div>
+                    <td data-label="#" class="text-muted">{{ $graduates->firstItem() + $loop->index }}</td>
+                    <td data-label="Name">
+                        <div class="fw-semibold">{{ $g->full_name }}</div>
                         <small class="text-muted">{{ $g->fayda_national_id }}</small>
                     </td>
-                    <td><code>{{ $g->student_id_number }}</code></td>
-                    <td>{{ Str::limit($g->program_name, 22) }}</td>
-                    <td><span class="badge bg-secondary">{{ $g->degree_type }}</span></td>
-                    <td>{{ $g->graduation_year }}</td>
-                    <td>
+                    <td data-label="Student ID"><code>{{ $g->student_id_number }}</code></td>
+                    <td data-label="Program">{{ Str::limit($g->program_name, 22) }}</td>
+                    <td data-label="Degree"><span class="badge bg-secondary">{{ $g->degree_type }}</span></td>
+                    <td data-label="Grad Year">{{ $g->graduation_year }}</td>
+                    <td data-label="Status">
                         <x-status-badge :for="$g" class="rounded-pill badge-status" />
                         @if($g->is_flagged_for_fraud)
-                            <span class="badge bg-danger ms-1"><i class="bi bi-flag-fill"></i></span>
+                            <span class="badge bg-danger ms-1"><i class="bi bi-flag-fill" aria-hidden="true"></i></span>
                         @endif
                     </td>
-                    <td><small class="text-muted">{{ $g->created_at->format('d M Y') }}</small></td>
-                    <td>
+                    <td data-label="Submitted"><small class="text-muted">{{ $g->created_at->format('d M Y') }}</small></td>
+                    <td data-label="Actions">
                         <a href="{{ route('hei.graduates.show', $g) }}" class="btn btn-sm btn-outline-primary" title="View">
-                            <i class="bi bi-eye"></i>
+                            <i class="bi bi-eye" aria-hidden="true"></i>
                         </a>
                         @if(!in_array($g->status, ['moe_approved','revoked']))
                         <a href="{{ route('hei.graduates.edit', $g) }}" class="btn btn-sm btn-outline-secondary ms-1" title="Edit">
-                            <i class="bi bi-pencil"></i>
+                            <i class="bi bi-pencil" aria-hidden="true"></i>
                         </a>
                         @endif
                     </td>
                 </tr>
                 @empty
                 <tr><td colspan="9" class="text-center py-5 text-muted">
-                    <i class="bi bi-mortarboard fs-1 d-block mb-2 opacity-25"></i>
+                    <i class="bi bi-mortarboard fs-1 d-block mb-2 opacity-25" aria-hidden="true"></i>
                     No graduates found. <a href="{{ route('hei.graduates.create') }}">Add the first one →</a>
                 </td></tr>
                 @endforelse

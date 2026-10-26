@@ -5,7 +5,7 @@
 --}}
 @props(['icon', 'value', 'label', 'tone' => 'primary'])
 <div {{ $attributes->class(['stat-card', "stat-card--{$tone}"]) }}>
-    <div class="stat-icon"><i class="bi bi-{{ $icon }}"></i></div>
+    <div class="stat-icon"><i class="bi bi-{{ $icon }}" aria-hidden="true"></i></div>
     <div class="stat-value">{{ $value }}</div>
     <div class="stat-label">{{ $label }}</div>
 </div>
