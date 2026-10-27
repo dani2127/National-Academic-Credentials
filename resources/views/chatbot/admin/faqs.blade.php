@@ -36,7 +36,11 @@
                 </div>
                 <div class="col-md-7">
                     <label for="field-keywords" class="form-label fw-semibold">Keywords <span class="text-muted">(comma-separated trigger words)</span></label>
-                    <input id="field-keywords" type="text" name="keywords" class="form-control" placeholder="e.g. verify, check certificate, how to verify" required>
+                    <input id="field-keywords" type="text" name="keywords" class="form-control" placeholder="e.g. verify, check certificate, how to verify" required aria-describedby="keywords-help">
+                    <div id="keywords-help" class="form-text">
+                        Prefer phrases of 2+ words. A single word on its own only matches short messages (5 words or fewer),
+                        so a word like "print" doesn't take over longer, unrelated questions.
+                    </div>
                 </div>
                 <div class="col-md-12">
                     <label for="field-question" class="form-label fw-semibold">Question</label>

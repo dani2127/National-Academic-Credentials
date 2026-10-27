@@ -5,9 +5,11 @@
      Token-efficient: keyword/DB layers first, Groq AI only for complex queries
      ============================================================ --}}
 
+{{-- Widget texts in both languages (lang/{en,am}/chatbot.php → widget): the EN/AM toggle switches instantly --}}
 <div id="nacvs-chat-widget"
      data-message-url="{{ route('chatbot.message') }}"
-     data-history-url="{{ route('chatbot.history') }}">
+     data-history-url="{{ route('chatbot.history') }}"
+     data-texts="{{ json_encode(['en' => __('chatbot.widget', [], 'en'), 'am' => __('chatbot.widget', [], 'am')]) }}">
     {{-- Toggle Button --}}
     <button type="button" id="chat-toggle-btn" aria-label="{{ __('Open chat assistant') }}" aria-expanded="false" aria-controls="chat-window">
         <i class="bi bi-chat-dots-fill" id="chat-icon-open" aria-hidden="true"></i>
@@ -33,33 +35,16 @@
         </div>
 
         {{-- Messages --}}
-        <div id="chat-messages" role="log" aria-live="polite">
-            <div class="bot-msg">
-                <div class="msg-bubble">
-                    Hello! I'm the <strong>NACVS Assistant</strong>.<br><br>
-                    I can help you:
-                    <ul class="chat-help-list">
-                        <li><i class="bi bi-patch-check" aria-hidden="true"></i> Verify a certificate number</li>
-                        <li><i class="bi bi-bank" aria-hidden="true"></i> Check if a university is accredited</li>
-                        <li><i class="bi bi-info-circle" aria-hidden="true"></i> Learn how the system works</li>
-                        <li><i class="bi bi-shield-exclamation" aria-hidden="true"></i> Report suspicious credentials</li>
-                    </ul>
-                    <div class="chat-help-hint">Type a certificate number like <code>ETH-2024-AAU-000001</code> to verify instantly.</div>
-                </div>
-            </div>
-        </div>
+        {{-- Welcome message and quick replies are drawn by the widget in the chosen language --}}
+        <div id="chat-messages" role="log" aria-live="polite"></div>
 
         {{-- Quick Replies --}}
-        <div id="quick-replies">
-            <button type="button" class="quick-btn" data-chat-quick="How do I verify a certificate?">How to verify?</button>
-            <button type="button" class="quick-btn" data-chat-quick="What is Fayda National ID?">Fayda ID?</button>
-            <button type="button" class="quick-btn" data-chat-quick="How long does approval take?">Processing time?</button>
-        </div>
+        <div id="quick-replies"></div>
 
         {{-- Input --}}
         <div id="chat-input-area">
             <label for="chat-input" class="visually-hidden">{{ __('Message') }}</label>
-            <input type="text" id="chat-input" placeholder="Type a message or certificate number..." maxlength="500" autocomplete="off">
+            <input type="text" id="chat-input" placeholder="{{ __('chatbot.widget.placeholder') }}" maxlength="500" autocomplete="off">
             <button type="button" id="chat-send-btn" aria-label="{{ __('Send message') }}">
                 <i class="bi bi-send-fill" aria-hidden="true"></i>
             </button>

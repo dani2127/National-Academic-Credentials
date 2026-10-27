@@ -24,7 +24,8 @@ class GroqClient
 
     /**
      * @param array<int, array{role: string, content: string}> $messages
-     * @return array{text: string, tokens: int}|null  null when the call failed or returned nothing
+     * @return array{text: string, tokens: int, truncated: bool}|null  null when the call failed or returned
+     *         nothing; truncated = the answer hit max_tokens and stops mid-sentence
      */
     public function chat(array $messages, int $maxTokens = 150): ?array
     {
@@ -57,7 +58,11 @@ class GroqClient
                 return null;
             }
 
-            return ['text' => $text, 'tokens' => (int) $response->json('usage.total_tokens', 0)];
+            return [
+                'text'      => $text,
+                'tokens'    => (int) $response->json('usage.total_tokens', 0),
+                'truncated' => $response->json('choices.0.finish_reason') === 'length',
+            ];
         } catch (Throwable $e) {
             Log::error('Groq API exception: ' . $e->getMessage());
 

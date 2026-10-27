@@ -47,6 +47,19 @@ class ChatbotIntents
         return (bool) preg_match(self::AFFIRMATIVE, $message);
     }
 
+    /**
+     * "staff", "talk to a human", "ሰራተኛ": the whole message asks for a person, so a
+     * question like "staff approval time?" is still answered normally.
+     */
+    private const STAFF_REQUEST = '/^\s*(please\s+)?((i\s+)?(want|need|would like)\s+(to\s+)?|can\s+i\s+|let\s+me\s+)?((talk|speak|chat)\s+(to|with)\s+)?'
+        . '(a\s+|the\s+|your\s+)?(staff|human|person|real\s+person|agent|someone|support(\s+team)?|customer\s+service)(\s+please)?\s*[.!?]*\s*$/iu';
+
+    public function isStaffRequest(string $message): bool
+    {
+        return (bool) preg_match(self::STAFF_REQUEST, $message)
+            || (bool) preg_match('/^\s*(ሰራተኛ|ሠራተኛ|ከሰው\s*ጋር|ሰው\s*እፈልጋለሁ|ከሠራተኛ\s*ጋር\s*ማውራት\s*እፈልጋለሁ)\s*[.!?።]*\s*$/u', $message);
+    }
+
     public function isAboutFraud(string $message): bool
     {
         return $this->mentions($message, ...self::TRIGGERS['fraud']);
