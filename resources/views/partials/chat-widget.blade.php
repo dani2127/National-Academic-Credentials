@@ -9,6 +9,7 @@
 <div id="nacvs-chat-widget"
      data-message-url="{{ route('chatbot.message') }}"
      data-history-url="{{ route('chatbot.history') }}"
+     data-feedback-url="{{ route('chatbot.feedback') }}"
      data-texts="{{ json_encode(['en' => __('chatbot.widget', [], 'en'), 'am' => __('chatbot.widget', [], 'am')]) }}">
     {{-- Toggle Button --}}
     <button type="button" id="chat-toggle-btn" aria-label="{{ __('Open chat assistant') }}" aria-expanded="false" aria-controls="chat-window">

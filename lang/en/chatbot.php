@@ -30,6 +30,7 @@ return [
     'off_topic' => 'I can only help with NACVS-related questions like credential verification, university records, certificate status, and the submission process. Is there anything about NACVS I can help you with?',
     'escalated' => "I'm not able to answer that directly, so I've passed your question to our team. Their answer will appear right here in this chat (keep the page open or come back within 2 hours). Is there anything else I can help you with?",
     'ai_unavailable' => "I can't answer detailed questions right now. Here's what I can still do:\n- Verify a certificate: type its number, like `ETH-2024-AAU-000001`\n- Explain processing times or how verification works\n\nOr type **staff** and I'll pass your question to our team.",
+    'ai_limit' => "I've answered many detailed questions in this chat today. I can still verify certificates and answer common questions, or type **staff** and I'll pass your question to our team.",
     'staff_requested' => "I've passed your question to our team. Their answer will appear right here in this chat (keep the page open or come back within 2 hours).",
     'staff_nothing' => 'Of course. What is your question? Type it and then type **staff** again, and I will pass it to our team.',
     'fraud_filed' => "✅ Your fraud report has been submitted. Our Fraud Officer at the Ministry of Education will investigate certificate `:cert` and follow up. Thank you for helping keep Ethiopia's credential system secure. 🛡️",
@@ -51,5 +52,8 @@ return [
         'error' => '⚠️ Something went wrong. Please try again.',
         'timeout' => '⌛ The assistant is taking too long to answer. Please try again.',
         'offline' => '⚠️ Connection error. Please check your internet connection and try again.',
+        'helpful' => 'Helpful',
+        'not_helpful' => 'Not helpful',
+        'rated' => 'Thanks for the feedback',
     ],
 ];

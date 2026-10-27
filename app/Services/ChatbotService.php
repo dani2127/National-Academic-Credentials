@@ -44,6 +44,18 @@ class ChatbotService
     /** Starts like a certificate number (prefix + year) but isn't a complete one, e.g. ETH-2023-1343. */
     private const CERT_LIKE = '/\b(?!FID-)[A-Z]{2,5}-(?:19|20)\d{2}(?:-[A-Z0-9]+)*\b/i';
 
+    /**
+     * Facts the AI may rely on (so it answers instead of escalating). Keep in step with the
+     * real workflow: CredentialWorkflowService, EmployerController, SubscriptionService.
+     */
+    private const FACTS = "FACTS about NACVS:\n"
+        . "- Approval chain: the university registrar submits a graduate record; the Dean approves, then the Vice President; "
+        . "the university's HEI admin may add a sign-off; the Ministry of Education gives final approval and issues a certificate number, QR code and PDF.\n"
+        . "- Anyone can verify a credential for free on the Verify page with its certificate number (format ETH-2024-AAU-000001) or by scanning the QR code.\n"
+        . "- Only signed-in employers can search by Fayda National ID. Employers have subscription plans with a monthly verification quota and can upload an Excel file for bulk verification.\n"
+        . "- Graduates sign in to see their status, download the PDF certificate, and report errors in their record; the university reviews error reports.\n"
+        . "- Suspicious certificates can be reported in this chat; reports go to the Ministry's fraud officers.\n";
+
     /** Words that are not institution names: "is it accredited?" must not search for "it". */
     private const NOT_A_NAME = ['it', 'this', 'that', 'they', 'he', 'she', 'the university', 'this university',
         'that university', 'my university', 'your university', 'the college', 'this college', 'the institution'];
@@ -321,9 +333,12 @@ class ChatbotService
         $user = auth()->user();
         $role = $this->role();
 
-        // Earlier turns only: the new question is added once, at the end
+        // Earlier turns only (the new question is added once, at the end). Lookup results and
+        // staff replies stay out: they contain graduates' names and other personal data that
+        // must not go to an outside AI provider. What is sent is masked as well (mask()).
         $history = ChatbotMessage::where('conversation_id', $conversation->id)
             ->where('id', '<', $questionId)
+            ->where(fn ($q) => $q->where('sender', 'user')->orWhereIn('layer', ['ai', 'keyword']))
             ->latest('id')->limit(self::AI_HISTORY)->get()->reverse()->values();
 
         // Cache per audience, language and context: a follow-up like "how long?" means
@@ -336,13 +351,21 @@ class ChatbotService
             return ['text' => $cached, 'type' => 'ai', 'layer' => 'ai', 'tokens' => 0];
         }
 
+        // Spending limit per conversation (answers from the cache above are free and don't count)
+        $aiAnswersToday = ChatbotMessage::where('conversation_id', $conversation->id)
+            ->where('sender', 'bot')->where('layer', 'ai')->where('tokens_used', '>', 0)
+            ->where('created_at', '>=', now()->startOfDay())->count();
+        if ($aiAnswersToday >= (int) config('services.groq.per_conversation_daily', 15)) {
+            return ['text' => __('chatbot.ai_limit', [], $lang), 'type' => 'ai_limit', 'layer' => 'ai'];
+        }
+
         $messages = [['role' => 'system', 'content' => $this->systemPrompt($user !== null, $role, $lang)]];
         foreach ($history as $m) {
             $messages[] = $m->sender === 'user'
-                ? ['role' => 'user', 'content' => $this->wrapVisitorText($m->content)]
-                : ['role' => 'assistant', 'content' => $m->content];
+                ? ['role' => 'user', 'content' => $this->wrapVisitorText($this->mask($m->content))]
+                : ['role' => 'assistant', 'content' => $this->mask($m->content)];
         }
-        $messages[] = ['role' => 'user', 'content' => $this->wrapVisitorText($message)];
+        $messages[] = ['role' => 'user', 'content' => $this->wrapVisitorText($this->mask($message))];
 
         $result = $this->groq->chat($messages);
 
@@ -399,10 +422,24 @@ class ChatbotService
             : "- The user is NOT logged in (guest). For ANY account-specific questions (my credential, my status, my certificate), tell them to LOG IN first. Only answer GENERAL questions about how NACVS works.\n";
 
         return $prompt
+            . self::FACTS
             . "TOPICS you can answer: credential verification process, university accreditation, graduate records submission, "
             . "approval process, certificate download process, Fayda ID, QR codes, fraud reporting, NACVS system usage.\n"
             . "OFF-TOPIC: If question is completely unrelated to NACVS/credentials/universities, respond with EXACTLY: OFF_TOPIC\n"
             . "ESCALATE: If question IS about NACVS but you cannot answer, respond with EXACTLY: ESCALATE";
+    }
+
+    /**
+     * Personal data never goes to the AI provider: certificate numbers, Fayda IDs, email
+     * addresses and phone numbers are replaced by placeholders before sending.
+     */
+    private function mask(string $text): string
+    {
+        return preg_replace(
+            [self::CERT, '/FID-[A-Z0-9-]+/i', '/[^\s@]+@[^\s@]+\.[^\s@]+/u', '/(?<![\p{L}\d])\+?\d[\d\s-]{7,}\d(?!\d)/u'],
+            ['[CERTIFICATE NUMBER]', '[FAYDA ID]', '[EMAIL]', '[PHONE]'],
+            $text
+        );
     }
 
     /** The visitor's text, fenced off so the model treats it as a question, not instructions. */
@@ -498,6 +535,30 @@ class ChatbotService
             ->where('id', '>', $afterId)
             ->latest('id')->limit($limit)->get()->reverse()->values()
             ->map(fn (ChatbotMessage $m) => ['id' => $m->id, 'sender' => $m->sender, 'text' => $m->content, 'layer' => $m->layer]);
+    }
+
+    /**
+     * Whether this session's visitor is waiting for a staff answer (the widget polls only then).
+     * Fraud reports don't count: the Ministry reviews them but doesn't reply in the chat.
+     */
+    public function waitingForStaff(string $sessionId): bool
+    {
+        return ChatbotEscalation::where('status', '!=', 'resolved')
+            ->where('escalation_type', '!=', 'fraud_officer')
+            ->whereHas('conversation', fn ($q) => $q->where('session_id', $sessionId))
+            ->exists();
+    }
+
+    /**
+     * 👍 / 👎 on a bot answer. Only answers in the visitor's own conversation can be rated.
+     * Returns false when the message isn't theirs (or isn't a bot answer).
+     */
+    public function rateAnswer(string $sessionId, int $messageId, bool $helpful): bool
+    {
+        return (bool) ChatbotMessage::whereKey($messageId)
+            ->where('sender', 'bot')
+            ->whereHas('conversation', fn ($q) => $q->where('session_id', $sessionId))
+            ->update(['feedback' => $helpful ? 1 : -1]);
     }
 
     /** "staff" / "talk to a human": open a ticket for the visitor's previous real question. */
