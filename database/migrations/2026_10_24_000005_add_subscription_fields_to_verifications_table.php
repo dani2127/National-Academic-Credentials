@@ -12,7 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('verifications', function (Blueprint $table) {
-            $table->foreignId('subscription_id')->nullable()->after('user_id')->constrained('employer_subscriptions')->onDelete('set null');
+            // verifications has no user_id column (the employer is `verified_by`); SQLite ignores
+            // after(), but MySQL rejects an unknown column, which broke migrations on MySQL
+            $table->foreignId('subscription_id')->nullable()->after('verified_by')->constrained('employer_subscriptions')->onDelete('set null');
             $table->boolean('is_premium')->default(false)->after('subscription_id');
             
             // Index for subscription queries
