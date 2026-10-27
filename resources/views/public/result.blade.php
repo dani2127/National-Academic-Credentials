@@ -91,7 +91,7 @@
             <div class="text-center mb-4">
                 <div class="result-stamp result-stamp--danger" aria-hidden="true"><i class="bi bi-x-octagon-fill"></i></div>
                 <h2 class="h3 fw-extrabold text-danger">{{ __('CREDENTIAL NOT FOUND') }}</h2>
-                <p class="text-muted">No record matching <strong>"{{ $query ?? ($certificate ?? '') }}"</strong> was found in the national database.</p>
+                <p class="text-muted">We could not find <strong>"{{ $query ?? ($certificate ?? '') }}"</strong> in the national database.</p>
             </div>
             <div class="alert alert-danger">
                 <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>

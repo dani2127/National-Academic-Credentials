@@ -96,3 +96,7 @@
     #chat-window { width: calc(100vw - 32px); right: -8px; max-height: min(70vh, calc(100dvh - 104px)); }
     #nacvs-chat-widget { bottom: 16px; right: 16px; }
 }
+
+/* While a reply is on its way the send and quick-reply buttons are disabled (no double sends) */
+#chat-send-btn:disabled,
+.quick-btn:disabled { opacity: .5; cursor: wait; transform: none; }

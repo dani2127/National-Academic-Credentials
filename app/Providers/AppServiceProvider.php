@@ -74,6 +74,9 @@ class AppServiceProvider extends ServiceProvider
         // Each chatbot message can cost a paid AI call
         RateLimiter::for('chatbot', fn (Request $request) => Limit::perMinute(20)->by($by($request)));
 
+        // The chat widget checks for staff replies every 20 seconds while it is open
+        RateLimiter::for('chatbot-history', fn (Request $request) => Limit::perMinute(60)->by($by($request)));
+
         // Each fraud report creates work for Ministry staff
         RateLimiter::for('fraud-report', fn (Request $request) => Limit::perMinute(5)->by($by($request)));
 

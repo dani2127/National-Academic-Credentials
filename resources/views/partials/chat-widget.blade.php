@@ -7,7 +7,7 @@
 
 <div id="nacvs-chat-widget"
      data-message-url="{{ route('chatbot.message') }}"
-     data-report-url="{{ route('chatbot.report-fraud') }}">
+     data-history-url="{{ route('chatbot.history') }}">
     {{-- Toggle Button --}}
     <button type="button" id="chat-toggle-btn" aria-label="{{ __('Open chat assistant') }}" aria-expanded="false" aria-controls="chat-window">
         <i class="bi bi-chat-dots-fill" id="chat-icon-open" aria-hidden="true"></i>

@@ -220,6 +220,8 @@ Route::middleware(['auth', 'role:auditor|super-admin'])
 // Rate limited: each message may cost a paid AI call; fraud reports create staff work
 Route::post('/chatbot/message', [ChatbotController::class, 'message'])->middleware('throttle:chatbot')->name('chatbot.message');
 Route::post('/chatbot/report-fraud', [ChatbotController::class, 'reportFraud'])->middleware('throttle:fraud-report')->name('chatbot.report-fraud');
+// Restores the chat after a page change and picks up staff replies (cheap: database only)
+Route::get('/chatbot/history', [ChatbotController::class, 'history'])->middleware('throttle:chatbot-history')->name('chatbot.history');
 
 // ── CHATBOT ADMIN ───────────────────────────────────────────
 Route::middleware(['auth', 'role:chatbot-admin|super-admin'])
@@ -236,7 +238,7 @@ Route::middleware(['auth', 'role:chatbot-admin|super-admin'])
         Route::get('/conversations', [ChatbotAdminController::class, 'conversations'])->name('conversations');
         Route::get('/conversations/{conversation}', [ChatbotAdminController::class, 'showConversation'])->name('conversations.show');
         // Makes a paid Groq call, so admins only
-        Route::get('/diagnose', [ChatbotController::class, 'diagnose'])->name('diagnose');
+        Route::get('/diagnose', [ChatbotAdminController::class, 'diagnose'])->name('diagnose');
     });
 
 require __DIR__.'/auth.php';
