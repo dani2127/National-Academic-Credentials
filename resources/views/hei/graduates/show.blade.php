@@ -77,12 +77,20 @@
             </div>
         </div>
 
-        {{-- FIX: Was only showing for 'hei-admin', now also shows for 'super-admin' --}}
-        @if(auth()->user()->hasAnyRole(['hei-admin','super-admin']) && $graduate->status === 'pending')
+        {{-- Approve / Reject: shown only to whoever's turn it is (CredentialWorkflowService::heiStepFor) --}}
+        @if($heiStep)
+        @php
+            [$stepTitle, $approveLabel] = match ($heiStep) {
+                'hei-dean'  => ['Dean Review', 'Approve & Forward to Vice President'],
+                'hei-vp'    => ['Vice President Review', 'Approve & Forward to Ministry'],
+                'hei-admin' => ['HEI Admin Sign-off', 'Record HEI Sign-off'],
+                default     => ['Super Admin Override', 'Approve & Forward to Ministry'],
+            };
+        @endphp
         <div class="nacvs-card nacvs-card--warning mb-4">
             <div class="card-header">
-                <i class="bi bi-check-circle me-2" aria-hidden="true"></i>HEI Review Action
-                <small class="text-muted ms-2 fw-normal">(HEI Admin / Super Admin)</small>
+                <i class="bi bi-check-circle me-2" aria-hidden="true"></i>{{ __($stepTitle) }}
+                <small class="text-muted ms-2 fw-normal">{{ __('Your decision is needed') }}</small>
             </div>
             <div class="card-body">
                 <div class="row g-3">
@@ -94,7 +102,7 @@
                                 <textarea id="field-remarks" name="remarks" class="form-control" rows="2" placeholder="Any comments..."></textarea>
                             </div>
                             <button type="submit" class="btn btn-success w-100">
-                                <i class="bi bi-check-circle me-2" aria-hidden="true"></i>Approve &amp; Forward to MoE
+                                <i class="bi bi-check-circle me-2" aria-hidden="true"></i>{{ __($approveLabel) }}
                             </button>
                         </form>
                     </div>
@@ -115,13 +123,21 @@
         </div>
         @endif
 
-        {{-- Info notice for registrar role --}}
-        @if(auth()->user()->hasRole('hei-registrar') && $graduate->status === 'pending')
+        {{-- Who acts next, for everyone who is not the next approver --}}
+        @php
+            $waitingOn = match ($graduate->status) {
+                \App\Models\Graduate::STATUS_PENDING       => ['the Dean', 'The Dean reviews this record first, then the Vice President, then the Ministry of Education.'],
+                \App\Models\Graduate::STATUS_DEAN_APPROVED => ['the Vice President', 'After the Vice President approves, the record goes to the Ministry of Education.'],
+                \App\Models\Graduate::STATUS_VP_APPROVED   => ['the Ministry of Education', 'The Ministry gives the final approval and issues the certificate.'],
+                default => null,
+            };
+        @endphp
+        @if(!$heiStep && $waitingOn)
         <div class="alert alert-info d-flex align-items-start gap-2 mb-4">
             <i class="bi bi-info-circle-fill fs-5 mt-1" aria-hidden="true"></i>
             <div>
-                <strong>Awaiting HEI Admin Review</strong><br>
-                A <strong>HEI Admin</strong> must approve this record before it is forwarded to the Ministry of Education.
+                <strong>{{ __('Waiting for') }} {{ __($waitingOn[0]) }}</strong><br>
+                {{ __($waitingOn[1]) }}
             </div>
         </div>
         @endif

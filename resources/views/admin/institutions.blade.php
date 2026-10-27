@@ -37,8 +37,8 @@
                         <span class="badge bg-primary">{{ $hei->graduates_count ?? 0 }}</span>
                     </td>
                     <td data-label="Status">
-                        <span class="badge {{ $hei->is_accredited ? 'bg-success' : 'bg-danger' }}">
-                            {{ $hei->is_accredited ? 'Accredited' : 'Not Accredited' }}
+                        <span class="badge {{ $hei->is_active ? 'bg-success' : 'bg-secondary' }}">
+                            {{ $hei->is_active ? __('Active') : __('Inactive') }}
                         </span>
                     </td>
                 </tr>

@@ -102,6 +102,7 @@ Route::middleware(['auth', 'role:ministry-admin|super-admin'])
         // Fraud
         Route::get('/fraud', [FraudController::class, 'index'])->name('fraud');
         Route::post('/fraud/{flag}/resolve', [FraudController::class, 'resolve'])->name('fraud.resolve');
+        Route::post('/fraud/reports/{report}/resolve', [FraudController::class, 'resolveReport'])->name('fraud.reports.resolve');
 
         // Error reports (status changes shared with HEI; ErrorReportPolicy)
         Route::get('/error-reports', [MinistryErrorReportController::class, 'index'])->name('error-reports.index');

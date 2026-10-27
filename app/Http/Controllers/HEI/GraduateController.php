@@ -65,7 +65,10 @@ class GraduateController extends Controller
     {
         $this->authorize('view', $graduate);
         $graduate->load('institution', 'submittedBy', 'documents', 'approvalWorkflows.actor', 'errorReports');
-        return view('hei.graduates.show', compact('graduate'));
+        // Which approval step (if any) the signed-in user can take on this record now
+        $heiStep = $this->workflow->heiStepFor($graduate, auth()->user());
+
+        return view('hei.graduates.show', compact('graduate', 'heiStep'));
     }
 
     public function edit(Graduate $graduate)

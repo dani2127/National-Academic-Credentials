@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class HigherEducationInstitution extends Model
 {
     protected $fillable = [
-        'name', 'short_name', 'region', 'city', 'address',
+        'name', 'short_name', 'institution_type', 'established_year', 'region', 'city', 'address',
         'phone', 'email', 'website', 'moe_registration_number',
         'logo_path', 'is_active', 'created_by',
     ];

@@ -43,6 +43,17 @@ class ChatbotEscalation extends Model
         return $this->belongsTo(User::class, 'resolved_by');
     }
 
+    /** Fraud reports sent from the chat assistant; the Ministry reviews them on its Fraud page. */
+    public function scopeFraudReports($query)
+    {
+        return $query->where('escalation_type', 'fraud_officer');
+    }
+
+    public function scopeOpen($query)
+    {
+        return $query->where('status', 'open');
+    }
+
     public function getTypeLabelAttribute(): string
     {
         return self::TYPE_LABELS[$this->escalation_type] ?? $this->escalation_type;

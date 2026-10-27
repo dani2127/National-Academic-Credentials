@@ -18,6 +18,7 @@ class DemoDataSeeder extends Seeder
             ['short_name' => 'AAU'],
             [
                 'name'   => 'Addis Ababa University',
+                'institution_type' => 'University',
                 'region' => 'Addis Ababa',
                 'city'   => 'Addis Ababa',
                 'address' => 'King George VI St, Addis Ababa',
@@ -33,6 +34,7 @@ class DemoDataSeeder extends Seeder
             ['short_name' => 'JU'],
             [
                 'name'   => 'Jimma University',
+                'institution_type' => 'University',
                 'region' => 'Oromia',
                 'city'   => 'Jimma',
                 'address' => 'Jimma, Oromia Region',
@@ -48,6 +50,7 @@ class DemoDataSeeder extends Seeder
             ['short_name' => 'BDU'],
             [
                 'name'   => 'Bahir Dar University',
+                'institution_type' => 'University',
                 'region' => 'Amhara',
                 'city'   => 'Bahir Dar',
                 'address' => 'Bahir Dar, Amhara Region',

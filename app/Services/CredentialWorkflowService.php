@@ -69,13 +69,15 @@ class CredentialWorkflowService
     public function heiApprove(Graduate $graduate, User $actor, ?string $remarks = null): string
     {
         foreach (self::HEI_APPROVALS as $role => [$from, $to, [$byField, $atField], $action, $stage]) {
-            if ($actor->hasRole($role) && $graduate->status === $from) {
+            if ($actor->hasRole($role) && $graduate->status === $from && !$graduate->{$byField}) {
                 DB::transaction(function () use ($graduate, $actor, $remarks, $to, $byField, $atField, $action, $stage) {
                     $graduate->update([
                         'status'  => $to,
                         $byField  => $actor->id,
                         $atField  => now(),
-                        'remarks' => $remarks,
+                        // A step without a remark keeps the previous one (each step's remark is
+                        // also kept in the workflow history)
+                        'remarks' => filled($remarks) ? $remarks : $graduate->remarks,
                     ]);
                     $this->log($graduate, $actor, $action, $stage, $remarks);
                 });
@@ -107,6 +109,26 @@ class CredentialWorkflowService
         }
 
         throw new WorkflowException('You do not have permission to approve at this stage.');
+    }
+
+    /**
+     * The HEI step this user can take on the record right now: 'hei-dean', 'hei-vp',
+     * 'hei-admin' (sign-off), 'super-admin' (override), or null. Mirrors heiApprove(),
+     * so the record page shows the Approve / Reject panel only to whoever's turn it is.
+     */
+    public function heiStepFor(Graduate $graduate, User $actor): ?string
+    {
+        foreach (self::HEI_APPROVALS as $role => [$from, , [$byField]]) {
+            if ($actor->hasRole($role) && $graduate->status === $from && !$graduate->{$byField}) {
+                return $role;
+            }
+        }
+
+        if ($actor->hasRole('super-admin') && in_array($graduate->status, self::OVERRIDABLE, true)) {
+            return 'super-admin';
+        }
+
+        return null;
     }
 
     public function heiReject(Graduate $graduate, User $actor, string $remarks): string
