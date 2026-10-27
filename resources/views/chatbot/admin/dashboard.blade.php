@@ -81,6 +81,63 @@
     </div>
 </div>
 
+{{-- Answer quality (visitor 👍/👎) and today's AI spending --}}
+@php
+    $rated = $quality['helpful'] + $quality['not_helpful'];
+    $ai = $quality['ai'];
+    $budgetUsed = $ai['budget'] > 0 ? min(100, round($ai['tokens'] / $ai['budget'] * 100)) : 0;
+@endphp
+<div class="row g-3 mb-4">
+    <div class="col-md-5">
+        <div class="nacvs-card h-100">
+            <div class="card-header"><h2 class="h6 mb-0"><i class="bi bi-hand-thumbs-up me-2" aria-hidden="true"></i>Answer Ratings</h2></div>
+            <div class="card-body">
+                @if($rated === 0)
+                    <p class="text-muted mb-0">No ratings yet. Visitors can rate each answer with 👍 or 👎.</p>
+                @else
+                    <div class="d-flex align-items-baseline gap-3 mb-2">
+                        <div class="big-number text-tone-success">{{ round($quality['helpful'] / $rated * 100) }}%</div>
+                        <div class="text-muted">helpful ({{ $quality['helpful'] }} 👍 · {{ $quality['not_helpful'] }} 👎)</div>
+                    </div>
+                    @if($unhelpfulAnswers->isNotEmpty())
+                        <div class="fs-xs fw-semibold text-muted text-uppercase ls-wide mb-1">Latest 👎 answers</div>
+                        <ul class="list-unstyled mb-0 fs-sm">
+                            @foreach($unhelpfulAnswers as $answer)
+                                <li class="text-truncate">
+                                    <a href="{{ route('chatbot.admin.conversations.show', $answer->conversation_id) }}">{{ Str::limit($answer->content, 90) }}</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                @endif
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="nacvs-card h-100">
+            <div class="card-header"><h2 class="h6 mb-0"><i class="bi bi-cpu me-2" aria-hidden="true"></i>AI Usage Today</h2></div>
+            <div class="card-body">
+                @if(!$ai['configured'])
+                    <p class="text-muted mb-0">No AI key configured: questions the FAQs can't answer go to staff.</p>
+                @else
+                    <div class="d-flex justify-content-between fs-sm mb-1">
+                        <span>{{ number_format($ai['tokens']) }} of {{ number_format($ai['budget']) }} tokens</span>
+                        <span class="text-muted">{{ $budgetUsed }}%</span>
+                    </div>
+                    <div class="progress mb-3" role="progressbar" aria-label="AI tokens used today" aria-valuenow="{{ $budgetUsed }}" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-bar {{ $budgetUsed >= 90 ? 'bg-danger' : '' }}" style="width: {{ $budgetUsed }}%"></div>
+                    </div>
+                    @if($ai['paused'])
+                        <div class="alert alert-warning mb-0 py-2"><i class="bi bi-pause-circle me-1" aria-hidden="true"></i>AI paused for up to a minute after repeated errors from Groq.</div>
+                    @else
+                        <p class="text-muted fs-sm mb-0">When the daily budget is used up, the bot keeps answering from FAQs and offers to pass questions to staff.</p>
+                    @endif
+                @endif
+            </div>
+        </div>
+    </div>
+</div>
+
 {{-- Open Escalations --}}
 <div class="row g-3 mb-4">
     <div class="col-md-7">

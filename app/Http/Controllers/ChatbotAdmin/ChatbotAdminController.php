@@ -13,8 +13,16 @@ use Illuminate\Http\Request;
 
 class ChatbotAdminController extends Controller
 {
-    public function dashboard()
+    public function dashboard(GroqClient $groq)
     {
+        // Visitor ratings and today's AI spending
+        $quality = [
+            'helpful'     => ChatbotMessage::where('feedback', 1)->count(),
+            'not_helpful' => ChatbotMessage::where('feedback', -1)->count(),
+            'ai'          => $groq->usageToday() + ['configured' => $groq->isConfigured()],
+        ];
+        $unhelpfulAnswers = ChatbotMessage::with('conversation')->where('feedback', -1)->latest()->take(5)->get();
+
         $stats = [
             'total_conversations' => ChatbotConversation::count(),
             'today_conversations' => ChatbotConversation::whereDate('created_at', today())->count(),
@@ -34,7 +42,7 @@ class ChatbotAdminController extends Controller
 
         $topFaqs = ChatbotFaq::orderByDesc('use_count')->take(10)->get();
 
-        return view('chatbot.admin.dashboard', compact('stats', 'recentEscalations', 'topFaqs'));
+        return view('chatbot.admin.dashboard', compact('stats', 'recentEscalations', 'topFaqs', 'quality', 'unhelpfulAnswers'));
     }
 
     // ── FAQ Management ──

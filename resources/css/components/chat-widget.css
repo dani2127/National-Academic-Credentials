@@ -96,3 +96,11 @@
 /* While a reply is on its way the send and quick-reply buttons are disabled (no double sends) */
 #chat-send-btn:disabled,
 .quick-btn:disabled { opacity: .5; cursor: wait; transform: none; }
+
+/* 👍 / 👎 under bot answers */
+.msg-feedback { display: flex; gap: 4px; margin-top: 4px; }
+.msg-feedback button { background: none; border: 1px solid transparent; border-radius: var(--nacvs-radius-sm); padding: 0 6px; font-size: var(--nacvs-fs-xs); color: var(--nacvs-text-muted); cursor: pointer; line-height: 1.6; }
+.msg-feedback button:hover:not(:disabled) { border-color: var(--nacvs-border); color: var(--nacvs-text); }
+.msg-feedback button[aria-pressed="true"] { color: var(--nacvs-primary-text); border-color: var(--nacvs-border); }
+.msg-feedback button:disabled:not([aria-pressed="true"]) { opacity: .4; cursor: default; }
+.bot-msg { flex-direction: column; align-items: flex-start; }

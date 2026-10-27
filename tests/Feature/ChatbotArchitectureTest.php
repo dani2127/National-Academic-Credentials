@@ -102,7 +102,7 @@ class ChatbotArchitectureTest extends TestCase
 
     public function test_history_is_empty_for_a_visitor_who_never_chatted(): void
     {
-        $this->getJson(route('chatbot.history'))->assertOk()->assertExactJson(['messages' => []]);
+        $this->getJson(route('chatbot.history'))->assertOk()->assertExactJson(['messages' => [], 'waiting_for_staff' => false]);
     }
 
     public function test_one_conversation_per_session(): void

@@ -35,11 +35,22 @@ return [
         ],
     ],
 
-    // Chatbot AI layer (ChatbotService::askGroq)
+    // Chatbot AI layer (App\Services\Chatbot\GroqClient, ChatbotService::askAi)
     'groq' => [
         'api_key' => env('GROQ_API_KEY'),
         'url'     => env('GROQ_API_URL', 'https://api.groq.com/openai/v1/chat/completions'),
         'model'   => env('GROQ_MODEL', 'llama-3.1-8b-instant'),
+        // The AI call runs inside a web request and the server has few workers: never let
+        // AI calls take more than this many at once
+        'max_parallel' => (int) env('GROQ_MAX_PARALLEL', 2),
+        // Spending limits: AI answers per conversation per day, and tokens per day for the site
+        'per_conversation_daily' => (int) env('GROQ_PER_CONVERSATION_DAILY', 15),
+        'daily_token_budget'     => (int) env('GROQ_DAILY_TOKEN_BUDGET', 200000),
+    ],
+
+    // Chat conversations (and their tickets) are deleted after this many days (model:prune)
+    'chatbot' => [
+        'retention_days' => (int) env('CHATBOT_RETENTION_DAYS', 90),
     ],
 
     'chapa' => [

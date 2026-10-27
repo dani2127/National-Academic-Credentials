@@ -41,11 +41,12 @@ class ChatbotController extends Controller
                 pendingFraudCert: $request->session()->get(self::PENDING_FRAUD),
             );
         } catch (QueryException $e) {
-            Log::error('Chatbot DB error: ' . $e->getMessage());
+            // Not the message: a database error message contains the SQL values, i.e. the visitor's text
+            Log::error('Chatbot DB error', $this->errorContext($e, $sessionId));
 
             return $this->failure(__('chatbot.error_unavailable', [], $request->lang ?? 'en'));
         } catch (Throwable $e) {
-            Log::error('Chatbot error: ' . $e->getMessage());
+            Log::error('Chatbot error', $this->errorContext($e, $sessionId) + ['message' => Str::limit($e->getMessage(), 200)]);
 
             return $this->failure(__('chatbot.error_technical', [], $request->lang ?? 'en'));
         }
@@ -63,6 +64,8 @@ class ChatbotController extends Controller
             'action'      => $result['action'] ?? null,
             'cert_number' => $result['cert_number'] ?? null,
             'message_id'  => $result['message_id'],
+            // The widget checks for staff replies only while this is true
+            'waiting_for_staff' => $this->chatbot->waitingForStaff($sessionId),
         ]);
     }
 
@@ -77,8 +80,23 @@ class ChatbotController extends Controller
         $sessionId = $request->session()->get('chatbot_session_id');
 
         return response()->json([
-            'messages' => $sessionId ? $this->chatbot->history($sessionId, (int) $request->query('after', 0)) : [],
+            'messages'          => $sessionId ? $this->chatbot->history($sessionId, (int) $request->query('after', 0)) : [],
+            'waiting_for_staff' => $sessionId !== null && $this->chatbot->waitingForStaff($sessionId),
         ]);
+    }
+
+    /** 👍 / 👎 on one of the bot's answers in this visitor's chat. */
+    public function feedback(Request $request)
+    {
+        $data = $request->validate([
+            'message_id' => 'required|integer|min:1',
+            'helpful'    => 'required|boolean',
+        ]);
+
+        $sessionId = $request->session()->get('chatbot_session_id');
+        abort_unless($sessionId && $this->chatbot->rateAnswer($sessionId, $data['message_id'], $data['helpful']), 404);
+
+        return response()->json(['ok' => true]);
     }
 
     /**
@@ -109,6 +127,17 @@ class ChatbotController extends Controller
         $request->session()->put('chatbot_session_id', $sessionId);
 
         return $sessionId;
+    }
+
+    /** Enough to find the problem in the code and the conversation, without the visitor's text. */
+    private function errorContext(Throwable $e, string $sessionId): array
+    {
+        return [
+            'type'    => get_class($e),
+            'code'    => $e->getCode(),
+            'at'      => basename($e->getFile()) . ':' . $e->getLine(),
+            'session' => substr(hash('sha256', $sessionId), 0, 12),   // correlates entries, reveals nothing
+        ];
     }
 
     private function failure(string $reply)

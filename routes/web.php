@@ -222,6 +222,7 @@ Route::post('/chatbot/message', [ChatbotController::class, 'message'])->middlewa
 Route::post('/chatbot/report-fraud', [ChatbotController::class, 'reportFraud'])->middleware('throttle:fraud-report')->name('chatbot.report-fraud');
 // Restores the chat after a page change and picks up staff replies (cheap: database only)
 Route::get('/chatbot/history', [ChatbotController::class, 'history'])->middleware('throttle:chatbot-history')->name('chatbot.history');
+Route::post('/chatbot/feedback', [ChatbotController::class, 'feedback'])->middleware('throttle:chatbot-history')->name('chatbot.feedback');
 
 // ── CHATBOT ADMIN ───────────────────────────────────────────
 Route::middleware(['auth', 'role:chatbot-admin|super-admin'])

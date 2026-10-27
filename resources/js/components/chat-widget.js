@@ -5,8 +5,10 @@
  *
  * The conversation lives on the server (ChatbotService): this widget only shows it.
  * - On page load it restores the conversation, so changing page doesn't wipe the chat.
- * - While open it checks for staff replies every 20 s; a badge shows replies that
- *   arrived while it was closed.
+ *   Only for visitors who have chatted (localStorage flag): everyone else costs nothing.
+ * - Only while a question is waiting for staff does it check for their reply (every 20 s);
+ *   a badge shows a reply that arrived while the chat was closed.
+ * - Each bot answer can be rated 👍 / 👎 (Chatbot dashboard).
  * - Every failure (expired session, server error, timeout, offline) gets a visible reply:
  *   the chat never just goes silent.
  */
@@ -14,10 +16,16 @@ const POLL_MS = 20000;
 const REQUEST_TIMEOUT_MS = 20000;
 const SEEN_KEY = 'nacvs-chat-seen';   // newest message id the visitor has seen
 const LANG_KEY = 'nacvs-chat-lang';
+const ACTIVE_KEY = 'nacvs-chat-active';          // when this browser last chatted (all tabs)
+const ACTIVE_MS = 2 * 60 * 60 * 1000;            // the server session (and chat) lasts 2 hours
 
 const store = {
     get: (key) => { try { return sessionStorage.getItem(key); } catch { return null; } },
     set: (key, value) => { try { sessionStorage.setItem(key, String(value)); } catch { /* private mode */ } },
+};
+const markActive = () => { try { localStorage.setItem(ACTIVE_KEY, String(Date.now())); } catch { /* private mode */ } };
+const recentlyActive = () => {
+    try { return Date.now() - Number(localStorage.getItem(ACTIVE_KEY) || 0) < ACTIVE_MS; } catch { return true; }
 };
 
 export function initChatWidget() {
@@ -37,7 +45,7 @@ export function initChatWidget() {
         langBtn: $('lang-btn'),
         toggleBtn: $('chat-toggle-btn'),
     };
-    const urls = { message: root.dataset.messageUrl, history: root.dataset.historyUrl };
+    const urls = { message: root.dataset.messageUrl, history: root.dataset.historyUrl, feedback: root.dataset.feedbackUrl };
     let texts = { en: {}, am: {} };
     try { texts = JSON.parse(root.dataset.texts || '{}'); } catch { /* keep the empty fallback */ }
 
@@ -45,6 +53,7 @@ export function initChatWidget() {
     let busy = false;         // a message is on its way: no second one until it's answered
     let lastId = 0;           // newest message shown
     let pollTimer = null;
+    let waitingForStaff = false;
     let lang = store.get(LANG_KEY) === 'am' ? 'am' : 'en';
     const t = (key) => texts[lang]?.[key] ?? texts.en?.[key] ?? '';
 
@@ -60,10 +69,42 @@ export function initChatWidget() {
         .replace(/`([^`]+)`/g, '<code>$1</code>')
         .replace(/\n/g, '<br>');
 
-    const appendMsg = (sender, text) => {
+    /** 👍 / 👎 under a bot answer; the rating is stored with that message on the server. */
+    const addFeedback = (div, messageId) => {
+        const bar = document.createElement('div');
+        bar.className = 'msg-feedback';
+        const buttons = [[true, '👍', 'helpful'], [false, '👎', 'not_helpful']].map(([helpful, icon, label]) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = icon;
+            btn.setAttribute('aria-label', t(label));
+            btn.setAttribute('aria-pressed', 'false');
+            btn.addEventListener('click', async () => {
+                buttons.forEach((b) => { b.disabled = true; });
+                btn.setAttribute('aria-pressed', 'true');
+                btn.title = t('rated');
+                try {
+                    await fetch(urls.feedback, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json', Accept: 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content ?? '',
+                        },
+                        body: JSON.stringify({ message_id: messageId, helpful }),
+                    });
+                } catch { /* a lost rating is not worth bothering the visitor about */ }
+            });
+            return btn;
+        });
+        bar.append(...buttons);
+        div.appendChild(bar);
+    };
+
+    const appendMsg = (sender, text, messageId = null) => {
         const div = document.createElement('div');
         div.className = sender === 'bot' ? 'bot-msg' : 'user-msg';
         div.innerHTML = `<div class="msg-bubble">${toHtml(text)}</div>`;
+        if (sender === 'bot' && messageId && urls.feedback) addFeedback(div, messageId);
         els.messages.appendChild(div);
         scrollToBottom();
         return div;
@@ -119,26 +160,33 @@ export function initChatWidget() {
                 signal: AbortSignal.timeout?.(REQUEST_TIMEOUT_MS),
             });
             if (!res.ok) return 0;
-            const { messages = [] } = await res.json();
+            const { messages = [], waiting_for_staff: waiting = false } = await res.json();
             let staffReplies = 0;
             messages.forEach((m) => {
                 if (m.id <= lastId) return;
-                appendMsg(m.sender, m.text);
+                appendMsg(m.sender, m.text, m.sender === 'bot' ? m.id : null);
                 lastId = m.id;
                 if (m.layer === 'staff' && m.id > Number(store.get(SEEN_KEY) || 0)) staffReplies++;
             });
+            setWaiting(waiting);
             return staffReplies;
         } catch {
             return 0;   // offline or slow: try again on the next poll
         }
     };
 
-    const startPolling = () => {
-        if (!pollTimer) pollTimer = setInterval(() => fetchHistory(lastId).then(markSeen), POLL_MS);
-    };
-    const stopPolling = () => {
-        clearInterval(pollTimer);
-        pollTimer = null;
+    // Check for staff replies only while a question is waiting for them
+    const poll = () => fetchHistory(lastId).then((staffReplies) => {
+        if (isOpen) markSeen(); else if (staffReplies > 0) showBadge();
+    });
+    const setWaiting = (waiting) => {
+        waitingForStaff = Boolean(waiting);
+        if (waitingForStaff && !pollTimer) {
+            pollTimer = setInterval(poll, POLL_MS);
+        } else if (!waitingForStaff && pollTimer) {
+            clearInterval(pollTimer);
+            pollTimer = null;
+        }
     };
 
     const setOpen = (open) => {
@@ -151,11 +199,9 @@ export function initChatWidget() {
         if (open) {
             els.badge.hidden = true;
             markSeen();
-            startPolling();
             els.input.focus();
             scrollToBottom();
         } else {
-            stopPolling();
             if (document.activeElement && els.window.contains(document.activeElement)) {
                 els.toggleBtn.focus();   // keep keyboard focus somewhere sensible
             }
@@ -194,12 +240,14 @@ export function initChatWidget() {
         if (!message || busy) return;
 
         appendMsg('user', message);
+        markActive();
         setBusy(true);
         showTyping();
         const data = await postMessage({ message, lang });
         hideTyping();
-        appendMsg('bot', data.reply);
+        appendMsg('bot', data.reply, data.message_id ?? null);
         if (data.message_id) lastId = Math.max(lastId, data.message_id);
+        if ('waiting_for_staff' in data) setWaiting(data.waiting_for_staff);
         if (isOpen) markSeen(); else showBadge();
         setBusy(false);
         if (isOpen) els.input.focus();
@@ -229,8 +277,11 @@ export function initChatWidget() {
 
     renderLanguage();
 
-    // Restore the conversation; badge if staff answered while the visitor was away
-    fetchHistory(0).then((staffReplies) => {
-        if (staffReplies > 0 && !isOpen) showBadge();
-    });
+    // Restore the conversation (only for visitors who chatted recently); badge if staff
+    // answered while the visitor was away
+    if (recentlyActive()) {
+        fetchHistory(0).then((staffReplies) => {
+            if (staffReplies > 0 && !isOpen) showBadge();
+        });
+    }
 }
