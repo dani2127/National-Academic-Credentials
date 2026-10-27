@@ -136,9 +136,10 @@ class ChatbotArchitectureTest extends TestCase
 
         Http::assertSent(function (Request $request) {
             $contents = collect($request['messages'])->pluck('content');
+            $question = "<visitor_question>\nand for diploma holders?\n</visitor_question>";
 
-            return $contents->last() === 'and for diploma holders?'
-                && $contents->filter(fn ($c) => $c === 'and for diploma holders?')->count() === 1;
+            return $contents->last() === $question
+                && $contents->filter(fn ($c) => $c === $question)->count() === 1;
         });
 
         // Same question in Amharic mode must not be served the cached English answer

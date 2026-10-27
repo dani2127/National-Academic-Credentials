@@ -63,10 +63,6 @@
 .user-msg .msg-bubble { background: var(--nacvs-primary); color: #fff; border-bottom-right-radius: 4px; }
 .msg-bubble code { background: rgba(255, 255, 255, .3); color: inherit; padding: 1px 4px; border-radius: 4px; font-size: var(--nacvs-fs-xs); }
 .bot-msg .msg-bubble code { background: rgba(var(--nacvs-primary-rgb), .12); color: var(--nacvs-primary-text); }
-.chat-help-list { margin: .5rem 0 0; padding: 0; list-style: none; }
-.chat-help-list li { display: flex; gap: 6px; align-items: baseline; }
-.chat-help-list .bi { color: var(--nacvs-primary-text); }
-.chat-help-hint { margin-top: .6rem; font-size: var(--nacvs-fs-xs); color: var(--nacvs-text-muted); }
 
 /* Typing indicator */
 .typing-bubble { display: flex; gap: 4px; padding: 8px 12px; background: var(--nacvs-primary-subtle); border-radius: 16px; width: fit-content; }

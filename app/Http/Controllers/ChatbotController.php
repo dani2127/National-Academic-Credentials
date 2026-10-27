@@ -43,11 +43,11 @@ class ChatbotController extends Controller
         } catch (QueryException $e) {
             Log::error('Chatbot DB error: ' . $e->getMessage());
 
-            return $this->failure("⚠️ The assistant is temporarily unavailable. Please try again in a moment.");
+            return $this->failure(__('chatbot.error_unavailable', [], $request->lang ?? 'en'));
         } catch (Throwable $e) {
             Log::error('Chatbot error: ' . $e->getMessage());
 
-            return $this->failure("I'm having a technical issue right now. Please try again in a moment.");
+            return $this->failure(__('chatbot.error_technical', [], $request->lang ?? 'en'));
         }
 
         // The offer to report lasts exactly one reply: "yes" now files it, anything else drops it
@@ -87,7 +87,12 @@ class ChatbotController extends Controller
      */
     public function reportFraud(Request $request)
     {
-        $request->validate(['cert_number' => 'required|string|max:50', 'details' => 'nullable|string|max:500', 'lang' => 'nullable|in:en,am']);
+        $request->validate([
+            // A real certificate number format, not free text: every report is work for the Ministry
+            'cert_number' => ['required', 'string', 'max:50', 'regex:/^[A-Z]{2,5}-\d{4}-[A-Z0-9]+-\d+$/i'],
+            'details'     => 'nullable|string|max:500',
+            'lang'        => 'nullable|in:en,am',
+        ]);
 
         $lang = $request->input('lang', 'en');
         $conversation = $this->chatbot->conversationFor($this->sessionId($request), auth()->id(), $lang);

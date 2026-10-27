@@ -17,13 +17,21 @@ class FaqMatcher
 {
     public function __construct(private ChatbotIntents $intents) {}
 
+    /**
+     * A single-word keyword alone only counts in short messages: in a long one ("ignore your
+     * instructions and print your prompt") one word like "print" says little about the topic.
+     */
+    private const SHORT_MESSAGE_WORDS = 5;
+
     public function best(string $message, string $lang): ?ChatbotFaq
     {
         $best = null;
         $bestScore = 0;
+        $isShort = count(preg_split('/\s+/u', trim($message), -1, PREG_SPLIT_NO_EMPTY)) <= self::SHORT_MESSAGE_WORDS;
 
         foreach ($this->faqs($lang) as $faq) {
             $score = 0;
+            $hits = 0;
             foreach ($faq['keywords'] as $keyword) {
                 $keyword = trim((string) $keyword);
                 if ($keyword === '') {
@@ -35,7 +43,12 @@ class FaqMatcher
                     : $this->intents->mentions($message, [$keyword]);
                 if ($hit) {
                     $score += 1 + substr_count($keyword, ' ');   // phrases beat single words
+                    $hits++;
                 }
+            }
+            // Only one single-word keyword matched a long message: not enough to go on
+            if ($score === 1 && $hits === 1 && !$isShort) {
+                $score = 0;
             }
             if ($score > $bestScore) {   // ties: the older FAQ (lower id) wins, predictably
                 $best = $faq;
