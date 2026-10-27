@@ -76,7 +76,7 @@
                         <button type="submit" class="btn btn-success"><i class="bi bi-upload me-1" aria-hidden="true"></i>Upload</button>
                     </div>
                     <div class="form-text mt-2">
-                        <a href="#" class="text-primary"><i class="bi bi-download me-1" aria-hidden="true"></i>Download template</a>
+                        <a href="{{ asset('templates/nacvs-bulk-verification-template.xlsx') }}" class="text-primary" download><i class="bi bi-download me-1" aria-hidden="true"></i>Download template</a>
                     </div>
                 </form>
             </div>

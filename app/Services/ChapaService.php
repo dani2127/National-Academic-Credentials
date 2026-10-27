@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\SubscriptionPayment;
+use App\Models\SubscriptionPlan;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
@@ -26,6 +27,21 @@ class ChapaService
     {
         $this->secretKey = (string) config('services.chapa.secret_key');
         $this->baseUrl = rtrim((string) config('services.chapa.base_url', 'https://api.chapa.co/v1'), '/');
+    }
+
+    /**
+     * What the payer sees on Chapa's checkout. An upgrade is still attached to the old
+     * subscription until it's paid, so name the plan being bought (target_plan).
+     */
+    private function describe(SubscriptionPayment $payment): string
+    {
+        if ($payment->target_plan) {
+            $plan = SubscriptionPlan::where('slug', $payment->target_plan)->value('name') ?? $payment->target_plan;
+
+            return "Upgrade to {$plan}";
+        }
+
+        return 'Payment for ' . ($payment->subscription->plan->name ?? 'subscription');
     }
 
     /**
@@ -54,7 +70,7 @@ class ChapaService
             'customization' => [
                 // Chapa limits the title to 16 chars and the description to letters, numbers, spaces, - _ .
                 'title' => 'NACVS Payment',
-                'description' => preg_replace('/[^A-Za-z0-9 ._-]/', '', 'Payment for ' . ($payment->subscription->plan->name ?? 'subscription')),
+                'description' => preg_replace('/[^A-Za-z0-9 ._-]/', '', $this->describe($payment)),
             ],
         ];
 

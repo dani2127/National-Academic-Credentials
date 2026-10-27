@@ -42,7 +42,7 @@
                     </td>
                     <td data-label="{{ __('Submitted By') }}"><small>{{ $g->submittedBy?->name ?? '—' }}</small></td>
                     <td data-label="{{ __('Days Waiting') }}">
-                        @php $days = $g->created_at->diffInDays(now()); @endphp
+                        @php $days = (int) $g->created_at->diffInDays(now()); @endphp {{-- whole days (Carbon 3 returns fractions) --}}
                         <span class="badge {{ $days > 7 ? 'bg-danger' : 'bg-secondary' }}">{{ $days }}d</span>
                     </td>
                     <td data-label="{{ __('Action') }}">

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\ChatbotEscalation;
 use App\Models\FraudFlag;
 use App\Models\Graduate;
 use App\Models\User;
@@ -12,11 +13,15 @@ use App\Models\User;
  */
 class NavigationMenu
 {
-    /** Small counters shown next to menu items. Only computed when the item is visible. */
+    /**
+     * Small counters shown next to menu items. Only computed when the item is visible.
+     * key => [badge style, [[model, scope, scope...], ...]]; the counts are added up.
+     */
     private const BADGES = [
         // Matches the Ministry "Pending Approval" page: records the institution has fully approved
-        'ministry_pending' => [Graduate::class, 'vpApproved', 'warning text-dark'],
-        'open_fraud'       => [FraudFlag::class, 'open', 'danger'],
+        'ministry_pending' => ['warning text-dark', [[Graduate::class, 'vpApproved']]],
+        // Matches the Fraud page: open fraud flags + open fraud reports from the chat assistant
+        'open_fraud'       => ['danger', [[FraudFlag::class, 'open'], [ChatbotEscalation::class, 'fraudReports', 'open']]],
     ];
 
     /** Bottom bar size on phones (plus the "Menu" button). */
@@ -80,8 +85,16 @@ class NavigationMenu
     {
         $badge = null;
         if (isset($item['badge'], self::BADGES[$item['badge']])) {
-            [$model, $scope, $style] = self::BADGES[$item['badge']];
-            $count = $model::query()->{$scope}()->count();
+            [$style, $sources] = self::BADGES[$item['badge']];
+            $count = 0;
+            foreach ($sources as $source) {
+                $scopes = $source;
+                $query = array_shift($scopes)::query();
+                foreach ($scopes as $scope) {
+                    $query->{$scope}();
+                }
+                $count += $query->count();
+            }
             $badge = $count > 0 ? ['count' => $count, 'style' => $style] : null;
         }
 

@@ -17,10 +17,17 @@ class ChatbotService
 
     public function conversationFor(string $sessionId, ?int $userId = null, string $lang = 'en'): ChatbotConversation
     {
-        return ChatbotConversation::firstOrCreate(
+        $conversation = ChatbotConversation::firstOrCreate(
             ['session_id' => $sessionId],
             ['user_id' => $userId, 'user_role' => auth()->user()?->getRoleNames()->first() ?? 'guest', 'language' => $lang]
         );
+
+        // The visitor can switch EN/AM mid-chat; answers must follow the current choice
+        if ($conversation->language !== $lang) {
+            $conversation->update(['language' => $lang]);
+        }
+
+        return $conversation;
     }
 
     // ========================================================
@@ -319,7 +326,9 @@ class ChatbotService
     {
         $this->escalate($conversation->id, $question, 'chatbot_admin');
         return [
-            'text' => "I'm not able to answer that question directly. I've forwarded your message to our team who will respond shortly. Is there anything else I can help you with?",
+            'text' => $conversation->language === 'am'
+                ? 'ለዚህ ጥያቄ በቀጥታ መልስ መስጠት አልቻልኩም። መልእክትዎን ለቡድናችን አስተላልፌያለሁ፤ በቅርቡ ምላሽ ይሰጣሉ። ሌላ የምረዳዎት ነገር አለ?'
+                : "I'm not able to answer that question directly. I've forwarded your message to our team who will respond shortly. Is there anything else I can help you with?",
             'type' => 'escalation',
             'tokens' => 0,
         ];

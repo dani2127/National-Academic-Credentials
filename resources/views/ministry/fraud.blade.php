@@ -62,4 +62,50 @@
     </div>
     <div class="px-3 pb-3">{{ $flags->links() }}</div>
 </div>
+
+{{-- Reports sent by the public through the chat assistant --}}
+<div class="nacvs-table mt-4">
+    <div class="table-header">
+        <h6><i class="bi bi-chat-left-text text-warning me-2" aria-hidden="true"></i>{{ __('Reports from the public (chat assistant)') }}</h6>
+        <span class="badge {{ $openReportCount ? 'bg-danger' : 'bg-secondary' }}">{{ $openReportCount }} {{ __('Open') }}</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover table-stack">
+            <thead>
+                <tr><th>{{ __('Report') }}</th><th>{{ __('Status') }}</th><th>{{ __('Received') }}</th><th>{{ __('Actions') }}</th></tr>
+            </thead>
+            <tbody>
+                @forelse($publicReports as $report)
+                <tr>
+                    <td data-label="{{ __('Report') }}" class="fs-sm">
+                        {{ $report->user_question }}
+                        @if($report->staff_response)
+                            <div class="text-muted fs-xs mt-1"><i class="bi bi-reply me-1" aria-hidden="true"></i>{{ $report->staff_response }}
+                                @if($report->resolvedBy) — {{ $report->resolvedBy->name }} @endif</div>
+                        @endif
+                    </td>
+                    <td data-label="{{ __('Status') }}">
+                        <span class="badge {{ $report->status === 'open' ? 'bg-danger' : 'bg-success' }}">{{ $report->status === 'open' ? __('Open') : __('Reviewed') }}</span>
+                    </td>
+                    <td data-label="{{ __('Received') }}"><small class="text-muted">{{ $report->created_at->diffForHumans() }}</small></td>
+                    <td data-label="{{ __('Actions') }}">
+                        @if($report->status === 'open')
+                        <form method="POST" action="{{ route('ministry.fraud.reports.resolve', $report) }}" class="d-flex gap-2 justify-content-end">
+                            @csrf
+                            <label for="report-notes-{{ $report->id }}" class="visually-hidden">{{ __('Notes') }}</label>
+                            <input id="report-notes-{{ $report->id }}" type="text" name="notes" class="form-control form-control-sm" placeholder="{{ __('Notes (optional)') }}" maxlength="1000">
+                            <button type="submit" class="btn btn-sm btn-success text-nowrap">
+                                <i class="bi bi-check" aria-hidden="true"></i> {{ __('Mark reviewed') }}
+                            </button>
+                        </form>
+                        @endif
+                    </td>
+                </tr>
+                @empty
+                <tr><td colspan="4" class="text-center py-4 text-muted">{{ __('No reports from the public yet.') }}</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
 @endsection

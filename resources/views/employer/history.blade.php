@@ -13,7 +13,7 @@
 
 <div class="mb-3">
     <a href="{{ route('employer.verify') }}" class="btn btn-outline-primary">
-        <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{{ __('← Back to Verify') }}
+        <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{{ __('Back to Verify') }}
     </a>
 </div>
 

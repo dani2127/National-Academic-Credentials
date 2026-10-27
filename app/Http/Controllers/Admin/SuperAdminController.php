@@ -128,8 +128,9 @@ class SuperAdminController extends Controller
             'address'                 => 'nullable|string',
         ]);
 
-        $data['is_active']    = true;
-        $data['is_accredited'] = true;
+        // Registration with the Ministry is the accreditation; new institutions start active
+        $data['is_active']  = true;
+        $data['created_by'] = $request->user()->id;
 
         HigherEducationInstitution::create($data);
 

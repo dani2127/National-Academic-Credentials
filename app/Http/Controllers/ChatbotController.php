@@ -131,7 +131,7 @@ class ChatbotController extends Controller
      */
     public function reportFraud(Request $request)
     {
-        $request->validate(['cert_number' => 'required|string|max:50', 'details' => 'nullable|string|max:500']);
+        $request->validate(['cert_number' => 'required|string|max:50', 'details' => 'nullable|string|max:500', 'lang' => 'nullable|in:en,am']);
 
         // Always record the report: before, it was silently dropped (while still saying
         // "submitted") when the visitor had no chat conversation in their session yet
@@ -141,10 +141,12 @@ class ChatbotController extends Controller
 
         $this->chatbot->escalate(
             conversationId: $conversation->id,
-            userQuestion:   "Suspected fraudulent certificate: {$request->cert_number}. Details: {$request->details}",
+            userQuestion:   "Suspected fraudulent certificate: {$request->cert_number}." . (filled($request->details) ? " Details: {$request->details}" : ''),
             type:           'fraud_officer',
         );
 
-        return response()->json(['reply' => "✅ Your fraud report has been submitted. Our Fraud Officer at the Ministry of Education will investigate certificate `{$request->cert_number}` and follow up. Thank you for helping keep Ethiopia's credential system secure. 🛡️"]);
+        return response()->json(['reply' => $request->input('lang') === 'am'
+            ? "✅ የማጭበርበር ሪፖርትዎ ገብቷል። የትምህርት ሚኒስቴር የማጭበርበር ኦፊሰር የምስክር ወረቀት `{$request->cert_number}` ን ይመረምራል። የኢትዮጵያን የምስክር ወረቀት ሥርዓት ደህንነት ለመጠበቅ ስላገዙ እናመሰግናለን። 🛡️"
+            : "✅ Your fraud report has been submitted. Our Fraud Officer at the Ministry of Education will investigate certificate `{$request->cert_number}` and follow up. Thank you for helping keep Ethiopia's credential system secure. 🛡️"]);
     }
 }

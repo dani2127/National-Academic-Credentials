@@ -107,7 +107,7 @@ export function initChatWidget() {
     const reportFraud = async (certNumber) => {
         showTyping();
         try {
-            const data = await post(urls.report, { cert_number: certNumber, details: '' });
+            const data = await post(urls.report, { cert_number: certNumber, details: '', lang });
             hideTyping();
             if (data.reply) appendMsg('bot', data.reply);
         } catch {
