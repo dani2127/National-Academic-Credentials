@@ -19,6 +19,13 @@ class HigherEducationInstitution extends Model
         'is_active' => 'boolean',
     ];
 
+    /** The chatbot caches institution names (ChatbotService::mentionedInstitutionId). */
+    protected static function booted(): void
+    {
+        static::saved(fn () => \Illuminate\Support\Facades\Cache::forget('chatbot_institution_names'));
+        static::deleted(fn () => \Illuminate\Support\Facades\Cache::forget('chatbot_institution_names'));
+    }
+
     // --- Relationships ---
 
     public function graduates(): HasMany

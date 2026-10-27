@@ -7,6 +7,8 @@ use App\Models\ChatbotConversation;
 use App\Models\ChatbotEscalation;
 use App\Models\ChatbotFaq;
 use App\Models\ChatbotMessage;
+use App\Services\Chatbot\GroqClient;
+use App\Services\ChatbotService;
 use Illuminate\Http\Request;
 
 class ChatbotAdminController extends Controller
@@ -87,7 +89,7 @@ class ChatbotAdminController extends Controller
         return view('chatbot.admin.escalations', compact('escalations'));
     }
 
-    public function resolveEscalation(Request $request, ChatbotEscalation $escalation)
+    public function resolveEscalation(Request $request, ChatbotEscalation $escalation, ChatbotService $chatbot)
     {
         $request->validate(['staff_response' => 'required|string|max:1000']);
 
@@ -98,7 +100,44 @@ class ChatbotAdminController extends Controller
             'resolved_at'    => now(),
         ]);
 
-        return back()->with('success', 'Escalation resolved.');
+        // The visitor was told the answer would appear in their chat
+        $chatbot->deliverStaffReply($escalation);
+
+        return back()->with('success', 'Escalation resolved. The answer was sent to the visitor\'s chat.');
+    }
+
+    /** Health check for the chatbot set-up (makes one small paid Groq call). */
+    public function diagnose(GroqClient $groq)
+    {
+        $results = [];
+
+        try {
+            $results['chatbot_tables'] = '✅ Tables exist (' . ChatbotConversation::count() . ' conversations)';
+        } catch (\Throwable $e) {
+            $results['chatbot_tables'] = '❌ Tables missing — run: php artisan migrate';
+        }
+
+        $results['groq_api_key'] = $groq->isConfigured() ? '✅ API key is set' : '❌ GROQ_API_KEY not set in .env';
+        $results['groq_api_call'] = $groq->ping();
+
+        try {
+            $faqCount = ChatbotFaq::count();
+            $results['faq_count'] = $faqCount > 0
+                ? "✅ {$faqCount} FAQs in knowledge base (" . ChatbotFaq::forLanguage('am')->count() . ' in Amharic)'
+                : '⚠️ No FAQs — run: php artisan db:seed --class=ChatbotFaqSeeder';
+        } catch (\Throwable $e) {
+            $results['faq_count'] = '❌ Cannot check FAQs — tables missing';
+        }
+
+        return response()->json([
+            'status'  => 'NACVS Chatbot Diagnostic Report',
+            'results' => $results,
+            'instructions' => [
+                'If tables missing' => 'Run: php artisan migrate --force',
+                'If key missing'    => 'Add GROQ_API_KEY in .env file',
+                'Get free Groq key' => 'https://console.groq.com — free, no credit card',
+            ],
+        ]);
     }
 
     // ── Conversation Viewer ──

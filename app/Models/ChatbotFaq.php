@@ -22,6 +22,13 @@ class ChatbotFaq extends Model
         'general'      => 'General Information',
     ];
 
+    /** The chatbot caches FAQs (Chatbot\FaqMatcher); refresh it whenever an admin edits one. */
+    protected static function booted(): void
+    {
+        static::saved(fn () => \App\Services\Chatbot\FaqMatcher::forget());
+        static::deleted(fn () => \App\Services\Chatbot\FaqMatcher::forget());
+    }
+
     public function scopeActive($query)
     {
         return $query->where('is_active', true);

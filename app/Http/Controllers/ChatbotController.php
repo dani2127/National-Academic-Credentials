@@ -3,12 +3,21 @@
 namespace App\Http\Controllers;
 
 use App\Services\ChatbotService;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Throwable;
 
+/**
+ * Public chat endpoints used by the widget (resources/js/components/chat-widget.js).
+ * The conversation logic lives in ChatbotService; this class only handles the session.
+ */
 class ChatbotController extends Controller
 {
+    /** Session key: certificate the bot offered to report in its last reply ("reply yes"). */
+    private const PENDING_FRAUD = 'chatbot_pending_fraud';
+
     public function __construct(private ChatbotService $chatbot) {}
 
     /**
@@ -21,132 +30,85 @@ class ChatbotController extends Controller
             'lang'    => 'nullable|in:en,am',
         ]);
 
-        $sessionId = $request->session()->get('chatbot_session_id', Str::uuid()->toString());
-        $request->session()->put('chatbot_session_id', $sessionId);
+        $sessionId = $this->sessionId($request);
 
         try {
             $result = $this->chatbot->respond(
-                userMessage: $request->message,
-                sessionId:   $sessionId,
-                userId:      auth()->id(),
-                lang:        $request->lang ?? 'en',
+                userMessage:      $request->message,
+                sessionId:        $sessionId,
+                userId:           auth()->id(),
+                lang:             $request->lang ?? 'en',
+                pendingFraudCert: $request->session()->get(self::PENDING_FRAUD),
             );
+        } catch (QueryException $e) {
+            Log::error('Chatbot DB error: ' . $e->getMessage());
 
-            return response()->json([
-                'reply'  => $result['text'],
-                'type'   => $result['type'],
-                'action' => $result['action'] ?? null,
-                // The widget needs this to offer "type yes to report" for an unknown certificate
-                'cert_number' => $result['cert_number'] ?? null,
-            ]);
+            return $this->failure("⚠️ The assistant is temporarily unavailable. Please try again in a moment.");
+        } catch (Throwable $e) {
+            Log::error('Chatbot error: ' . $e->getMessage());
 
-        } catch (\Illuminate\Database\QueryException $e) {
-            // Database table doesn't exist yet — migration not run
-            \Log::error('Chatbot DB error: ' . $e->getMessage());
-            return response()->json([
-                'reply' => "⚠️ The chatbot is being set up. Please run database migrations and try again shortly.",
-                'type'  => 'error',
-            ], 200);
-
-        } catch (\Exception $e) {
-            \Log::error('Chatbot error: ' . $e->getMessage());
-            return response()->json([
-                'reply' => "I'm having a technical issue right now. Please try again in a moment.",
-                'type'  => 'error',
-            ], 200);
-        }
-    }
-
-    /**
-     * Diagnostic endpoint — /chatbot-admin/diagnose, chatbot-admin and super-admin only
-     * (it makes a paid Groq call, so it must not be public).
-     */
-    public function diagnose(Request $request)
-    {
-        $results = [];
-
-        // 1. Check tables exist
-        try {
-            \DB::table('chatbot_conversations')->count();
-            $results['chatbot_tables'] = '✅ Tables exist';
-        } catch (\Exception $e) {
-            $results['chatbot_tables'] = '❌ Tables missing — run: php artisan migrate';
+            return $this->failure("I'm having a technical issue right now. Please try again in a moment.");
         }
 
-        // 2. Check API key
-        $apiKey = config('services.groq.api_key');
-        if (!$apiKey) {
-            $results['groq_api_key'] = '❌ GROQ_API_KEY not set in .env';
+        // The offer to report lasts exactly one reply: "yes" now files it, anything else drops it
+        if (($result['action'] ?? null) === 'offer_fraud_report') {
+            $request->session()->put(self::PENDING_FRAUD, $result['cert_number']);
         } else {
-            $results['groq_api_key'] = '✅ API key is set'; // never echo any part of the key
-        }
-
-        // 3. Test actual Groq API call
-        if ($apiKey) {
-            try {
-                $response = Http::withHeaders([
-                    'Authorization' => 'Bearer ' . $apiKey,
-                    'Content-Type'  => 'application/json',
-                ])->timeout(10)->post(config('services.groq.url'), [
-                    'model'    => config('services.groq.model'),
-                    'messages' => [['role' => 'user', 'content' => 'Say: NACVS test OK']],
-                    'max_tokens' => 20,
-                ]);
-
-                if ($response->successful()) {
-                    $text = $response->json()['choices'][0]['message']['content'] ?? 'no text';
-                    $results['groq_api_call'] = '✅ Groq API responded: ' . trim($text);
-                } else {
-                    $results['groq_api_call'] = '❌ Groq API error: ' . $response->status() . ' — '
-                        . Str::limit((string) ($response->json('error.message') ?? $response->body()), 200);
-                }
-            } catch (\Exception $e) {
-                $results['groq_api_call'] = '❌ Connection failed: ' . $e->getMessage();
-            }
-        } else {
-            $results['groq_api_call'] = '⏭️ Skipped — no API key';
-        }
-
-        // 4. Check FAQ count
-        try {
-            $faqCount = \DB::table('chatbot_faqs')->count();
-            $results['faq_count'] = $faqCount > 0 ? "✅ {$faqCount} FAQs in knowledge base" : '⚠️ No FAQs — run: php artisan db:seed --class=ChatbotFaqSeeder';
-        } catch (\Exception $e) {
-            $results['faq_count'] = '❌ Cannot check FAQs — tables missing';
+            $request->session()->forget(self::PENDING_FRAUD);
         }
 
         return response()->json([
-            'status'  => 'NACVS Chatbot Diagnostic Report',
-            'results' => $results,
-            'instructions' => [
-                'If tables missing' => 'Run: php artisan migrate --force',
-                'If key missing'    => 'Add GROQ_API_KEY in .env file',
-                'Get free Groq key' => 'https://console.groq.com — free, no credit card',
-            ]
+            'reply'       => $result['text'],
+            'type'        => $result['type'],
+            'action'      => $result['action'] ?? null,
+            'cert_number' => $result['cert_number'] ?? null,
+            'message_id'  => $result['message_id'],
         ]);
     }
 
     /**
-     * User confirms they want to submit a fraud report via chat.
+     * The conversation so far (restores the chat after a page change) and staff replies
+     * that arrived since `after`. Returns nothing for a session that never chatted.
+     */
+    public function history(Request $request)
+    {
+        $request->validate(['after' => 'nullable|integer|min:0']);
+
+        $sessionId = $request->session()->get('chatbot_session_id');
+
+        return response()->json([
+            'messages' => $sessionId ? $this->chatbot->history($sessionId, (int) $request->query('after', 0)) : [],
+        ]);
+    }
+
+    /**
+     * Report a suspicious certificate directly (kept for API clients; the widget now just
+     * sends "yes" to the bot's offer, which is handled in message()).
      */
     public function reportFraud(Request $request)
     {
         $request->validate(['cert_number' => 'required|string|max:50', 'details' => 'nullable|string|max:500', 'lang' => 'nullable|in:en,am']);
 
-        // Always record the report: before, it was silently dropped (while still saying
-        // "submitted") when the visitor had no chat conversation in their session yet
-        $sessionId = $request->session()->get('chatbot_session_id', Str::uuid()->toString());
+        $lang = $request->input('lang', 'en');
+        $conversation = $this->chatbot->conversationFor($this->sessionId($request), auth()->id(), $lang);
+        $request->session()->forget(self::PENDING_FRAUD);
+
+        return response()->json([
+            'reply' => $this->chatbot->fileFraudReport($conversation, $request->cert_number, $request->details, $lang),
+        ]);
+    }
+
+    private function sessionId(Request $request): string
+    {
+        $sessionId = $request->session()->get('chatbot_session_id') ?: Str::uuid()->toString();
         $request->session()->put('chatbot_session_id', $sessionId);
-        $conversation = $this->chatbot->conversationFor($sessionId, auth()->id(), $request->input('lang', 'en'));
 
-        $this->chatbot->escalate(
-            conversationId: $conversation->id,
-            userQuestion:   "Suspected fraudulent certificate: {$request->cert_number}." . (filled($request->details) ? " Details: {$request->details}" : ''),
-            type:           'fraud_officer',
-        );
+        return $sessionId;
+    }
 
-        return response()->json(['reply' => $request->input('lang') === 'am'
-            ? "✅ የማጭበርበር ሪፖርትዎ ገብቷል። የትምህርት ሚኒስቴር የማጭበርበር ኦፊሰር የምስክር ወረቀት `{$request->cert_number}` ን ይመረምራል። የኢትዮጵያን የምስክር ወረቀት ሥርዓት ደህንነት ለመጠበቅ ስላገዙ እናመሰግናለን። 🛡️"
-            : "✅ Your fraud report has been submitted. Our Fraud Officer at the Ministry of Education will investigate certificate `{$request->cert_number}` and follow up. Thank you for helping keep Ethiopia's credential system secure. 🛡️"]);
+    private function failure(string $reply)
+    {
+        // 200 so the widget shows the text instead of a generic connection error
+        return response()->json(['reply' => $reply, 'type' => 'error'], 200);
     }
 }
