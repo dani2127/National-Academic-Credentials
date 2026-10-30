@@ -219,6 +219,31 @@ class Phase3SecurityTest extends TestCase
         $this->assertEquals(1500, $stats['daily_revenue'][now()->toDateString()]);
     }
 
+    // ── Ministry approve confirmation ────────────────────────────────────
+
+    public function test_graduate_name_cannot_break_out_of_the_approve_confirmation_script(): void
+    {
+        $graduate = $this->makeGraduate($this->makeInstitution(), [
+            'first_name' => "O'Brien\"</button><script>alert(1)</script>",
+            'last_name'  => "x');alert(2);('",
+            'status'     => Graduate::STATUS_VP_APPROVED,
+        ]);
+
+        $html = $this->actingAs($this->makeUser('ministry-admin'))
+            ->get(route('ministry.credentials.show', $graduate))
+            ->assertOk()
+            ->getContent();
+
+        // The browser HTML-decodes the attribute before running it as JavaScript, so check the decoded script
+        $this->assertSame(1, preg_match('/onclick="(return confirm\(\'Approve and issue[^"]*)"/', $html, $match));
+        $script = html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5);
+
+        $name = substr($script, strlen("return confirm('Approve and issue certificate for ' + "), -strlen(" + '?')"));
+        $this->assertMatchesRegularExpression("/^'[^'\"<>]*'$/", $name, 'the name must stay one quoted JavaScript string');
+        $this->assertSame($graduate->full_name, json_decode('"' . substr($name, 1, -1) . '"'));
+        $this->assertStringNotContainsString('<script>alert(1)</script>', $html);
+    }
+
     private function graduateForm(array $overrides = []): array
     {
         return $overrides + [
