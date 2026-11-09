@@ -203,14 +203,15 @@ class Graduate extends Model
         return $this->status === self::STATUS_MOE_APPROVED;
     }
 
+    /** The QR code and PDF are built on demand for every verified credential (QrCodeService, PdfService). */
     public function hasQrCode(): bool
     {
-        return !empty($this->qr_code_path);
+        return $this->isVerified() && !empty($this->certificate_number);
     }
 
     public function hasPdf(): bool
     {
-        return !empty($this->pdf_path);
+        return $this->hasQrCode();
     }
 
     public function getDeliveryStatusAttribute(): string

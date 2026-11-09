@@ -65,6 +65,13 @@ return [
             'transport' => 'resend',
         ],
 
+        // Brevo's HTTP API (registered in AppServiceProvider). Render's free plan blocks
+        // outbound SMTP ports, so mail has to go over HTTPS. Free plan: ~300 emails/day.
+        'brevo' => [
+            'transport' => 'brevo',
+            'key' => env('BREVO_API_KEY'),
+        ],
+
         'sendmail' => [
             'transport' => 'sendmail',
             'path' => env('MAIL_SENDMAIL_PATH', '/usr/sbin/sendmail -bs -i'),

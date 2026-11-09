@@ -9,6 +9,7 @@ use App\Models\Graduate;
 use App\Models\User;
 use App\Services\CertificateNumberService;
 use App\Services\FraudDetectionService;
+use App\Services\PdfService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -39,12 +40,15 @@ class Phase2RegressionTest extends TestCase
         ]);
     }
 
-    public function test_certificate_email_attaches_the_pdf_from_the_local_disk(): void
+    public function test_certificate_email_attaches_a_freshly_rendered_pdf(): void
     {
-        $mail = new CertificateIssued($this->issuedGraduateWithPdf()->load('institution'));
+        $graduate = $this->issuedGraduateWithPdf()->load('institution');
+        Storage::disk('local')->delete($graduate->pdf_path);   // e.g. wiped by a redeploy
 
-        // The file's bytes are read from storage/app/private via the local disk
-        $mail->assertHasAttachedData('%PDF-1.4 test', 'ETH-2025-TU-000001_certificate.pdf', ['mime' => 'application/pdf']);
+        $this->mock(PdfService::class, fn ($mock) => $mock->shouldReceive('render')->andReturn('%PDF-1.4 fresh'));
+        $mail = new CertificateIssued($graduate);
+
+        $mail->assertHasAttachedData('%PDF-1.4 fresh', 'ETH-2025-TU-000001_certificate.pdf', ['mime' => 'application/pdf']);
     }
 
     public function test_graduate_can_download_their_pdf(): void

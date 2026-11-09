@@ -14,10 +14,13 @@ use App\Support\NavigationMenu;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Symfony\Component\Mailer\Bridge\Brevo\Transport\BrevoTransportFactory;
+use Symfony\Component\Mailer\Transport\Dsn;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -53,6 +56,11 @@ class AppServiceProvider extends ServiceProvider
         });
 
         $this->configureRateLimits();
+
+        // MAIL_MAILER=brevo sends through Brevo's HTTP API (config/mail.php → mailers.brevo)
+        Mail::extend('brevo', fn (array $config) => (new BrevoTransportFactory)->create(
+            new Dsn('brevo+api', 'default', $config['key'] ?? null)
+        ));
 
         // One menu (config/navigation.php) for the sidebar and the phone bottom bar
         View::composer(['layouts.partials.sidebar-nav', 'layouts.partials.mobile-nav'], function ($view) {

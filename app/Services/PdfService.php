@@ -11,32 +11,37 @@ class PdfService
     public function __construct(private QrCodeService $qrCodeService) {}
 
     /**
-     * Generate a PDF certificate for an approved graduate.
-     * Returns the storage path.
+     * The certificate PDF for a verified graduate, as bytes. Downloads and e-mail
+     * attachments use this directly, so they work even when the stored copy is gone
+     * (Render's free plan wipes the disk on every restart).
      */
-    public function generateCertificate(Graduate $graduate): string
+    public function render(Graduate $graduate): string
     {
-        $graduate->load('institution', 'moeApprovedBy');
+        $graduate->loadMissing('institution', 'moeApprovedBy');
 
-        $qrSvg = $this->qrCodeService->getInlineSvg($graduate);
-
-        $pdf = Pdf::loadView('pdf.certificate', [
+        return Pdf::loadView('pdf.certificate', [
             'graduate'    => $graduate,
             'institution' => $graduate->institution,
-            'qrSvg'       => $qrSvg,
-            'issuedAt'    => now()->format('d F Y'),
+            'qrDataUri'   => $this->qrCodeService->getBase64($graduate),
+            'verifyUrl'   => route('public.verify.show', $graduate->certificate_number),
+            'issuedAt'    => ($graduate->moe_approved_at ?? now())->format('d F Y'),
         ])
         ->setPaper('a4', 'landscape')
         ->setOption('dpi', 150)
         ->setOption('isHtml5ParserEnabled', true)
-        ->setOption('isRemoteEnabled', true);
+        ->setOption('isRemoteEnabled', false)   // everything it needs is inline
+        ->output();
+    }
 
-        $dir      = 'credentials';
-        $filename = $graduate->certificate_number . '.pdf';
-        $path     = "{$dir}/{$filename}";
+    /**
+     * Save the certificate PDF at approval time. Returns the storage path.
+     */
+    public function generateCertificate(Graduate $graduate): string
+    {
+        $path = 'credentials/' . $graduate->certificate_number . '.pdf';
 
-        Storage::disk('local')->makeDirectory($dir);
-        Storage::disk('local')->put($path, $pdf->output());
+        Storage::disk('local')->makeDirectory('credentials');
+        Storage::disk('local')->put($path, $this->render($graduate));
 
         return $path;
     }

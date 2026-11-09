@@ -168,17 +168,18 @@ class CredentialWorkflowService
 
         try {
             DB::transaction(function () use ($graduate, $actor, $remarks, &$createdFiles) {
-                $graduate->update(['certificate_number' => $this->certService->generate($graduate)]);
+                $graduate->update([
+                    'certificate_number' => $this->certService->generate($graduate),
+                    'status'             => Graduate::STATUS_MOE_APPROVED,
+                    'moe_approved_by'    => $actor->id,
+                    'moe_approved_at'    => now(),
+                    'remarks'            => $remarks,
+                ]);
 
+                // The QR code and PDF show only an approved credential, so they come after the
+                // status change; a rendering failure rolls the whole approval back
                 $graduate->update(['qr_code_path' => $createdFiles[] = $this->qrCodeService->generate($graduate)]);
                 $graduate->update(['pdf_path' => $createdFiles[] = $this->pdfService->generateCertificate($graduate)]);
-
-                $graduate->update([
-                    'status'          => Graduate::STATUS_MOE_APPROVED,
-                    'moe_approved_by' => $actor->id,
-                    'moe_approved_at' => now(),
-                    'remarks'         => $remarks,
-                ]);
 
                 $this->log($graduate, $actor, 'moe_approved', 'moe', $remarks);
             });

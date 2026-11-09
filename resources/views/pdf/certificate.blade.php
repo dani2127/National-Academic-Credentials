@@ -2,240 +2,100 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Certificate — {{ $graduate->certificate_number }}</title>
+    {{-- dompdf has no flexbox, calc(), gradients or emoji fonts: the layout uses fixed
+         millimetre boxes, absolute positions and a table, so it always fits one A4 page. --}}
     <style>
         @page { margin: 0; size: A4 landscape; }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: 'DejaVu Serif', serif;
-            background: #fff;
-            width: 297mm;
-            height: 210mm;
-            position: relative;
-            overflow: hidden;
-        }
+        html, body { margin: 0; padding: 0; }
+        body { font-family: 'DejaVu Serif', serif; color: #333; }
 
-        /* Ethiopian flag stripe at top */
-        .flag-stripe {
-            display: flex;
-            height: 8px;
-            width: 100%;
-        }
-        .flag-stripe .g { background: #078930; flex: 1; }
-        .flag-stripe .y { background: #FCDD09; flex: 1; }
-        .flag-stripe .r { background: #DA121A; flex: 1; }
+        /* Ethiopian flag stripe along the top edge */
+        .flag { position: absolute; top: 0; left: 0; width: 297mm; height: 3mm; border-collapse: collapse; }
+        .flag td { padding: 0; height: 3mm; }
 
-        .outer-border {
-            margin: 6mm;
-            border: 3px solid #0a3d62;
-            height: calc(100% - 12mm);
-            position: relative;
-            padding: 8mm 12mm;
-        }
+        .frame { position: absolute; top: 8mm; left: 8mm; width: 281mm; height: 194mm; border: 1mm solid #0a3d62; }
+        .frame-inner { position: absolute; top: 1.5mm; left: 1.5mm; right: 1.5mm; bottom: 1.5mm; border: 0.3mm solid #c4a000; }
 
-        .inner-border {
-            position: absolute;
-            inset: 4px;
-            border: 1px solid #c4a000;
-        }
-
-        /* HEADER */
-        .cert-header {
-            text-align: center;
-            margin-bottom: 6mm;
-            position: relative;
-            z-index: 1;
-        }
-
-        .cert-header .ethiopia {
-            font-size: 9pt;
-            color: #666;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-        }
-
-        .cert-header h1 {
-            font-size: 22pt;
-            color: #0a3d62;
-            font-weight: bold;
-            margin: 2mm 0 1mm;
-            text-transform: uppercase;
-            letter-spacing: 3px;
-        }
-
-        .cert-header .issued-by {
-            font-size: 9pt;
-            color: #555;
-        }
-
-        /* GOLD DIVIDER */
-        .divider {
-            border: none;
-            height: 2px;
-            background: linear-gradient(to right, transparent, #c4a000, transparent);
-            margin: 3mm 10mm;
-        }
-
-        /* BODY */
-        .cert-body {
-            text-align: center;
-            position: relative;
-            z-index: 1;
-        }
-
-        .cert-body .preamble {
-            font-size: 10pt;
-            color: #444;
-            margin-bottom: 3mm;
-        }
-
-        .cert-body .graduate-name {
-            font-size: 26pt;
-            color: #0a3d62;
-            font-weight: bold;
-            font-style: italic;
-            border-bottom: 2px solid #c4a000;
-            display: inline-block;
-            padding: 0 20mm 2mm;
-            margin: 2mm 0 3mm;
-        }
-
-        .cert-body .degree-text {
-            font-size: 11pt;
-            color: #333;
-            margin-bottom: 2mm;
-        }
-
-        .cert-body .degree-highlight {
-            font-size: 16pt;
-            font-weight: bold;
-            color: #0a3d62;
-        }
-
-        .cert-body .program {
-            font-size: 11pt;
-            color: #555;
-            font-style: italic;
-        }
-
-        /* FOOTER */
-        .cert-footer {
-            position: absolute;
-            bottom: 8mm;
-            left: 12mm;
-            right: 12mm;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            z-index: 1;
-        }
-
-        .cert-footer .sig-block { text-align: center; }
-        .cert-footer .sig-line {
-            border-top: 1px solid #333;
-            width: 45mm;
-            margin: 0 auto 2mm;
-        }
-        .cert-footer .sig-name { font-size: 8pt; font-weight: bold; color: #333; }
-        .cert-footer .sig-title { font-size: 7pt; color: #777; }
-
-        .cert-footer .cert-meta {
-            text-align: center;
-            font-size: 7pt;
-            color: #555;
-        }
-
-        .cert-footer .cert-meta .cert-num {
-            font-weight: bold;
-            color: #0a3d62;
-            font-size: 8pt;
-        }
-
-        .qr-block { text-align: center; }
-        .qr-block img { width: 22mm; }
-        .qr-block .qr-label { font-size: 6pt; color: #999; margin-top: 1mm; }
-
-        /* Watermark */
         .watermark {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%) rotate(-30deg);
-            font-size: 80pt;
-            color: rgba(10, 61, 98, 0.04);
-            font-weight: bold;
-            letter-spacing: 5px;
-            white-space: nowrap;
-            z-index: 0;
-            pointer-events: none;
-            text-transform: uppercase;
+            position: absolute; top: 85mm; left: 40mm; width: 220mm; text-align: center;
+            font-size: 64pt; font-weight: bold; letter-spacing: 4px; color: #f1f4f7;
+            transform: rotate(-24deg);
         }
+
+        .content { position: absolute; top: 20mm; left: 20mm; width: 257mm; text-align: center; }
+        .country { font-size: 9pt; letter-spacing: 2px; color: #666; text-transform: uppercase; }
+        h1 { font-size: 24pt; color: #0a3d62; letter-spacing: 3px; text-transform: uppercase; margin: 3mm 0 1mm; }
+        .issued-by { font-size: 9pt; color: #555; }
+        .divider { width: 170mm; margin: 5mm auto; border-top: 0.4mm solid #c4a000; height: 0; }
+
+        .preamble { font-size: 11pt; color: #444; }
+        .name { font-size: 26pt; font-weight: bold; font-style: italic; color: #0a3d62; margin: 4mm 0 1mm; }
+        .name-line { width: 150mm; margin: 0 auto 4mm; border-top: 0.5mm solid #c4a000; height: 0; }
+        .degree-text { font-size: 11pt; color: #333; margin-bottom: 2mm; }
+        .degree { font-size: 17pt; font-weight: bold; color: #0a3d62; }
+        .program { font-size: 11pt; font-style: italic; color: #555; margin-top: 1mm; }
+
+        .footer { position: absolute; top: 148mm; left: 20mm; width: 257mm; border-collapse: collapse; }
+        .footer td { vertical-align: bottom; text-align: center; padding: 0; }
+        .sig-line { width: 60mm; margin: 0 auto 2mm; border-top: 0.3mm solid #333; height: 0; }
+        .sig-name { font-size: 9pt; font-weight: bold; }
+        .sig-title { font-size: 7.5pt; color: #777; }
+        .cert-num { font-size: 10pt; font-weight: bold; color: #0a3d62; font-family: 'DejaVu Sans Mono', monospace; }
+        .meta { font-size: 7.5pt; color: #555; }
+        .qr { width: 28mm; height: 28mm; margin: 1mm auto 0; }
+        .qr-label { font-size: 6.5pt; color: #888; }
     </style>
 </head>
 <body>
 
-<div class="flag-stripe">
-    <div class="g"></div><div class="y"></div><div class="r"></div>
-</div>
+<table class="flag"><tr>
+    <td style="background:#078930;"></td><td style="background:#FCDD09;"></td><td style="background:#DA121A;"></td>
+</tr></table>
 
-<div class="outer-border">
-    <div class="inner-border"></div>
-    <div class="watermark">NACVS ETHIOPIA</div>
+<div class="frame"><div class="frame-inner"></div></div>
+<div class="watermark">NACVS ETHIOPIA</div>
 
-    {{-- HEADER --}}
-    <div class="cert-header">
-        <div class="ethiopia">🇪🇹 Federal Democratic Republic of Ethiopia</div>
-        <h1>Certificate of Achievement</h1>
-        <div class="issued-by">Ministry of Education · National Academic Credentials Verification System (NACVS)</div>
-    </div>
+<div class="content">
+    <div class="country">Federal Democratic Republic of Ethiopia</div>
+    <h1>Certificate of Achievement</h1>
+    <div class="issued-by">Ministry of Education · National Academic Credentials Verification System (NACVS)</div>
 
-    <hr class="divider">
+    <div class="divider"></div>
 
-    {{-- BODY --}}
-    <div class="cert-body">
-        <div class="preamble">This is to certify that</div>
-        <div class="graduate-name">{{ $graduate->full_name }}</div>
-        <div class="degree-text" style="margin-top:3mm;">has successfully completed all requirements for the degree of</div>
-        <div class="degree-highlight">{{ $graduate->degree_type }} in {{ $graduate->field_of_study }}</div>
-        <div class="program">{{ $graduate->program_name }}</div>
-        <div class="degree-text" style="margin-top:2mm;">
-            at <strong>{{ $institution->name }}</strong>, Graduation Year <strong>{{ $graduate->graduation_year }}</strong>
-            @if($graduate->cgpa) &nbsp;·&nbsp; CGPA: <strong>{{ $graduate->cgpa }} / 4.00</strong>@endif
-        </div>
-    </div>
-
-    <hr class="divider">
-
-    {{-- FOOTER --}}
-    <div class="cert-footer">
-        <div class="sig-block">
-            <div class="sig-line"></div>
-            <div class="sig-name">{{ $institution->name }}</div>
-            <div class="sig-title">Registrar / Institution Seal</div>
-        </div>
-
-        <div class="cert-meta">
-            <div class="cert-num">{{ $graduate->certificate_number }}</div>
-            <div>Issued: {{ $issuedAt }}</div>
-            <div>Verify at: nacvs.gov.et/verify</div>
-            <div style="margin-top:1mm;">
-                @if($qrSvg)
-                <div class="qr-block">
-                    {!! $qrSvg !!}
-                    <div class="qr-label">Scan to verify</div>
-                </div>
-                @endif
-            </div>
-        </div>
-
-        <div class="sig-block">
-            <div class="sig-line"></div>
-            <div class="sig-name">Minister of Education</div>
-            <div class="sig-title">Federal Democratic Republic of Ethiopia</div>
-        </div>
+    <div class="preamble">This is to certify that</div>
+    <div class="name">{{ $graduate->full_name }}</div>
+    <div class="name-line"></div>
+    <div class="degree-text">has successfully completed all requirements for the degree of</div>
+    <div class="degree">{{ $graduate->degree_type }} in {{ $graduate->field_of_study }}</div>
+    @if($graduate->program_name)<div class="program">{{ $graduate->program_name }}</div>@endif
+    <div class="degree-text" style="margin-top:3mm;">
+        at <strong>{{ $institution->name }}</strong>, Graduation Year <strong>{{ $graduate->graduation_year }}</strong>
+        @if($graduate->cgpa) &nbsp;·&nbsp; CGPA: <strong>{{ $graduate->cgpa }} / 4.00</strong>@endif
     </div>
 </div>
+
+<table class="footer"><tr>
+    <td style="width:36%;">
+        <div class="sig-line"></div>
+        <div class="sig-name">{{ $institution->name }}</div>
+        <div class="sig-title">Registrar / Institution Seal</div>
+    </td>
+    <td style="width:28%;">
+        @if($qrDataUri)
+            <img class="qr" src="{{ $qrDataUri }}" alt="QR code">
+            <div class="qr-label">Scan to verify</div>
+        @endif
+        <div class="cert-num">{{ $graduate->certificate_number }}</div>
+        <div class="meta">Issued: {{ $issuedAt }}</div>
+        <div class="meta">Verify at: {{ preg_replace('#^https?://#', '', $verifyUrl) }}</div>
+    </td>
+    <td style="width:36%;">
+        <div class="sig-line"></div>
+        <div class="sig-name">Minister of Education</div>
+        <div class="sig-title">Federal Democratic Republic of Ethiopia</div>
+    </td>
+</tr></table>
 
 </body>
 </html>

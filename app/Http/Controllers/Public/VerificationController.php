@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\Graduate;
+use App\Services\PdfService;
 use App\Services\SubscriptionService;
 use App\Services\VerificationService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class VerificationController extends Controller
 {
@@ -75,15 +75,13 @@ class VerificationController extends Controller
         return view('public.result', ['graduate' => $result->graduate, 'certificate' => $certificate]);
     }
 
-    public function downloadCertificate(Graduate $graduate)
+    public function downloadCertificate(Graduate $graduate, PdfService $pdf)
     {
-        abort_unless($graduate->isVerified(), 403, 'This credential is not available for download.');
-        abort_unless($graduate->pdf_path && Storage::disk('local')->exists($graduate->pdf_path), 404, 'Certificate PDF not available.');
+        abort_unless($graduate->hasPdf(), 403, 'This credential is not available for download.');
 
-        return Storage::disk('local')->download(
-            $graduate->pdf_path,
-            $graduate->certificate_number . '_certificate.pdf',
-            ['Content-Type' => 'application/pdf'],
-        );
+        return response($pdf->render($graduate), 200, [
+            'Content-Type'        => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $graduate->certificate_number . '_certificate.pdf"',
+        ]);
     }
 }
