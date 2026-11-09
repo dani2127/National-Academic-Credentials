@@ -7,6 +7,7 @@ use App\Models\ChatbotConversation;
 use App\Models\ChatbotEscalation;
 use App\Models\ChatbotFaq;
 use App\Models\ChatbotMessage;
+use App\Services\Chatbot\GeminiClient;
 use App\Services\Chatbot\GroqClient;
 use App\Services\ChatbotService;
 use Illuminate\Http\Request;
@@ -114,8 +115,8 @@ class ChatbotAdminController extends Controller
         return back()->with('success', 'Escalation resolved. The answer was sent to the visitor\'s chat.');
     }
 
-    /** Health check for the chatbot set-up (makes one small paid Groq call). */
-    public function diagnose(GroqClient $groq)
+    /** Health check for the chatbot set-up (makes one small call to each AI provider). */
+    public function diagnose(GroqClient $groq, GeminiClient $gemini)
     {
         $results = [];
 
@@ -127,6 +128,8 @@ class ChatbotAdminController extends Controller
 
         $results['groq_api_key'] = $groq->isConfigured() ? '✅ API key is set' : '❌ GROQ_API_KEY not set in .env';
         $results['groq_api_call'] = $groq->ping();
+        $results['gemini_api_key'] = $gemini->isConfigured() ? '✅ API key is set (Amharic answers)' : '⚠️ GEMINI_API_KEY not set — Amharic questions go to Groq';
+        $results['gemini_api_call'] = $gemini->ping();
 
         try {
             $faqCount = ChatbotFaq::count();
@@ -144,6 +147,7 @@ class ChatbotAdminController extends Controller
                 'If tables missing' => 'Run: php artisan migrate --force',
                 'If key missing'    => 'Add GROQ_API_KEY in .env file',
                 'Get free Groq key' => 'https://console.groq.com — free, no credit card',
+                'Get free Gemini key' => 'https://aistudio.google.com/apikey — free, for Amharic answers',
             ],
         ]);
     }

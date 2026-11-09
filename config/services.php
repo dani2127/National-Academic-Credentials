@@ -49,6 +49,16 @@ return [
         'daily_token_budget'     => (int) env('GROQ_DAILY_TOKEN_BUDGET', 200000),
     ],
 
+    // Chatbot AI for Amharic questions (App\Services\Chatbot\GeminiClient); Groq answers
+    // English. Each one stands in for the other while it is down or not configured.
+    'gemini' => [
+        'api_key' => env('GEMINI_API_KEY'),
+        'url'     => env('GEMINI_API_URL', 'https://generativelanguage.googleapis.com/v1beta'),
+        'model'   => env('GEMINI_MODEL', 'gemini-flash-lite-latest'),
+        'max_parallel'       => (int) env('GEMINI_MAX_PARALLEL', 2),
+        'daily_token_budget' => (int) env('GEMINI_DAILY_TOKEN_BUDGET', 200000),
+    ],
+
     // Chat conversations (and their tickets) are deleted after this many days (model:prune)
     'chatbot' => [
         'retention_days' => (int) env('CHATBOT_RETENTION_DAYS', 90),
