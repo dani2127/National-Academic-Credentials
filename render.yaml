@@ -1,0 +1,63 @@
+# Free school-demo deployment on Render (render.com), using the existing Dockerfile.
+# The database is a free MySQL-compatible TiDB Cloud Starter instance (tidbcloud.com);
+# Render's own free database is PostgreSQL and is deleted after 30 days.
+# The final production deployment is Railway (see railway.json).
+#
+# Free-plan limits to know before a presentation:
+#   - the site sleeps after 15 minutes without visitors; the first visit takes ~1 minute
+#   - no permanent disk: uploaded files (certificates, payment proofs) vanish on restart.
+#     Demo data comes back on every start because the Dockerfile runs `migrate --seed`.
+#
+# Values marked `sync: false` are typed into the Render dashboard, never committed.
+services:
+  - type: web
+    name: nacvs
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /
+    envVars:
+      - key: APP_NAME
+        value: NACVS
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY            # from `php artisan key:generate --show`
+        sync: false
+      - key: APP_URL            # e.g. https://nacvs.onrender.com
+        sync: false
+      - key: NACVS_DEMO_MODE    # creates the demo accounts (password admin123456)
+        value: "true"
+      - key: PHP_CLI_SERVER_WORKERS   # free instances have 512 MB of memory
+        value: "2"
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: MAIL_MAILER        # no real email until the final deployment
+        value: log
+      - key: DB_CONNECTION
+        value: mysql
+      - key: DB_HOST            # TiDB "Connect" dialog, e.g. gateway01.eu-central-1.prod.aws.tidbcloud.com
+        sync: false
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_DATABASE        # TiDB creates "test" for every new instance
+        value: test
+      - key: DB_USERNAME        # TiDB usernames look like 2abc123.root
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: MYSQL_ATTR_SSL_CA  # TiDB Cloud only accepts encrypted connections
+        value: /etc/ssl/certs/ca-certificates.crt
+      - key: CHAPA_SECRET_KEY   # Chapa TEST keys only
+        sync: false
+      - key: CHAPA_PUBLIC_KEY
+        sync: false
+      - key: GROQ_API_KEY       # optional: chatbot AI answers
+        sync: false
