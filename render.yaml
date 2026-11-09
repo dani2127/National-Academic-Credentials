@@ -39,8 +39,14 @@ services:
         value: database
       - key: QUEUE_CONNECTION
         value: database
-      - key: MAIL_MAILER        # no real email until the final deployment
-        value: log
+      - key: MAIL_MAILER        # Brevo HTTP API: Render's free plan blocks SMTP ports
+        value: brevo
+      - key: BREVO_API_KEY      # Brevo → SMTP & API → API Keys
+        sync: false
+      - key: MAIL_FROM_ADDRESS  # a sender address verified in Brevo (Senders & IP)
+        sync: false
+      - key: MAIL_FROM_NAME
+        value: NACVS
       - key: DB_CONNECTION
         value: mysql
       - key: DB_HOST            # TiDB "Connect" dialog, e.g. gateway01.eu-central-1.prod.aws.tidbcloud.com
