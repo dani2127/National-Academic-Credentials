@@ -10,6 +10,10 @@ use App\Models\FraudFlag;
 use App\Services\SystemSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
+use Throwable;
 use Spatie\Permission\Models\Role;
 
 class SuperAdminController extends Controller
@@ -176,5 +180,25 @@ class SuperAdminController extends Controller
         Artisan::call('route:clear');
         Artisan::call('view:clear');
         return back()->with('success', 'All caches cleared.');
+    }
+
+    /** Sends one short e-mail right away, to check the mail set-up (Brevo key, sender address). */
+    public function sendTestEmail(Request $request)
+    {
+        $to = $request->validate(['email' => 'required|email:rfc|max:255'])['email'];
+
+        try {
+            Mail::raw(
+                'This is a test email from NACVS (' . config('app.url') . '). If you can read this, email sending works.',
+                fn ($message) => $message->to($to)->subject('NACVS test email')
+            );
+        } catch (Throwable $e) {
+            // The provider's message says what is wrong (bad key, unverified sender) without the key itself
+            Log::error('Test email failed', ['mailer' => config('mail.default'), 'error' => Str::limit($e->getMessage(), 300)]);
+
+            return back()->with('error', 'Sending failed (' . config('mail.default') . '): ' . Str::limit($e->getMessage(), 200));
+        }
+
+        return back()->with('success', "Test email sent to {$to} via " . config('mail.default') . '. Check the inbox and the spam folder.');
     }
 }

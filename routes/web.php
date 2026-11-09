@@ -75,6 +75,8 @@ Route::middleware(['auth', 'role:super-admin'])
         Route::get('/settings', [SuperAdminController::class, 'settings'])->name('settings');
         Route::post('/settings', [SuperAdminController::class, 'updateSettings'])->name('settings.update');
         Route::post('/cache/clear', [SuperAdminController::class, 'clearCaches'])->name('cache.clear');
+        Route::post('/mail/test', [SuperAdminController::class, 'sendTestEmail'])
+            ->middleware('throttle:5,1')->name('mail.test');
     });
 
 // ── MINISTRY ADMIN ─────────────────────────────────────────
