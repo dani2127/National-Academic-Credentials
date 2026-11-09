@@ -39,7 +39,8 @@ return [
     'groq' => [
         'api_key' => env('GROQ_API_KEY'),
         'url'     => env('GROQ_API_URL', 'https://api.groq.com/openai/v1/chat/completions'),
-        'model'   => env('GROQ_MODEL', 'llama-3.1-8b-instant'),
+        // llama-3.1-8b-instant was retired by Groq (November 2026: "model_not_found")
+        'model'   => env('GROQ_MODEL', 'qwen/qwen3.8-27b'),
         // The AI call runs inside a web request and the server has few workers: never let
         // AI calls take more than this many at once
         'max_parallel' => (int) env('GROQ_MAX_PARALLEL', 2),
