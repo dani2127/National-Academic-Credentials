@@ -9,6 +9,7 @@ use App\Models\Graduate;
 use App\Models\HigherEducationInstitution;
 use App\Services\Chatbot\ChatbotIntents;
 use App\Services\Chatbot\FaqMatcher;
+use App\Services\Chatbot\GeminiClient;
 use App\Services\Chatbot\GroqClient;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -23,7 +24,8 @@ use Illuminate\Support\Str;
  *   2. admin FAQs                     → Chatbot\FaqMatcher        (no tokens)
  *   3. built-in intents               → Chatbot\ChatbotIntents    (no tokens)
  *      nothing to go on ("👍", ".")   → ask for more              (no tokens)
- *   4. Groq LLM                       → Chatbot\GroqClient
+ *   4. AI: English → Chatbot\GroqClient, Amharic → Chatbot\GeminiClient (each one is the
+ *      other's fallback)
  *   5. AI says it can't answer (or no AI configured) → staff ticket; the answer comes back
  *      into the chat. An AI *outage* doesn't open tickets: the visitor can type "staff".
  *
@@ -65,6 +67,7 @@ class ChatbotService
         private ChatbotIntents $intents,
         private FaqMatcher $faqs,
         private GroqClient $groq,
+        private GeminiClient $gemini,
     ) {}
 
     public function conversationFor(string $sessionId, ?int $userId = null, string $lang = 'en'): ChatbotConversation
@@ -321,12 +324,16 @@ class ChatbotService
     }
 
     // ========================================================
-    // LAYER 4 — GROQ AI
+    // LAYER 4 — AI (Groq for English, Gemini for Amharic)
     // ========================================================
     private function askAi(string $message, ChatbotConversation $conversation, int $questionId, string $lang): array
     {
+        // Gemini writes Amharic well; Groq's free models don't. The other provider stands in
+        // while one is down, over budget or not configured.
+        $providers = $lang === 'am' ? [$this->gemini, $this->groq] : [$this->groq, $this->gemini];
+
         // No AI configured: staff answer what the FAQs can't
-        if (!$this->groq->isConfigured()) {
+        if (!$this->groq->isConfigured() && !$this->gemini->isConfigured()) {
             return $this->escalateFallback($conversation, $message, $lang);
         }
 
@@ -367,7 +374,12 @@ class ChatbotService
         }
         $messages[] = ['role' => 'user', 'content' => $this->wrapVisitorText($this->mask($message))];
 
-        $result = $this->groq->chat($messages);
+        $result = null;
+        foreach ($providers as $provider) {
+            if ($result = $provider->chat($messages)) {
+                break;
+            }
+        }
 
         // AI down or timed out: say what still works, don't open a ticket per visitor
         if (!$result) {

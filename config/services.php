@@ -39,13 +39,24 @@ return [
     'groq' => [
         'api_key' => env('GROQ_API_KEY'),
         'url'     => env('GROQ_API_URL', 'https://api.groq.com/openai/v1/chat/completions'),
-        'model'   => env('GROQ_MODEL', 'llama-3.1-8b-instant'),
+        // llama-3.1-8b-instant was retired by Groq (November 2026: "model_not_found")
+        'model'   => env('GROQ_MODEL', 'qwen/qwen3.8-27b'),
         // The AI call runs inside a web request and the server has few workers: never let
         // AI calls take more than this many at once
         'max_parallel' => (int) env('GROQ_MAX_PARALLEL', 2),
         // Spending limits: AI answers per conversation per day, and tokens per day for the site
         'per_conversation_daily' => (int) env('GROQ_PER_CONVERSATION_DAILY', 15),
         'daily_token_budget'     => (int) env('GROQ_DAILY_TOKEN_BUDGET', 200000),
+    ],
+
+    // Chatbot AI for Amharic questions (App\Services\Chatbot\GeminiClient); Groq answers
+    // English. Each one stands in for the other while it is down or not configured.
+    'gemini' => [
+        'api_key' => env('GEMINI_API_KEY'),
+        'url'     => env('GEMINI_API_URL', 'https://generativelanguage.googleapis.com/v1beta'),
+        'model'   => env('GEMINI_MODEL', 'gemini-flash-lite-latest'),
+        'max_parallel'       => (int) env('GEMINI_MAX_PARALLEL', 2),
+        'daily_token_budget' => (int) env('GEMINI_DAILY_TOKEN_BUDGET', 200000),
     ],
 
     // Chat conversations (and their tickets) are deleted after this many days (model:prune)

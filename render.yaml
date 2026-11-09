@@ -59,5 +59,7 @@ services:
         sync: false
       - key: CHAPA_PUBLIC_KEY
         sync: false
-      - key: GROQ_API_KEY       # optional: chatbot AI answers
+      - key: GROQ_API_KEY       # optional: chatbot AI answers in English
+        sync: false
+      - key: GEMINI_API_KEY     # optional: chatbot AI answers in Amharic (aistudio.google.com)
         sync: false
