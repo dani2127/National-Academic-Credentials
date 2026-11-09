@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Graduate;
+use App\Services\PdfService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -45,8 +46,8 @@ class CertificateIssued extends Mailable implements ShouldQueue
     public function attachments(): array
     {
         return [
-            // The local disk lives in storage/app/private, so resolve the file through the disk
-            Attachment::fromStorageDisk('local', $this->graduate->pdf_path)
+            // Built fresh rather than read from disk: the stored copy may be gone after a redeploy
+            Attachment::fromData(fn () => app(PdfService::class)->render($this->graduate))
                 ->as($this->graduate->certificate_number . '_certificate.pdf')
                 ->withMime('application/pdf'),
         ];

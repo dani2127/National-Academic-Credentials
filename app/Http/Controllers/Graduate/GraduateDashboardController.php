@@ -6,12 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Graduate;
 use App\Models\ErrorReport;
 use App\Services\PdfService;
+use App\Services\QrCodeService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class GraduateDashboardController extends Controller
 {
-    public function __construct(private PdfService $pdfService) {}
+    public function __construct(private PdfService $pdfService, private QrCodeService $qrCodeService) {}
 
     /**
      * Main dashboard — finds the graduate record linked to this user.
@@ -30,14 +30,10 @@ class GraduateDashboardController extends Controller
     {
         $graduate = $this->getMyGraduate(['institution', 'approvalWorkflows.actor', 'errorReports']);
 
-        // Check file existence
-        $pdfExists = $graduate && $graduate->hasPdf()
-            && Storage::disk('local')->exists($graduate->pdf_path);
-        $qrExists = $graduate && $graduate->hasQrCode()
-            && Storage::disk('local')->exists($graduate->qr_code_path);
-
-        // Load QR SVG if available
-        $qrSvg = $qrExists ? Storage::disk('local')->get($graduate->qr_code_path) : null;
+        // Both are built on demand for a verified credential, so no stored file is needed
+        $pdfExists = $graduate && $graduate->hasPdf();
+        $qrExists = $graduate && $graduate->hasQrCode();
+        $qrSvg = $qrExists ? $this->qrCodeService->svg($graduate) : null;
 
         return view('graduate.credential', compact('graduate', 'pdfExists', 'qrExists', 'qrSvg'));
     }
@@ -50,16 +46,10 @@ class GraduateDashboardController extends Controller
         $graduate = $this->getMyGraduate();
         abort_unless($graduate && $graduate->hasPdf(), 404, 'Certificate PDF not yet available.');
 
-        // Re-generate if the file went missing, and keep the path it was written to
-        if (!Storage::disk('local')->exists($graduate->pdf_path)) {
-            $graduate->update(['pdf_path' => $this->pdfService->generateCertificate($graduate)]);
-        }
-
-        return Storage::disk('local')->download(
-            $graduate->pdf_path,
-            $graduate->certificate_number . '_certificate.pdf',
-            ['Content-Type' => 'application/pdf'],
-        );
+        return response($this->pdfService->render($graduate), 200, [
+            'Content-Type'        => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $graduate->certificate_number . '_certificate.pdf"',
+        ]);
     }
 
     /**
@@ -70,8 +60,7 @@ class GraduateDashboardController extends Controller
         $graduate = $this->getMyGraduate();
         abort_unless($graduate && $graduate->hasQrCode(), 404, 'QR code not yet available.');
 
-        $svg = Storage::disk('local')->get($graduate->qr_code_path);
-        return response($svg, 200)->header('Content-Type', 'image/svg+xml');
+        return response($this->qrCodeService->svg($graduate), 200)->header('Content-Type', 'image/svg+xml');
     }
 
     /**

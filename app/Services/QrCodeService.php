@@ -9,53 +9,56 @@ use Illuminate\Support\Facades\Storage;
 class QrCodeService
 {
     /**
-     * Generate a QR code for a graduate's verified credential.
-     * The QR encodes the public verification URL.
-     * Returns the storage path.
+     * The QR code for a verified credential, as SVG markup. It encodes the public
+     * verification URL. Built fresh each time instead of read from storage: hosts such
+     * as Render's free plan wipe the disk on every restart, and a stored file would keep
+     * whatever site address it was first generated under.
      */
-    public function generate(Graduate $graduate): string
+    public function svg(Graduate $graduate): ?string
     {
-        $url      = route('public.verify.show', $graduate->certificate_number);
-        $filename = $graduate->certificate_number . '.svg';
-        $dir      = 'qrcodes';
-        $path     = "{$dir}/{$filename}";
+        if (!$graduate->isVerified() || !$graduate->certificate_number) {
+            return null;
+        }
 
-        // Ensure directory exists
-        Storage::disk('local')->makeDirectory($dir);
-
-        // Generate and save QR code
-        $qrContent = QrCode::format('svg')
+        return QrCode::format('svg')
             ->size(300)
             ->margin(2)
             ->errorCorrection('H')
             ->color(10, 94, 171)    // Ethiopian blue
             ->backgroundColor(255, 255, 255)
-            ->generate($url);
+            ->generate(route('public.verify.show', $graduate->certificate_number))
+            ->toHtml();
+    }
 
-        Storage::disk('local')->put($path, $qrContent);
+    /**
+     * Save the QR code at approval time (kept as a downloadable copy).
+     * Returns the storage path.
+     */
+    public function generate(Graduate $graduate): string
+    {
+        $path = 'qrcodes/' . $graduate->certificate_number . '.svg';
+
+        Storage::disk('local')->makeDirectory('qrcodes');
+        Storage::disk('local')->put($path, (string) $this->svg($graduate));
 
         return $path;
     }
 
     /**
-     * Get QR code as base64 for embedding in views/PDFs.
+     * QR code as a data URI, for <img> tags in views and PDFs (dompdf can't draw inline <svg>).
      */
     public function getBase64(Graduate $graduate): ?string
     {
-        if (!$graduate->qr_code_path) return null;
+        $svg = $this->svg($graduate);
 
-        $content = Storage::disk('local')->get($graduate->qr_code_path);
-        if (!$content) return null;
-
-        return 'data:image/svg+xml;base64,' . base64_encode($content);
+        return $svg ? 'data:image/svg+xml;base64,' . base64_encode($svg) : null;
     }
 
     /**
-     * Get QR code as inline SVG.
+     * QR code as inline SVG markup.
      */
     public function getInlineSvg(Graduate $graduate): ?string
     {
-        if (!$graduate->qr_code_path) return null;
-        return Storage::disk('local')->get($graduate->qr_code_path);
+        return $this->svg($graduate);
     }
 }

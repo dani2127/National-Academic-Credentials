@@ -53,11 +53,10 @@
                         </div>
                     </dl>
                 </div>
-                @if($graduate->qr_code_path)
+                @if($qr = app(\App\Services\QrCodeService::class)->getBase64($graduate))
                 <div class="col-md-4 text-center">
                     <div class="qr-box">
-                        <img src="data:image/svg+xml;base64,{{ base64_encode(\Illuminate\Support\Facades\Storage::disk('local')->get($graduate->qr_code_path) ?? '') }}"
-                             alt="{{ __('Verification QR code') }}">
+                        <img src="{{ $qr }}" alt="{{ __('Verification QR code') }}">
                         <div class="text-muted mt-2 fs-2xs">{{ __('Scan to re-verify') }}</div>
                     </div>
                 </div>
