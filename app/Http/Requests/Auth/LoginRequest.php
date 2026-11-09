@@ -50,13 +50,12 @@ class LoginRequest extends FormRequest
             ]);
         }
 
-        // Deactivated (or not-yet-activated) accounts may not sign in
-        if (! Auth::user()->is_active) {
+        // Deactivated (or not-yet-activated) accounts may not sign in; say what is missing
+        $user = Auth::user();
+        if (! $user->is_active) {
             Auth::guard('web')->logout();
 
-            throw ValidationException::withMessages([
-                'email' => __('Your account is not active. Please contact an administrator.'),
-            ]);
+            throw ValidationException::withMessages(['email' => $this->inactiveMessage($user)]);
         }
 
         RateLimiter::clear($this->throttleKey());
@@ -83,6 +82,27 @@ class LoginRequest extends FormRequest
                 'minutes' => ceil($seconds / 60),
             ]),
         ]);
+    }
+
+    /**
+     * Why a switched-off account can't sign in. An unconfirmed email gets a fresh link
+     * (at most one a minute), since the first one may have gone to spam or expired.
+     */
+    private function inactiveMessage(\App\Models\User $user): string
+    {
+        if (! $user->hasVerifiedEmail() && $user->requested_role) {
+            if (RateLimiter::attempt('confirm-email:'.$user->id, 1, fn () => rescue(fn () => $user->sendEmailVerificationNotification(), report: true), 60)) {
+                return __('Please confirm your email first. We sent a new confirmation link to :email.', ['email' => $user->email]);
+            }
+
+            return __('Please confirm your email first. Use the link we sent to :email.', ['email' => $user->email]);
+        }
+
+        if ($user->awaitsStaffApproval()) {
+            return __('Your email is confirmed. Your university admin still needs to approve your account.');
+        }
+
+        return __('Your account is not active. Please contact an administrator.');
     }
 
     /**

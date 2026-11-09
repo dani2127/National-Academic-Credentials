@@ -24,6 +24,37 @@
     </div>
 
     <div class="mb-3">
+        <label for="role" class="form-label">{{ __('I am a') }}</label>
+        <div class="input-icon">
+            <i class="bi bi-person-badge" aria-hidden="true"></i>
+            <select id="role" name="role" class="form-select @error('role') is-invalid @enderror" required>
+                <option value="" disabled @selected(!old('role'))>{{ __('Choose…') }}</option>
+                <option value="graduate" @selected(old('role') === 'graduate')>{{ __('Graduate') }}</option>
+                <option value="employer" @selected(old('role') === 'employer')>{{ __('Employer') }}</option>
+                <option value="hei-registrar" @selected(old('role') === 'hei-registrar')>{{ __('University Registrar') }}</option>
+                <option value="hei-dean" @selected(old('role') === 'hei-dean')>{{ __('Dean') }}</option>
+                <option value="hei-vp" @selected(old('role') === 'hei-vp')>{{ __('Vice President') }}</option>
+            </select>
+        </div>
+        @error('role')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+    </div>
+
+    <div class="mb-3" id="institution-field" @if(!in_array(old('role'), \App\Models\User::STAFF_SIGNUP_ROLES, true)) hidden @endif>
+        <label for="institution_id" class="form-label">{{ __('Your university') }}</label>
+        <div class="input-icon">
+            <i class="bi bi-bank" aria-hidden="true"></i>
+            <select id="institution_id" name="institution_id" class="form-select @error('institution_id') is-invalid @enderror">
+                <option value="" disabled @selected(!old('institution_id'))>{{ __('Choose your university…') }}</option>
+                @foreach($institutions as $institution)
+                    <option value="{{ $institution->id }}" @selected((string) old('institution_id') === (string) $institution->id)>{{ $institution->name }}</option>
+                @endforeach
+            </select>
+        </div>
+        @error('institution_id')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+        <div class="form-text">{{ __('Your university admin approves staff accounts after you confirm your email.') }}</div>
+    </div>
+
+    <div class="mb-3">
         <label for="password" class="form-label">{{ __('Password') }}</label>
         <div class="input-icon">
             <i class="bi bi-lock" aria-hidden="true"></i>
@@ -43,6 +74,22 @@
         <i class="bi bi-person-plus me-2" aria-hidden="true"></i>{{ __('Create Account') }}
     </button>
 </form>
+
+<script>
+    // Staff roles need a university; graduates and employers don't
+    (() => {
+        const role = document.getElementById('role');
+        const field = document.getElementById('institution-field');
+        const staffRoles = @json(\App\Models\User::STAFF_SIGNUP_ROLES);
+        const sync = () => {
+            const isStaff = staffRoles.includes(role.value);
+            field.hidden = !isStaff;
+            document.getElementById('institution_id').required = isStaff;
+        };
+        role.addEventListener('change', sync);
+        sync();
+    })();
+</script>
 @endsection
 
 @section('footer')

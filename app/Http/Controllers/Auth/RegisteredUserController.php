@@ -3,14 +3,19 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\HigherEducationInstitution;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Throwable;
 
 class RegisteredUserController extends Controller
 {
@@ -19,33 +24,65 @@ class RegisteredUserController extends Controller
      */
     public function create(): View
     {
-        return view('auth.register');
+        return view('auth.register', [
+            'institutions' => HigherEducationInstitution::active()->orderBy('name')->get(['id', 'name']),
+        ]);
     }
 
     /**
      * Handle an incoming registration request.
      *
+     * New accounts start switched off. Confirming the email switches on graduates and
+     * employers; registrars, deans and vice presidents also need their university admin.
+     *
      * @throws ValidationException
      */
     public function store(Request $request): RedirectResponse
     {
-        $request->validate([
+        $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'role' => ['required', Rule::in(User::SELF_SIGNUP_ROLES)],
+            'institution_id' => [
+                Rule::requiredIf(in_array($request->input('role'), User::STAFF_SIGNUP_ROLES, true)),
+                'nullable',
+                Rule::exists('higher_education_institutions', 'id')->where('is_active', true),
+            ],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+        ], [
+            'institution_id.required' => __('Choose the university you work at.'),
         ]);
 
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-        ]);
+        $user = DB::transaction(function () use ($data) {
+            $user = User::create([
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'password' => Hash::make($data['password']),
+                'is_active' => false,
+                'requested_role' => $data['role'],
+            ]);
 
-        event(new Registered($user));
+            if (in_array($data['role'], User::STAFF_SIGNUP_ROLES, true)) {
+                $user->institutions()->attach($data['institution_id'], ['role_in_hei' => $data['role']]);
+            }
 
-        // New accounts start inactive with no role; an administrator activates them
-        // and assigns the role. Logging them in now would only bounce them back out.
-        return redirect()->route('login')
-            ->with('status', __('Registration received. An administrator will activate your account and assign your role.'));
+            return $user;
+        });
+
+        // Sends the "confirm your email" link. A mail failure must not lose the account:
+        // signing in later sends a new link.
+        try {
+            event(new Registered($user));
+        } catch (Throwable $e) {
+            Log::error('Confirmation email could not be sent', ['user_id' => $user->id, 'type' => get_class($e)]);
+
+            return redirect()->route('login')->with('status',
+                __('Your account was created, but we could not send the confirmation email. Sign in to get a new link.'));
+        }
+
+        return redirect()->route('login')->with('status', __(
+            'Almost done! We sent a confirmation link to :email. Open it to activate your account (check the spam folder too).',
+            ['email' => $user->email]
+        ));
     }
 }
