@@ -90,7 +90,8 @@
                                 <textarea id="field-remarks" name="remarks" class="form-control" rows="3" placeholder="Any notes for record..."></textarea>
                             </div>
                             <button type="submit" class="btn btn-success w-100 fw-bold"
-                                onclick="return confirm('Approve and issue certificate for {{ $graduate->full_name }}?')">
+                                {{-- @js escapes the name for JavaScript ({{ }} only escapes HTML, which the browser undoes inside onclick) --}}
+                                onclick="return confirm('Approve and issue certificate for ' + @js($graduate->full_name) + '?')">
                                 <i class="bi bi-patch-check-fill me-2" aria-hidden="true"></i>Approve & Issue Certificate
                             </button>
                             <small class="text-muted mt-1 d-block text-center">QR code + PDF will be auto-generated</small>
