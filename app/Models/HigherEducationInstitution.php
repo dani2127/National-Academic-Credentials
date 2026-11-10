@@ -28,6 +28,12 @@ class HigherEducationInstitution extends Model
 
     // --- Relationships ---
 
+    /** Programs this university offers (its own list; see ProgramCatalog). */
+    public function programs(): HasMany
+    {
+        return $this->hasMany(InstitutionProgram::class, 'institution_id');
+    }
+
     public function graduates(): HasMany
     {
         return $this->hasMany(Graduate::class, 'institution_id');

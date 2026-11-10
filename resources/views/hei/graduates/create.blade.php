@@ -81,7 +81,7 @@
                                 placeholder="{{ $institution?->short_name ?? 'HEI' }}/YEAR/0001" required>
                             @error('student_id_number')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
-                        <x-program-picker :program="old('program_name', '')" :field="old('field_of_study', '')" />
+                        <x-program-picker :program="old('program_name', '')" :field="old('field_of_study', '')" :catalog="$programCatalog" />
                         <div class="col-md-4">
                             <label for="field-degree-type" class="form-label fw-semibold">Degree Type <span class="text-danger">*</span></label>
                             <select id="field-degree-type" name="degree_type" class="form-select @error('degree_type') is-invalid @enderror" required>

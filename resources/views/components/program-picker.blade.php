@@ -1,13 +1,14 @@
 {{--
-    Program Name + Field of Study, picked from config/academic_programs.php (grouped by
-    college), with "Other" for anything not listed. The submitted values are the two text
-    inputs (program_name, field_of_study); the dropdowns only fill them in, so the form still
-    works without JavaScript.
+    Program Name + Field of Study, picked from the university's list (ProgramCatalog,
+    grouped by college), with "Other" for anything not listed. The submitted values are the
+    two text inputs (program_name, field_of_study); the dropdowns only fill them in, so the
+    form still works without JavaScript. "Save to list" (save_to_list) adds an Other value
+    to the university's list.
 --}}
-@props(['program' => '', 'field' => ''])
+@props(['program' => '', 'field' => '', 'catalog' => null])
 
 @php
-    $catalog = config('academic_programs', []);
+    $catalog = $catalog ?? app(\App\Services\ProgramCatalog::class)->national();
     $fieldsByProgram = collect($catalog)->collapse()->all();   // program => [fields]
     $programListed = array_key_exists($program, $fieldsByProgram);
     $fieldListed = $programListed && in_array($field, $fieldsByProgram[$program] ?: [$program], true);
@@ -50,6 +51,10 @@
            @if($fieldListed) hidden @endif>
     @error('field_of_study')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
     <div class="form-text">{{ __('The specialisation printed on the certificate, e.g. "Power Engineering".') }}</div>
+    <div class="form-check mt-2" id="save-to-list-row" @if($program === '' || ($programListed && $fieldListed)) hidden @endif>
+        <input class="form-check-input" type="checkbox" name="save_to_list" value="1" id="save-to-list" @checked(old('save_to_list'))>
+        <label class="form-check-label small" for="save-to-list">{{ __('Save this program / field to our university\'s list, so it can be picked next time') }}</label>
+    </div>
 </div>
 
 @push('scripts')
@@ -62,7 +67,9 @@
     const fieldPick = document.getElementById('field-pick');
     const fieldInput = document.getElementById('field-field-of-study');
 
-    const showInput = (input, show) => { input.hidden = !show; if (show) input.focus(); };
+    const saveRow = document.getElementById('save-to-list-row');
+    const syncSave = () => { saveRow.hidden = programPick.value !== '__other' && fieldPick.value !== '__other'; };
+    const showInput = (input, show) => { input.hidden = !show; if (show) input.focus(); syncSave(); };
 
     function fillFields(program) {
         const fields = fieldsByProgram[program]?.length ? fieldsByProgram[program] : [program];
@@ -70,6 +77,7 @@
         fieldPick.hidden = false;
         fieldInput.value = fields[0];
         fieldInput.hidden = true;
+        syncSave();
     }
 
     programPick.addEventListener('change', () => {
