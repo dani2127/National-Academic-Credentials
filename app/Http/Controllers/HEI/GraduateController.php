@@ -10,10 +10,14 @@ use App\Http\Requests\Graduate\StoreGraduateRequest;
 use App\Http\Requests\Graduate\UpdateGraduateRequest;
 use App\Models\Graduate;
 use App\Services\CredentialWorkflowService;
+use App\Services\ProgramCatalog;
 
 class GraduateController extends Controller
 {
-    public function __construct(private CredentialWorkflowService $workflow) {}
+    public function __construct(
+        private CredentialWorkflowService $workflow,
+        private ProgramCatalog $catalog,
+    ) {}
 
     public function index()
     {
@@ -33,7 +37,9 @@ class GraduateController extends Controller
     public function create()
     {
         $institution = auth()->user()->institution;
-        return view('hei.graduates.create', compact('institution'));
+        $programCatalog = $this->catalog->for($institution);
+
+        return view('hei.graduates.create', compact('institution', 'programCatalog'));
     }
 
     public function store(StoreGraduateRequest $request)
@@ -55,6 +61,10 @@ class GraduateController extends Controller
             'status'         => Graduate::STATUS_PENDING,
         ]);
 
+        if ($request->boolean('save_to_list')) {
+            $this->catalog->remember($graduate->institution, $graduate->program_name, $graduate->field_of_study);
+        }
+
         $this->workflow->submit($graduate, auth()->user());
 
         return redirect()->route('hei.graduates.show', $graduate)
@@ -74,12 +84,18 @@ class GraduateController extends Controller
     public function edit(Graduate $graduate)
     {
         $this->authorize('update', $graduate);
-        return view('hei.graduates.edit', compact('graduate'));
+        $programCatalog = $this->catalog->for($graduate->institution);
+
+        return view('hei.graduates.edit', compact('graduate', 'programCatalog'));
     }
 
     public function update(UpdateGraduateRequest $request, Graduate $graduate)
     {
         $graduate->update($request->validated());
+
+        if ($request->boolean('save_to_list')) {
+            $this->catalog->remember($graduate->institution, $graduate->program_name, $graduate->field_of_study);
+        }
         return redirect()->route('hei.graduates.show', $graduate)->with('success', 'Record updated.');
     }
 

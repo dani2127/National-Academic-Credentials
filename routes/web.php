@@ -13,6 +13,7 @@ use App\Http\Controllers\Graduate\GraduateDashboardController;
 use App\Http\Controllers\HEI\ErrorReportController as HeiErrorReportController;
 use App\Http\Controllers\HEI\GraduateController;
 use App\Http\Controllers\HEI\HEIDashboardController;
+use App\Http\Controllers\HEI\ProgramController;
 use App\Http\Controllers\HEI\StaffRequestController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\Ministry\CredentialController;
@@ -164,6 +165,13 @@ Route::middleware(['auth', 'role:hei-admin|hei-dean|hei-vp|hei-registrar|super-a
             Route::get('/staff-requests', [StaffRequestController::class, 'index'])->name('staff-requests.index');
             Route::post('/staff-requests/{user}/approve', [StaffRequestController::class, 'approve'])->name('staff-requests.approve');
             Route::post('/staff-requests/{user}/reject', [StaffRequestController::class, 'reject'])->name('staff-requests.reject');
+
+            // The university's own program list for the graduate form
+            Route::get('/programs', [ProgramController::class, 'index'])->name('programs.index');
+            Route::post('/programs', [ProgramController::class, 'store'])->name('programs.store');
+            Route::post('/programs/import-national', [ProgramController::class, 'importNational'])->name('programs.import');
+            Route::put('/programs/{program}', [ProgramController::class, 'update'])->name('programs.update');
+            Route::delete('/programs/{program}', [ProgramController::class, 'destroy'])->name('programs.destroy');
         });
     });
 

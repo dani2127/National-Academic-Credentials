@@ -72,7 +72,7 @@
                 <div class="card-header"><i class="bi bi-mortarboard me-2" aria-hidden="true"></i>Academic Information</div>
                 <div class="card-body p-4">
                     <div class="row g-3">
-                        <x-program-picker :program="old('program_name', $graduate->program_name)" :field="old('field_of_study', $graduate->field_of_study)" />
+                        <x-program-picker :program="old('program_name', $graduate->program_name)" :field="old('field_of_study', $graduate->field_of_study)" :catalog="$programCatalog" />
                         <div class="col-md-4">
                             <label for="field-degree-type" class="form-label fw-semibold">Degree Type <span class="text-danger">*</span></label>
                             <select id="field-degree-type" name="degree_type" class="form-select" required>
