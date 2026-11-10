@@ -21,13 +21,14 @@ class RegistrationTest extends TestCase
         $response = $this->post('/register', [
             'name' => 'Test User',
             'email' => 'test@example.com',
+            'role' => 'employer',
             'password' => 'password',
             'password_confirmation' => 'password',
         ]);
 
-        // Accounts start inactive until an administrator activates them
+        // Accounts start inactive until the email is confirmed (SelfSignupTest covers the rest)
         $this->assertGuest();
         $response->assertRedirect(route('login'))->assertSessionHas('status');
-        $this->assertDatabaseHas('users', ['email' => 'test@example.com', 'is_active' => false]);
+        $this->assertDatabaseHas('users', ['email' => 'test@example.com', 'is_active' => false, 'requested_role' => 'employer']);
     }
 }

@@ -52,6 +52,7 @@ return [
             ['label' => 'Graduates', 'icon' => 'mortarboard', 'route' => 'hei.graduates.index', 'active' => ['hei.graduates.index', 'hei.graduates.show', 'hei.graduates.edit'], 'mobile' => 'Graduates'],
             ['label' => 'Add Graduate', 'icon' => 'plus-circle', 'route' => 'hei.graduates.create', 'roles' => ['hei-admin', 'hei-registrar'], 'mobile' => 'Add'],
             ['label' => 'Error Reports', 'icon' => 'flag', 'route' => 'hei.error-reports.index', 'active' => 'hei.error-reports.*', 'roles' => ['hei-admin']],
+            ['label' => 'Staff Requests', 'icon' => 'person-check', 'route' => 'hei.staff-requests.index', 'roles' => ['hei-admin']],
         ],
     ],
     [
