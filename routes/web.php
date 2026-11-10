@@ -13,6 +13,7 @@ use App\Http\Controllers\Graduate\GraduateDashboardController;
 use App\Http\Controllers\HEI\ErrorReportController as HeiErrorReportController;
 use App\Http\Controllers\HEI\GraduateController;
 use App\Http\Controllers\HEI\HEIDashboardController;
+use App\Http\Controllers\HEI\StaffRequestController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\Ministry\CredentialController;
 use App\Http\Controllers\Ministry\ErrorReportController as MinistryErrorReportController;
@@ -158,6 +159,11 @@ Route::middleware(['auth', 'role:hei-admin|hei-dean|hei-vp|hei-registrar|super-a
             Route::post('/error-reports/{errorReport}/under-review', [ErrorReportStatusController::class, 'markUnderReview'])->name('error-reports.under-review');
             Route::post('/error-reports/{errorReport}/resolve', [ErrorReportStatusController::class, 'resolve'])->name('error-reports.resolve');
             Route::post('/error-reports/{errorReport}/dismiss', [ErrorReportStatusController::class, 'dismiss'])->name('error-reports.dismiss');
+
+            // Staff who signed up themselves (registrar, dean, vice president)
+            Route::get('/staff-requests', [StaffRequestController::class, 'index'])->name('staff-requests.index');
+            Route::post('/staff-requests/{user}/approve', [StaffRequestController::class, 'approve'])->name('staff-requests.approve');
+            Route::post('/staff-requests/{user}/reject', [StaffRequestController::class, 'reject'])->name('staff-requests.reject');
         });
     });
 

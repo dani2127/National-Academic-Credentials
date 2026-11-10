@@ -3,25 +3,34 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Auth\Events\Verified;
-use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\RedirectResponse;
 
 class VerifyEmailController extends Controller
 {
     /**
-     * Mark the authenticated user's email address as verified.
+     * Confirm an email address from the signed link in the confirmation message.
+     * Works without a session: new accounts stay switched off until they confirm.
      */
-    public function __invoke(EmailVerificationRequest $request): RedirectResponse
+    public function __invoke(string $id, string $hash): RedirectResponse
     {
-        if ($request->user()->hasVerifiedEmail()) {
+        $user = User::findOrFail($id);
+
+        // The link is signed; the hash also ties it to the address it was sent to
+        abort_unless(hash_equals(sha1($user->getEmailForVerification()), $hash), 403);
+
+        if ($user->markEmailAsVerified()) {
+            event(new Verified($user));
+            $user->activateAfterEmailConfirmed();
+        }
+
+        if (auth()->check()) {
             return redirect()->intended(route('dashboard', absolute: false).'?verified=1');
         }
 
-        if ($request->user()->markEmailAsVerified()) {
-            event(new Verified($request->user()));
-        }
-
-        return redirect()->intended(route('dashboard', absolute: false).'?verified=1');
+        return redirect()->route('login')->with('status', $user->awaitsStaffApproval()
+            ? __('Email confirmed. Your university admin will now review your account; you can sign in once they approve it.')
+            : __('Email confirmed. You can sign in now.'));
     }
 }

@@ -88,7 +88,8 @@ body.auth-page::before {
     font-size: .95rem;
     pointer-events: none;
 }
-.input-icon .form-control { padding-left: 42px; }
+.input-icon .form-control,
+.input-icon .form-select { padding-left: 42px; }
 
 .btn-login {
     width: 100%;

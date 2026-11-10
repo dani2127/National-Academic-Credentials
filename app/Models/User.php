@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -12,10 +13,16 @@ use Spatie\Permission\Traits\HasRoles;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Activitylog\LogOptions;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable, HasRoles, LogsActivity;
+
+    /** Roles a person can ask for on the sign-up form. */
+    public const SELF_SIGNUP_ROLES = ['graduate', 'employer', 'hei-registrar', 'hei-dean', 'hei-vp'];
+
+    /** Self-chosen staff roles: they sign official records, so the university admin approves them. */
+    public const STAFF_SIGNUP_ROLES = ['hei-registrar', 'hei-dean', 'hei-vp'];
 
     /**
      * The attributes that are mass assignable.
@@ -28,6 +35,7 @@ class User extends Authenticatable
         'phone',
         'preferred_language',
         'is_active',
+        'requested_role',
     ];
 
     /**
@@ -176,6 +184,30 @@ class User extends Authenticatable
     public function canLookupByFayda(): bool
     {
         return $this->hasRole('employer');
+    }
+
+    /** Signed up as a registrar, dean or vice president and still waiting for the university admin. */
+    public function awaitsStaffApproval(): bool
+    {
+        return in_array($this->requested_role, self::STAFF_SIGNUP_ROLES, true);
+    }
+
+    /**
+     * Called once the email is confirmed. Graduates and employers start right away;
+     * staff keep waiting for their university admin (grantRequestedRole).
+     */
+    public function activateAfterEmailConfirmed(): void
+    {
+        if (in_array($this->requested_role, ['graduate', 'employer'], true)) {
+            $this->grantRequestedRole();
+        }
+    }
+
+    /** Gives the requested role and switches the account on. */
+    public function grantRequestedRole(): void
+    {
+        $this->assignRole($this->requested_role);
+        $this->forceFill(['is_active' => true, 'requested_role' => null])->save();
     }
 
     public function isHeiStaff(): bool
