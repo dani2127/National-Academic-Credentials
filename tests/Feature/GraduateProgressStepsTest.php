@@ -38,6 +38,7 @@ class GraduateProgressStepsTest extends TestCase
             'done'     => substr_count($html, 'class="step is-done"'),
             'current'  => $current[1] ?? null,
             'rejected' => $rejected[1] ?? null,
+            'waitingLines' => preg_match('/step-line is-done[^>]*><\/li>\s*<li class="step is-current"/', $html),
         ];
     }
 
@@ -60,6 +61,7 @@ class GraduateProgressStepsTest extends TestCase
 
         $this->assertSame(4, $progress['done']);   // ... and HEI Admin
         $this->assertSame('Ministry', $progress['current']);
+        $this->assertSame(0, $progress['waitingLines']);   // no green line runs into the waiting Ministry step
     }
 
     public function test_pending_record_waits_for_the_dean(): void
