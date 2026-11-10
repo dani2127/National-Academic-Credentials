@@ -81,6 +81,25 @@
             </div>
         </div>
 
+        <div class="nacvs-card mb-4">
+            <div class="card-header"><i class="bi bi-envelope-check me-2" aria-hidden="true"></i>Email</div>
+            <div class="card-body p-3">
+                <p class="small text-muted mb-2">
+                    Sending with <strong>{{ config('mail.default') }}</strong> from <strong>{{ config('mail.from.address') }}</strong>.
+                </p>
+                <form method="POST" action="{{ route('admin.mail.test') }}" class="d-flex flex-column gap-2">
+                    @csrf
+                    <label for="test-email" class="form-label small mb-0">Send a test email to</label>
+                    <input type="email" id="test-email" name="email" class="form-control @error('email') is-invalid @enderror"
+                           value="{{ old('email', config('mail.from.address')) }}" required>
+                    @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-send me-2" aria-hidden="true"></i>Send test email
+                    </button>
+                </form>
+            </div>
+        </div>
+
         <div class="nacvs-card">
             <div class="card-header"><i class="bi bi-arrow-clockwise me-2" aria-hidden="true"></i>Maintenance</div>
             <div class="card-body d-flex flex-column gap-2">
