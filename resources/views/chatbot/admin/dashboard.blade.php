@@ -40,7 +40,7 @@
 <div class="row g-3 mb-4">
     <div class="col-md-6">
         <div class="nacvs-card">
-            <div class="card-header"><h6 class="mb-0"><i class="bi bi-bar-chart-line me-2" aria-hidden="true"></i>Response Source Distribution</h6></div>
+            <div class="card-header"><h6 class="mb-0"><i class="ph-duotone ph-chart-line me-2" aria-hidden="true"></i>Response Source Distribution</h6></div>
             <div class="card-body"><div class="chart-box chart-box--sm">
                 <canvas id="layerChart" role="img" aria-label="Response source distribution chart"></canvas></div>
             </div>
@@ -48,7 +48,7 @@
     </div>
     <div class="col-md-6">
         <div class="nacvs-card">
-            <div class="card-header"><h6 class="mb-0"><i class="bi bi-lightning-charge me-2" aria-hidden="true"></i>Token Efficiency</h6></div>
+            <div class="card-header"><h6 class="mb-0"><i class="ph-duotone ph-lightning me-2" aria-hidden="true"></i>Token Efficiency</h6></div>
             <div class="card-body">
                 @php
                     $total = $stats['keyword_answered'] + $stats['db_answered'] + $stats['ai_answered'] + $stats['escalated'];
@@ -81,7 +81,7 @@
     </div>
 </div>
 
-{{-- Answer quality (visitor 👍/👎) and today's AI spending --}}
+{{-- Answer quality (visitor thumbs up/down) and today's AI spending --}}
 @php
     $rated = $quality['helpful'] + $quality['not_helpful'];
     $ai = $quality['ai'];
@@ -90,17 +90,17 @@
 <div class="row g-3 mb-4">
     <div class="col-md-5">
         <div class="nacvs-card h-100">
-            <div class="card-header"><h2 class="h6 mb-0"><i class="bi bi-hand-thumbs-up me-2" aria-hidden="true"></i>Answer Ratings</h2></div>
+            <div class="card-header"><h2 class="h6 mb-0"><i class="ph-duotone ph-thumbs-up me-2" aria-hidden="true"></i>Answer Ratings</h2></div>
             <div class="card-body">
                 @if($rated === 0)
-                    <p class="text-muted mb-0">No ratings yet. Visitors can rate each answer with 👍 or 👎.</p>
+                    <p class="text-muted mb-0">No ratings yet. Visitors can rate each answer with <i class="ph-duotone ph-thumbs-up" aria-hidden="true"></i> or <i class="ph-duotone ph-thumbs-down" aria-hidden="true"></i>.</p>
                 @else
                     <div class="d-flex align-items-baseline gap-3 mb-2">
                         <div class="big-number text-tone-success">{{ round($quality['helpful'] / $rated * 100) }}%</div>
-                        <div class="text-muted">helpful ({{ $quality['helpful'] }} 👍 · {{ $quality['not_helpful'] }} 👎)</div>
+                        <div class="text-muted">helpful ({{ $quality['helpful'] }} <i class="ph-duotone ph-thumbs-up" aria-hidden="true"></i> · {{ $quality['not_helpful'] }} <i class="ph-duotone ph-thumbs-down" aria-hidden="true"></i>)</div>
                     </div>
                     @if($unhelpfulAnswers->isNotEmpty())
-                        <div class="fs-xs fw-semibold text-muted text-uppercase ls-wide mb-1">Latest 👎 answers</div>
+                        <div class="fs-xs fw-semibold text-muted text-uppercase ls-wide mb-1">Latest <i class="ph-duotone ph-thumbs-down" aria-hidden="true"></i> answers</div>
                         <ul class="list-unstyled mb-0 fs-sm">
                             @foreach($unhelpfulAnswers as $answer)
                                 <li class="text-truncate">
@@ -115,7 +115,7 @@
     </div>
     <div class="col-md-7">
         <div class="nacvs-card h-100">
-            <div class="card-header"><h2 class="h6 mb-0"><i class="bi bi-cpu me-2" aria-hidden="true"></i>AI Usage Today</h2></div>
+            <div class="card-header"><h2 class="h6 mb-0"><i class="ph-duotone ph-cpu me-2" aria-hidden="true"></i>AI Usage Today</h2></div>
             <div class="card-body">
                 @if(!$ai['configured'])
                     <p class="text-muted mb-0">No AI key configured: questions the FAQs can't answer go to staff.</p>
@@ -128,7 +128,7 @@
                         <div class="progress-bar {{ $budgetUsed >= 90 ? 'bg-danger' : '' }}" style="width: {{ $budgetUsed }}%"></div>
                     </div>
                     @if($ai['paused'])
-                        <div class="alert alert-warning mb-0 py-2"><i class="bi bi-pause-circle me-1" aria-hidden="true"></i>AI paused for up to a minute after repeated errors from Groq.</div>
+                        <div class="alert alert-warning mb-0 py-2"><i class="ph-duotone ph-pause-circle me-1" aria-hidden="true"></i>AI paused for up to a minute after repeated errors from Groq.</div>
                     @else
                         <p class="text-muted fs-sm mb-0">When the daily budget is used up, the bot keeps answering from FAQs and offers to pass questions to staff.</p>
                     @endif
@@ -143,12 +143,12 @@
     <div class="col-md-7">
         <div class="nacvs-card">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h6 class="mb-0"><i class="bi bi-bell me-2" aria-hidden="true"></i>Open Escalations</h6>
+                <h6 class="mb-0"><i class="ph-duotone ph-bell me-2" aria-hidden="true"></i>Open Escalations</h6>
                 <a href="{{ route('chatbot.admin.escalations') }}" class="btn btn-sm btn-outline-primary">View All</a>
             </div>
             <div class="card-body p-0">
                 @if($recentEscalations->isEmpty())
-                    <div class="text-center text-muted py-4"><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>No open escalations — all caught up!</div>
+                    <div class="text-center text-muted py-4"><i class="ph-duotone ph-check-circle text-success me-2" aria-hidden="true"></i>No open escalations — all caught up!</div>
                 @else
                     <div class="table-responsive">
                         <table class="table table-sm mb-0 table-stack">
@@ -171,7 +171,7 @@
     <div class="col-md-5">
         <div class="nacvs-card">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h6 class="mb-0"><i class="bi bi-fire me-2" aria-hidden="true"></i>Top FAQ Questions</h6>
+                <h6 class="mb-0"><i class="ph-duotone ph-fire me-2" aria-hidden="true"></i>Top FAQ Questions</h6>
                 <a href="{{ route('chatbot.admin.faqs') }}" class="btn btn-sm btn-outline-primary">Manage</a>
             </div>
             <div class="card-body p-0">

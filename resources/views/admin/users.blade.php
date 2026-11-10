@@ -1,7 +1,7 @@
 @extends('layouts.nacvs')
 @section('title', 'Manage Users')
 @section('page-title', __('User Management'))
-@section('page-icon', 'people')
+@section('page-icon', 'users')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Admin</a></li>
     <li class="breadcrumb-item active">Users</li>
@@ -10,9 +10,9 @@
 @section('content')
 <div class="nacvs-table">
     <div class="table-header">
-        <h6><i class="bi bi-people me-2" aria-hidden="true"></i>All System Users</h6>
+        <h6><i class="ph-duotone ph-users me-2" aria-hidden="true"></i>All System Users</h6>
         <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createUserModal">
-            <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Add User
+            <i class="ph-duotone ph-user-plus me-1" aria-hidden="true"></i>Add User
         </button>
     </div>
 
@@ -64,13 +64,13 @@
                         <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal"
                             data-bs-target="#editRoleModal" data-user-id="{{ $u->id }}"
                             data-user-name="{{ $u->name }}" data-user-role="{{ $u->roles->first()?->name }}">
-                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                            <i class="ph-duotone ph-pencil-simple" aria-hidden="true"></i>
                         </button>
                         <form method="POST" action="{{ route('admin.users.toggle', $u) }}" class="d-inline">
                             @csrf
                             <button type="submit" class="btn btn-sm {{ $u->is_active ? 'btn-outline-danger' : 'btn-outline-success' }}"
                                 onclick="return confirm('Toggle this user\'s status?')">
-                                <i class="bi bi-{{ $u->is_active ? 'pause' : 'play' }}" aria-hidden="true"></i>
+                                <i class="ph-duotone ph-{{ $u->is_active ? 'pause' : 'play' }}" aria-hidden="true"></i>
                             </button>
                         </form>
                     </td>
@@ -91,7 +91,7 @@
             <form method="POST" action="{{ route('admin.users.store') }}">
                 @csrf
                 <div class="modal-header">
-                    <h5 class="modal-title fw-bold"><i class="bi bi-person-plus me-2" aria-hidden="true"></i>Create New User</h5>
+                    <h5 class="modal-title fw-bold"><i class="ph-duotone ph-user-plus me-2" aria-hidden="true"></i>Create New User</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 <div class="modal-body">

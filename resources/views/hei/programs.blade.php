@@ -1,7 +1,7 @@
 @extends('layouts.nacvs')
 @section('title', __('Programs'))
 @section('page-title', __('Programs & Fields of Study'))
-@section('page-icon', 'journal-bookmark-fill')
+@section('page-icon', 'book-bookmark')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('hei.dashboard') }}">{{ __('HEI') }}</a></li>
     <li class="breadcrumb-item active">{{ __('Programs') }}</li>
@@ -17,7 +17,7 @@
         @if($programs->isEmpty())
             <div class="nacvs-card mb-4">
                 <div class="card-body p-4 text-center">
-                    <i class="bi bi-journal-plus fs-1 text-primary d-block mb-2" aria-hidden="true"></i>
+                    <i class="ph-duotone ph-note-pencil fs-1 text-primary d-block mb-2" aria-hidden="true"></i>
                     <h5 class="fw-bold">{{ __(':name has no program list yet', ['name' => $institution->name]) }}</h5>
                     <p class="text-muted mb-3">
                         {{ __('Until you add one, your registrars see the national list (:count programs). Start from it, then remove what you don\'t teach and add what is missing.', ['count' => $nationalCount]) }}
@@ -25,21 +25,21 @@
                     <form method="POST" action="{{ route('hei.programs.import') }}">
                         @csrf
                         <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-download me-2" aria-hidden="true"></i>{{ __('Start from the national list') }}
+                            <i class="ph-duotone ph-download-simple me-2" aria-hidden="true"></i>{{ __('Start from the national list') }}
                         </button>
                     </form>
                 </div>
             </div>
         @else
             <div class="alert alert-info small">
-                <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+                <i class="ph-duotone ph-info me-1" aria-hidden="true"></i>
                 {{ __('Your registrars see exactly this list on the graduate form, plus "Other". Removing a program does not change existing graduate records.') }}
             </div>
 
             @foreach($programs as $college => $items)
             <div class="nacvs-table mb-4">
                 <div class="table-header">
-                    <h6><i class="bi bi-building me-2 text-primary" aria-hidden="true"></i>{{ $college }}</h6>
+                    <h6><i class="ph-duotone ph-buildings me-2 text-primary" aria-hidden="true"></i>{{ $college }}</h6>
                     <span class="badge bg-secondary">{{ $items->count() }}</span>
                 </div>
                 <div class="table-responsive">
@@ -85,7 +85,7 @@
 
     <div class="col-xl-4">
         <div class="nacvs-card mb-4">
-            <div class="card-header"><i class="bi bi-plus-circle me-2" aria-hidden="true"></i>{{ __('Add a program') }}</div>
+            <div class="card-header"><i class="ph-duotone ph-plus-circle me-2" aria-hidden="true"></i>{{ __('Add a program') }}</div>
             <div class="card-body p-3">
                 <form method="POST" action="{{ route('hei.programs.store') }}" class="d-flex flex-column gap-2">
                     @csrf
@@ -97,7 +97,7 @@
                     <label for="new-fields" class="form-label small mb-0">{{ __('Fields of study (one per line)') }}</label>
                     <textarea id="new-fields" name="fields" class="form-control" rows="4" placeholder="{{ __("e.g.\nCrop Protection\nSoil Science") }}">{{ old('fields') }}</textarea>
                     <div class="form-text">{{ __('Leave empty if the program has no specialisations: the program name is used.') }}</div>
-                    <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ __('Add') }}</button>
+                    <button type="submit" class="btn btn-primary"><i class="ph-duotone ph-plus me-1" aria-hidden="true"></i>{{ __('Add') }}</button>
                 </form>
             </div>
         </div>
@@ -109,7 +109,7 @@
                 <form method="POST" action="{{ route('hei.programs.import') }}">
                     @csrf
                     <button type="submit" class="btn btn-outline-secondary w-100">
-                        <i class="bi bi-download me-2" aria-hidden="true"></i>{{ __('Add from the national list') }}
+                        <i class="ph-duotone ph-download-simple me-2" aria-hidden="true"></i>{{ __('Add from the national list') }}
                     </button>
                 </form>
             </div>

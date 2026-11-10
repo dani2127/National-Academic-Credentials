@@ -10,9 +10,9 @@
 @section('content')
 <div class="nacvs-table">
     <div class="table-header">
-        <h6><i class="bi bi-building me-2" aria-hidden="true"></i>Registered HEIs</h6>
+        <h6><i class="ph-duotone ph-buildings me-2" aria-hidden="true"></i>Registered HEIs</h6>
         <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addHeiModal">
-            <i class="bi bi-building-add me-1" aria-hidden="true"></i>Register HEI
+            <i class="ph-duotone ph-buildings me-1" aria-hidden="true"></i>Register HEI
         </button>
     </div>
     <div class="table-responsive">
@@ -57,7 +57,7 @@
             <form method="POST" action="{{ route('admin.institutions.store') }}">
                 @csrf
                 <div class="modal-header">
-                    <h5 class="modal-title fw-bold"><i class="bi bi-building-add me-2" aria-hidden="true"></i>Register New Institution</h5>
+                    <h5 class="modal-title fw-bold"><i class="ph-duotone ph-buildings me-2" aria-hidden="true"></i>Register New Institution</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 <div class="modal-body">

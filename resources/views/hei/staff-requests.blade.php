@@ -1,7 +1,7 @@
 @extends('layouts.nacvs')
 @section('title', __('Staff Requests'))
 @section('page-title', __('Staff Requests'))
-@section('page-icon', 'person-check-fill')
+@section('page-icon', 'user-check')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('hei.dashboard') }}">{{ __('HEI') }}</a></li>
     <li class="breadcrumb-item active">{{ __('Staff Requests') }}</li>
@@ -13,13 +13,13 @@
 
 @section('content')
 <div class="alert alert-info small">
-    <i class="bi bi-shield-check me-1" aria-hidden="true"></i>
+    <i class="ph-duotone ph-shield-check me-1" aria-hidden="true"></i>
     {{ __('These people signed up as staff of your university and confirmed their email. Approve only people you know hold that position: they will be able to sign academic records.') }}
 </div>
 
 <div class="nacvs-table">
     <div class="table-header">
-        <h6><i class="bi bi-person-check me-2 text-primary" aria-hidden="true"></i>{{ __('Waiting for your approval') }}</h6>
+        <h6><i class="ph-duotone ph-user-check me-2 text-primary" aria-hidden="true"></i>{{ __('Waiting for your approval') }}</h6>
         <span class="badge bg-warning text-dark">{{ $requests->count() }} {{ __('pending') }}</span>
     </div>
     <div class="table-responsive">
@@ -47,14 +47,14 @@
                             <form method="POST" action="{{ route('hei.staff-requests.approve', $person) }}">
                                 @csrf
                                 <button type="submit" class="btn btn-sm btn-success">
-                                    <i class="bi bi-check-lg me-1" aria-hidden="true"></i>{{ __('Approve') }}
+                                    <i class="ph-duotone ph-check me-1" aria-hidden="true"></i>{{ __('Approve') }}
                                 </button>
                             </form>
                             <form method="POST" action="{{ route('hei.staff-requests.reject', $person) }}"
                                   onsubmit="return confirm(@js(__('Reject this request?')))">
                                 @csrf
                                 <button type="submit" class="btn btn-sm btn-outline-danger">
-                                    <i class="bi bi-x-lg me-1" aria-hidden="true"></i>{{ __('Reject') }}
+                                    <i class="ph-duotone ph-x me-1" aria-hidden="true"></i>{{ __('Reject') }}
                                 </button>
                             </form>
                         </div>
@@ -62,7 +62,7 @@
                 </tr>
                 @empty
                 <tr><td colspan="6" class="text-center py-5 text-muted">
-                    <i class="bi bi-check-all fs-1 d-block mb-2 text-success" aria-hidden="true"></i>
+                    <i class="ph-duotone ph-checks fs-1 d-block mb-2 text-success" aria-hidden="true"></i>
                     {{ __('No staff requests right now.') }}
                 </td></tr>
                 @endforelse

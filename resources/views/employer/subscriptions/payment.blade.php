@@ -17,13 +17,13 @@
         <!-- Payment Status Alert -->
         @if($payment->isPending())
         <div class="alert alert-warning">
-            <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+            <i class="ph-duotone ph-hourglass-medium" aria-hidden="true"></i>
             <strong>{{ __('nacvs.payment_pending') }}</strong>
             {{ __('nacvs.complete_payment_to_activate') }}
         </div>
         @elseif($payment->isCompleted())
         <div class="alert alert-success">
-            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+            <i class="ph-duotone ph-check-circle" aria-hidden="true"></i>
             <strong>{{ __('nacvs.payment_completed') }}</strong>
             {{ __('nacvs.subscription_is_active') }}
         </div>
@@ -68,7 +68,7 @@
         <div class="card mb-4">
             <div class="card-header">
                 <h5 class="mb-0">
-                    <i class="bi bi-info-circle" aria-hidden="true"></i> {{ $instructions['title'] }}
+                    <i class="ph-duotone ph-info" aria-hidden="true"></i> {{ $instructions['title'] }}
                 </h5>
             </div>
             <div class="card-body">
@@ -84,11 +84,11 @@
         @if($payment->payment_method === 'chapa' && $payment->isPending())
         <div class="card mb-4 border-success">
             <div class="card-body text-center">
-                <i class="bi bi-lightning-charge-fill text-success fs-1" aria-hidden="true"></i>
+                <i class="ph-duotone ph-lightning text-success fs-1" aria-hidden="true"></i>
                 <h4 class="mt-3">{{ __('Pay online with Chapa') }}</h4>
                 <p class="text-muted">{{ __('Telebirr, CBE Birr, M-Pesa or card. Your subscription activates as soon as the payment succeeds.') }}</p>
                 <a href="{{ route('employer.subscriptions.chapa.checkout', $payment) }}" class="btn btn-success btn-lg">
-                    {{ __('Continue to Chapa') }} <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    {{ __('Continue to Chapa') }} <i class="ph-duotone ph-arrow-right" aria-hidden="true"></i>
                 </a>
                 <div class="mt-3">
                     <a href="{{ route('employer.subscriptions.chapa.return', $payment) }}" class="small">
@@ -100,7 +100,7 @@
         @elseif($payment->payment_method === 'chapa' && $payment->isCompleted())
         <div class="card mb-4">
             <div class="card-body text-center">
-                <i class="bi bi-check-circle-fill text-success fs-1" aria-hidden="true"></i>
+                <i class="ph-duotone ph-check-circle text-success fs-1" aria-hidden="true"></i>
                 <h4 class="mt-3">{{ __('Payment confirmed by Chapa') }}</h4>
                 <a href="{{ route('employer.subscriptions.current') }}" class="btn btn-primary mt-2">
                     {{ __('View my subscription') }}
@@ -110,7 +110,7 @@
         @elseif($payment->payment_method === 'chapa')
         <div class="card mb-4">
             <div class="card-body text-center">
-                <i class="bi bi-x-circle-fill text-danger fs-1" aria-hidden="true"></i>
+                <i class="ph-duotone ph-x-circle text-danger fs-1" aria-hidden="true"></i>
                 <h4 class="mt-3">{{ __('Payment failed') }}</h4>
                 <a href="{{ route('employer.subscriptions.index') }}" class="btn btn-primary mt-2">
                     {{ __('nacvs.back_to_subscriptions') }}
@@ -122,7 +122,7 @@
         <div class="card">
             <div class="card-header">
                 <h5 class="mb-0">
-                    <i class="bi bi-cloud-upload" aria-hidden="true"></i> {{ __('nacvs.upload_payment_proof') }}
+                    <i class="ph-duotone ph-cloud-arrow-up" aria-hidden="true"></i> {{ __('nacvs.upload_payment_proof') }}
                 </h5>
             </div>
             <div class="card-body">
@@ -173,7 +173,7 @@
                             {{ __('nacvs.back_to_subscriptions') }}
                         </a>
                         <button type="submit" class="btn btn-success">
-                            <i class="bi bi-cloud-upload" aria-hidden="true"></i> {{ __('nacvs.submit_payment_proof') }}
+                            <i class="ph-duotone ph-cloud-arrow-up" aria-hidden="true"></i> {{ __('nacvs.submit_payment_proof') }}
                         </button>
                     </div>
                 </form>
@@ -183,7 +183,7 @@
         {{-- Proof uploaded; waiting for the Ministry to check it --}}
         <div class="card">
             <div class="card-body text-center">
-                <i class="bi bi-check-circle-fill text-success fs-1" aria-hidden="true"></i>
+                <i class="ph-duotone ph-check-circle text-success fs-1" aria-hidden="true"></i>
                 <h4 class="mt-3">{{ __('nacvs.payment_proof_submitted') }}</h4>
                 <p class="text-muted">{{ __('nacvs.waiting_ministry_verification') }}</p>
                 <a href="{{ route('employer.subscriptions.index') }}" class="btn btn-primary">
@@ -207,7 +207,7 @@
         <!-- Help Section -->
         <div class="card mt-4 border-info">
             <div class="card-body">
-                <h6><i class="bi bi-question-circle" aria-hidden="true"></i> {{ __('nacvs.need_help') }}</h6>
+                <h6><i class="ph-duotone ph-question" aria-hidden="true"></i> {{ __('nacvs.need_help') }}</h6>
                 <p class="mb-0 text-muted">
                     {{ __('nacvs.payment_support_text') }}
                     <a href="mailto:support@nacvs.et">support@nacvs.et</a>

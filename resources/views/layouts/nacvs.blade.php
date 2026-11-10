@@ -40,12 +40,12 @@
     <header class="nacvs-header">
         <div class="header-left">
             <button type="button" class="btn-hamburger" id="sidebarToggle" aria-label="{{ __('Open menu') }}" aria-controls="sidebar">
-                <i class="bi bi-list" aria-hidden="true"></i>
+                <i class="ph-duotone ph-list" aria-hidden="true"></i>
             </button>
             <div class="header-title">
-                {{-- Pages set an icon with @section('page-icon', 'gear') (Bootstrap Icons name) --}}
+                {{-- Pages set an icon with @section('page-icon', 'gear-six') (Phosphor icon name) --}}
                 <h1 class="page-title">
-                    @hasSection('page-icon')<i class="bi bi-@yield('page-icon')" aria-hidden="true"></i>@endif
+                    @hasSection('page-icon')<i class="ph-duotone ph-@yield('page-icon')" aria-hidden="true"></i>@endif
                     <span class="text-truncate">@yield('page-title', __('Dashboard'))</span>
                 </h1>
                 <nav aria-label="{{ __('Breadcrumb') }}">
@@ -58,13 +58,13 @@
         </div>
         <div class="header-right">
             <button type="button" class="btn btn-sm btn-outline-secondary px-2 theme-toggle" data-theme-toggle aria-label="{{ __('Theme') }}">
-                <i class="bi bi-circle-half" aria-hidden="true"></i>
-                <i class="bi bi-sun" aria-hidden="true"></i>
-                <i class="bi bi-moon-stars" aria-hidden="true"></i>
+                <i class="ph-duotone ph-circle-half" aria-hidden="true"></i>
+                <i class="ph-duotone ph-sun" aria-hidden="true"></i>
+                <i class="ph-duotone ph-moon-stars" aria-hidden="true"></i>
             </button>
             <div class="dropdown">
                 <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle px-2" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ __('Language') }}">
-                    <i class="bi bi-translate" aria-hidden="true"></i>
+                    <i class="ph-duotone ph-translate" aria-hidden="true"></i>
                     <span class="lang-text ms-1">{{ strtoupper(app()->getLocale()) }}</span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
@@ -75,16 +75,16 @@
             @auth
             <div class="dropdown">
                 <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle px-2" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ __('Account') }}">
-                    <i class="bi bi-person-circle" aria-hidden="true"></i>
+                    <i class="ph-duotone ph-user-circle" aria-hidden="true"></i>
                     <span class="d-none d-sm-inline ms-1">{{ Str::limit(auth()->user()->name, 12) }}</span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
-                    <li><a class="dropdown-item" href="{{ route('profile.edit') }}"><i class="bi bi-person me-2" aria-hidden="true"></i>{{ __('Profile') }}</a></li>
+                    <li><a class="dropdown-item" href="{{ route('profile.edit') }}"><i class="ph-duotone ph-user me-2" aria-hidden="true"></i>{{ __('Profile') }}</a></li>
                     <li><hr class="dropdown-divider"></li>
                     <li>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>{{ __('Logout') }}</button>
+                            <button type="submit" class="dropdown-item text-danger"><i class="ph-duotone ph-sign-out me-2" aria-hidden="true"></i>{{ __('Logout') }}</button>
                         </form>
                     </li>
                 </ul>
@@ -96,13 +96,13 @@
     <div class="px-3 pt-3">
         @if(session('success'))
             <div class="alert alert-success alert-dismissible fade show" role="alert">
-                <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>{{ session('success') }}
+                <i class="ph-duotone ph-check-circle me-2" aria-hidden="true"></i>{{ session('success') }}
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('Close') }}"></button>
             </div>
         @endif
         @if(session('error'))
             <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>{{ session('error') }}
+                <i class="ph-duotone ph-warning me-2" aria-hidden="true"></i>{{ session('error') }}
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('Close') }}"></button>
             </div>
         @endif

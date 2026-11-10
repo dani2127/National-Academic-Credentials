@@ -1,7 +1,7 @@
 @extends('layouts.nacvs')
 @section('title', 'Employer Verification Portal')
 @section('page-title', __('Credential Verification Portal'))
-@section('page-icon', 'search')
+@section('page-icon', 'magnifying-glass')
 @section('breadcrumb')
     <li class="breadcrumb-item active">Employer Dashboard</li>
 @endsection
@@ -34,7 +34,7 @@
     {{-- Quick Single Verify --}}
     <div class="col-xl-7">
         <div class="nacvs-card">
-            <div class="card-header"><i class="bi bi-search me-2" aria-hidden="true"></i>Instant Credential Verification</div>
+            <div class="card-header"><i class="ph-duotone ph-magnifying-glass me-2" aria-hidden="true"></i>Instant Credential Verification</div>
             <div class="card-body p-4">
                 <form method="POST" action="{{ route('public.verify.search') }}">
                     @csrf
@@ -52,7 +52,7 @@
                                 <input id="field-search-query" type="text" name="search_query" class="form-control form-control-lg"
                                     placeholder="e.g. ETH-2024-AAU-000001" required>
                                 <button type="submit" class="btn btn-primary px-4">
-                                    <i class="bi bi-search me-1" aria-hidden="true"></i> Verify
+                                    <i class="ph-duotone ph-magnifying-glass me-1" aria-hidden="true"></i> Verify
                                 </button>
                             </div>
                         </div>
@@ -66,17 +66,17 @@
 
         {{-- Bulk Upload --}}
         <div class="nacvs-card mt-4">
-            <div class="card-header"><i class="bi bi-file-earmark-excel me-2" aria-hidden="true"></i>Bulk Verification (Excel Upload)</div>
+            <div class="card-header"><i class="ph-duotone ph-file-xls me-2" aria-hidden="true"></i>Bulk Verification (Excel Upload)</div>
             <div class="card-body">
                 <p class="text-muted small">Upload an Excel file with certificate numbers to verify multiple credentials at once. Max 500 records.</p>
                 <form method="POST" action="{{ route('employer.verify.bulk') }}" enctype="multipart/form-data">
                     @csrf
                     <div class="input-group">
                         <input type="file" name="file" class="form-control" accept=".xlsx,.xls,.csv" required>
-                        <button type="submit" class="btn btn-success"><i class="bi bi-upload me-1" aria-hidden="true"></i>Upload</button>
+                        <button type="submit" class="btn btn-success"><i class="ph-duotone ph-upload-simple me-1" aria-hidden="true"></i>Upload</button>
                     </div>
                     <div class="form-text mt-2">
-                        <a href="{{ asset('templates/nacvs-bulk-verification-template.xlsx') }}" class="text-primary" download><i class="bi bi-download me-1" aria-hidden="true"></i>Download template</a>
+                        <a href="{{ asset('templates/nacvs-bulk-verification-template.xlsx') }}" class="text-primary" download><i class="ph-duotone ph-download-simple me-1" aria-hidden="true"></i>Download template</a>
                     </div>
                 </form>
             </div>
@@ -87,20 +87,20 @@
     <div class="col-xl-5">
         <div class="nacvs-banner mb-4">
             <div class="card-body p-4 text-white">
-                <h5 class="fw-bold mb-2"><i class="bi bi-shield-check me-2" aria-hidden="true"></i>Why NACVS?</h5>
+                <h5 class="fw-bold mb-2"><i class="ph-duotone ph-shield-check me-2" aria-hidden="true"></i>Why NACVS?</h5>
                 <ul class="small mb-0">
-                    <li class="mb-1"><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Real-time verification from the national database</li>
-                    <li class="mb-1"><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Tamper-proof QR codes on every certificate</li>
-                    <li class="mb-1"><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Covers all registered Ethiopian universities</li>
-                    <li class="mb-1"><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Bulk verification for HR teams</li>
-                    <li><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>All searches are logged for audit</li>
+                    <li class="mb-1"><i class="ph-duotone ph-check-circle text-success me-2" aria-hidden="true"></i>Real-time verification from the national database</li>
+                    <li class="mb-1"><i class="ph-duotone ph-check-circle text-success me-2" aria-hidden="true"></i>Tamper-proof QR codes on every certificate</li>
+                    <li class="mb-1"><i class="ph-duotone ph-check-circle text-success me-2" aria-hidden="true"></i>Covers all registered Ethiopian universities</li>
+                    <li class="mb-1"><i class="ph-duotone ph-check-circle text-success me-2" aria-hidden="true"></i>Bulk verification for HR teams</li>
+                    <li><i class="ph-duotone ph-check-circle text-success me-2" aria-hidden="true"></i>All searches are logged for audit</li>
                 </ul>
             </div>
         </div>
 
         @if($history->count())
         <div class="nacvs-card">
-            <div class="card-header"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>Recent Bulk Jobs</div>
+            <div class="card-header"><i class="ph-duotone ph-clock-counter-clockwise me-2" aria-hidden="true"></i>Recent Bulk Jobs</div>
             <div class="list-group list-group-flush">
                 @foreach($history as $job)
                 <div class="list-group-item">

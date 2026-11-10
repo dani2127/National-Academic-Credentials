@@ -2,7 +2,7 @@
 
 @section('title', __('My Credential'))
 @section('page-title', __('My Credential'))
-@section('page-icon', 'mortarboard')
+@section('page-icon', 'graduation-cap')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('graduate.dashboard') }}">{{ __('Dashboard') }}</a></li>
     <li class="breadcrumb-item active">{{ __('My Credential') }}</li>
@@ -13,7 +13,7 @@
 @if(!$graduate)
     {{-- No-credential state --}}
     <div class="alert alert-warning" role="alert">
-        <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>
+        <i class="ph-duotone ph-warning me-2" aria-hidden="true"></i>
         <strong>{{ __('No Credential Found') }}</strong>
         <p class="mb-2">{{ __('We could not find a credential record linked to your account.') }}</p>
         <a href="{{ route('graduate.errors.create') }}" class="btn btn-sm btn-warning">
@@ -24,7 +24,7 @@
     {{-- Status banner --}}
     @if($graduate->status === 'moe_approved')
         <div class="alert alert-success mb-4" role="alert">
-            <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>
+            <i class="ph-duotone ph-check-circle me-2" aria-hidden="true"></i>
             <strong>{{ __('Credential Verified & Approved') }}</strong><br>
             <small>{{ __('Certificate Number') }}: <code class="text-dark">{{ $graduate->certificate_number }}</code></small>
             @if($graduate->moe_approved_at)
@@ -42,7 +42,7 @@
         <div class="col-xl-8 mb-4">
             <div class="card">
                 <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0"><i class="bi bi-file-earmark-text me-2" aria-hidden="true"></i>{{ __('Credential Details') }}</h5>
+                    <h5 class="mb-0"><i class="ph-duotone ph-file-text me-2" aria-hidden="true"></i>{{ __('Credential Details') }}</h5>
                 </div>
                 <div class="card-body">
                     <table class="table table-borderless">
@@ -100,9 +100,9 @@
                                 class="btn btn-outline-primary btn-sm"
                                 :class="{ 'btn-success': copied }"
                             >
-                                <i class="bi" :class="copied ? 'bi-check' : 'bi-clipboard'" x-show="!fallback"></i>
+                                <i class="ph-duotone" :class="copied ? 'ph-check' : 'ph-clipboard-text'" x-show="!fallback"></i>
                                 <span x-show="!copied">{{ __('Copy Verification Link') }}</span>
-                                <span x-show="copied"><i class="bi bi-check2 me-2" aria-hidden="true"></i>{{ __('Copied!') }}</span>
+                                <span x-show="copied"><i class="ph-duotone ph-check me-2" aria-hidden="true"></i>{{ __('Copied!') }}</span>
                             </button>
                             <div x-show="fallback" class="mt-2">
                                 <label for="verification-link" class="form-label small">{{ __('Verification Link') }}:</label>
@@ -120,7 +120,7 @@
 
                     {{-- Delivery status indicator --}}
                     <div class="mt-4 p-3 bg-light rounded">
-                        <h6 class="mb-2"><i class="bi bi-truck me-2" aria-hidden="true"></i>{{ __('Certificate Delivery Status') }}</h6>
+                        <h6 class="mb-2"><i class="ph-duotone ph-truck me-2" aria-hidden="true"></i>{{ __('Certificate Delivery Status') }}</h6>
                         @php
                             $deliveryStatus = $graduate->delivery_status;
                             $deliveryBadge = match($deliveryStatus) {
@@ -184,10 +184,10 @@
                                         <div class="mb-2">
                                             <span class="step-dot">
                                                 @if($stage['rejected'])
-                                                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                                                    <i class="ph-duotone ph-x" aria-hidden="true"></i>
                                                     <span class="visually-hidden">{{ __('Rejected') }}:</span>
                                                 @elseif($stage['done'])
-                                                    <i class="bi bi-check-lg" aria-hidden="true"></i>
+                                                    <i class="ph-duotone ph-check" aria-hidden="true"></i>
                                                     <span class="visually-hidden">{{ __('Done') }}:</span>
                                                 @else
                                                     {{ $index + 1 }}
@@ -212,7 +212,7 @@
                     {{-- File unavailable notice --}}
                     @if($graduate->status === 'moe_approved' && !$pdfExists)
                         <div class="alert alert-warning mt-4" role="alert">
-                            <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>
+                            <i class="ph-duotone ph-warning me-2" aria-hidden="true"></i>
                             {{ __('File Temporarily Unavailable') }}
                         </div>
                     @endif
@@ -226,7 +226,7 @@
                                     <div class="timeline-item mb-3">
                                         <div class="d-flex">
                                             <div class="me-3">
-                                                <span class="badge bg-secondary">{{ $workflow->action_icon }}</span>
+                                                <x-workflow-icon :workflow="$workflow" />
                                             </div>
                                             <div class="flex-grow-1">
                                                 <div class="fw-bold">{{ $workflow->action_label }}</div>
@@ -253,27 +253,27 @@
         <div class="col-xl-4">
             <div class="card mb-4">
                 <div class="card-header bg-secondary text-white">
-                    <h6 class="mb-0"><i class="bi bi-grid-3x3-gap me-2" aria-hidden="true"></i>{{ __('Actions') }}</h6>
+                    <h6 class="mb-0"><i class="ph-duotone ph-dots-nine me-2" aria-hidden="true"></i>{{ __('Actions') }}</h6>
                 </div>
                 <div class="card-body">
                     @if($graduate->hasPdf() && $pdfExists)
                         <a href="{{ route('graduate.credential.pdf') }}" class="btn btn-success w-100 mb-2">
-                            <i class="bi bi-file-earmark-pdf me-2" aria-hidden="true"></i>{{ __('Download Certificate PDF') }}
+                            <i class="ph-duotone ph-file-pdf me-2" aria-hidden="true"></i>{{ __('Download Certificate PDF') }}
                         </a>
                     @endif
 
                     @if($graduate->hasQrCode())
                         <a href="{{ route('graduate.credential.qr') }}" target="_blank" class="btn btn-outline-secondary w-100 mb-2">
-                            <i class="bi bi-qr-code me-2" aria-hidden="true"></i>{{ __('View QR Code') }}
+                            <i class="ph-duotone ph-qr-code me-2" aria-hidden="true"></i>{{ __('View QR Code') }}
                         </a>
                     @endif
 
                     <a href="{{ route('graduate.errors.create') }}" class="btn btn-outline-warning w-100 mb-2">
-                        <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>{{ __('Report Data Error') }}
+                        <i class="ph-duotone ph-warning me-2" aria-hidden="true"></i>{{ __('Report Data Error') }}
                     </a>
 
                     <a href="{{ route('public.verify') }}" target="_blank" class="btn btn-outline-info w-100">
-                        <i class="bi bi-shield-check me-2" aria-hidden="true"></i>{{ __('Verify My Credential (Public)') }}
+                        <i class="ph-duotone ph-shield-check me-2" aria-hidden="true"></i>{{ __('Verify My Credential (Public)') }}
                     </a>
                 </div>
             </div>

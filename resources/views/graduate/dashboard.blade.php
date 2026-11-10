@@ -1,7 +1,7 @@
 @extends('layouts.nacvs')
 @section('title', 'My Credential')
 @section('page-title', __('Graduate Self-Service Portal'))
-@section('page-icon', 'mortarboard')
+@section('page-icon', 'graduation-cap')
 @section('breadcrumb')
     <li class="breadcrumb-item active">My Dashboard</li>
 @endsection
@@ -12,12 +12,12 @@
 <div class="row justify-content-center">
     <div class="col-md-6">
         <div class="nacvs-card text-center p-5">
-            <div class="mb-3 fs-1 opacity-25"><i class="bi bi-mortarboard ms-1" aria-hidden="true"></i></div>
+            <div class="mb-3 fs-1 opacity-25"><i class="ph-duotone ph-graduation-cap ms-1" aria-hidden="true"></i></div>
             <h5 class="fw-bold">No Credential Found</h5>
             <p class="text-muted">Your Fayda National ID or email has not been linked to a graduate record yet.</p>
             <p class="text-muted small">Please contact your university registrar to submit your credential.</p>
             <a href="{{ route('public.verify') }}" class="btn btn-outline-primary mt-2">
-                <i class="bi bi-search me-2" aria-hidden="true"></i>Check via Public Verification
+                <i class="ph-duotone ph-magnifying-glass me-2" aria-hidden="true"></i>Check via Public Verification
             </a>
         </div>
     </div>
@@ -27,33 +27,33 @@
 {{-- Status Banner --}}
 @if($graduate->status === 'moe_approved')
 <div class="alert alert-success d-flex align-items-center gap-3 mb-4 p-4 rounded-3">
-    <i class="bi bi-patch-check-fill fs-2" aria-hidden="true"></i>
+    <i class="ph-duotone ph-seal-check fs-2" aria-hidden="true"></i>
     <div>
-        <div class="fw-bold fs-5">Your credential is VERIFIED <i class="bi bi-check-circle-fill text-success ms-1" aria-hidden="true"></i></div>
+        <div class="fw-bold fs-5">Your credential is VERIFIED <i class="ph-duotone ph-check-circle text-success ms-1" aria-hidden="true"></i></div>
         <div class="small">Certificate No: <strong>{{ $graduate->certificate_number }}</strong> · Issued {{ $graduate->moe_approved_at?->format('d F Y') }}</div>
     </div>
     <div class="ms-auto d-flex gap-2">
         @if($graduate->hasPdf())
-        <a href="{{ route('graduate.credential.pdf') }}" class="btn btn-success"><i class="bi bi-download me-1" aria-hidden="true"></i>PDF</a>
+        <a href="{{ route('graduate.credential.pdf') }}" class="btn btn-success"><i class="ph-duotone ph-download-simple me-1" aria-hidden="true"></i>PDF</a>
         @endif
-        <a href="{{ route('graduate.credential.qr') }}" class="btn btn-outline-success"><i class="bi bi-qr-code me-1" aria-hidden="true"></i>QR</a>
+        <a href="{{ route('graduate.credential.qr') }}" class="btn btn-outline-success"><i class="ph-duotone ph-qr-code me-1" aria-hidden="true"></i>QR</a>
     </div>
 </div>
 @elseif($graduate->status === 'pending')
 <div class="alert alert-warning mb-4 rounded-3">
-    <i class="bi bi-hourglass-split me-2" aria-hidden="true"></i><strong>Awaiting HEI Review</strong> — Your record has been submitted and is pending approval from your institution.
+    <i class="ph-duotone ph-hourglass-medium me-2" aria-hidden="true"></i><strong>Awaiting HEI Review</strong> — Your record has been submitted and is pending approval from your institution.
 </div>
 @elseif($graduate->status === \App\Models\Graduate::STATUS_DEAN_APPROVED)
 <div class="alert alert-info mb-4 rounded-3">
-    <i class="bi bi-send-check me-2" aria-hidden="true"></i><strong>Approved by Dean</strong> — Your record is now with the Vice President for review.
+    <i class="ph-duotone ph-paper-plane-tilt me-2" aria-hidden="true"></i><strong>Approved by Dean</strong> — Your record is now with the Vice President for review.
 </div>
 @elseif($graduate->status === \App\Models\Graduate::STATUS_VP_APPROVED)
 <div class="alert alert-info mb-4 rounded-3">
-    <i class="bi bi-send-check me-2" aria-hidden="true"></i><strong>Approved by your institution</strong> — Your credential has been forwarded to the Ministry of Education for final verification.
+    <i class="ph-duotone ph-paper-plane-tilt me-2" aria-hidden="true"></i><strong>Approved by your institution</strong> — Your credential has been forwarded to the Ministry of Education for final verification.
 </div>
 @elseif(in_array($graduate->status, \App\Models\Graduate::REJECTED_STATUSES))
 <div class="alert alert-danger mb-4 rounded-3">
-    <i class="bi bi-x-circle me-2" aria-hidden="true"></i><strong>{{ $graduate->status_label }}</strong> — Reason: {{ $graduate->remarks }}
+    <i class="ph-duotone ph-x-circle me-2" aria-hidden="true"></i><strong>{{ $graduate->status_label }}</strong> — Reason: {{ $graduate->remarks }}
     <a href="{{ route('graduate.errors.create') }}" class="btn btn-sm btn-danger ms-3">Report Error</a>
 </div>
 @endif
@@ -63,7 +63,7 @@
     <div class="col-xl-7">
         <div class="nacvs-card">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <span><i class="bi bi-award me-2" aria-hidden="true"></i>Credential Details</span>
+                <span><i class="ph-duotone ph-medal me-2" aria-hidden="true"></i>Credential Details</span>
                 <x-status-badge :for="$graduate" class="badge-status" />
             </div>
             <div class="card-body">
@@ -104,7 +104,7 @@
         {{-- Error reports --}}
         @if($graduate->errorReports->count())
         <div class="nacvs-card mt-4">
-            <div class="card-header"><i class="bi bi-flag me-2" aria-hidden="true"></i>My Error Reports</div>
+            <div class="card-header"><i class="ph-duotone ph-flag me-2" aria-hidden="true"></i>My Error Reports</div>
             <div class="list-group list-group-flush">
                 @foreach($graduate->errorReports as $report)
                 <div class="list-group-item d-flex justify-content-between align-items-center">
@@ -123,11 +123,11 @@
     {{-- Approval Timeline --}}
     <div class="col-xl-5">
         <div class="nacvs-card">
-            <div class="card-header"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>Approval Timeline</div>
+            <div class="card-header"><i class="ph-duotone ph-clock-counter-clockwise me-2" aria-hidden="true"></i>Approval Timeline</div>
             <div class="card-body">
                 @forelse($graduate->approvalWorkflows as $wf)
                 <div class="d-flex gap-3 mb-3">
-                    <div class="fs-4">{{ $wf->action_icon }}</div>
+                    <x-workflow-icon :workflow="$wf" />
                     <div>
                         <div class="fw-semibold small">{{ $wf->action_label }}</div>
                         <div class="text-muted fs-xs">
@@ -143,16 +143,16 @@
         </div>
 
         <div class="nacvs-card mt-4">
-            <div class="card-header"><i class="bi bi-tools me-2" aria-hidden="true"></i>Actions</div>
+            <div class="card-header"><i class="ph-duotone ph-wrench me-2" aria-hidden="true"></i>Actions</div>
             <div class="card-body d-flex flex-column gap-2">
                 @if($graduate->hasPdf())
-                <a href="{{ route('graduate.credential.pdf') }}" class="btn btn-success"><i class="bi bi-file-pdf me-2" aria-hidden="true"></i>Download Certificate PDF</a>
+                <a href="{{ route('graduate.credential.pdf') }}" class="btn btn-success"><i class="ph-duotone ph-file-pdf me-2" aria-hidden="true"></i>Download Certificate PDF</a>
                 @endif
                 @if($graduate->hasQrCode())
-                <a href="{{ route('graduate.credential.qr') }}" class="btn btn-outline-secondary"><i class="bi bi-qr-code me-2" aria-hidden="true"></i>View QR Code</a>
+                <a href="{{ route('graduate.credential.qr') }}" class="btn btn-outline-secondary"><i class="ph-duotone ph-qr-code me-2" aria-hidden="true"></i>View QR Code</a>
                 @endif
-                <a href="{{ route('graduate.errors.create') }}" class="btn btn-outline-danger"><i class="bi bi-flag me-2" aria-hidden="true"></i>Report Data Error</a>
-                <a href="{{ route('public.verify') }}" class="btn btn-outline-primary"><i class="bi bi-search me-2" aria-hidden="true"></i>Public Verify My Credential</a>
+                <a href="{{ route('graduate.errors.create') }}" class="btn btn-outline-danger"><i class="ph-duotone ph-flag me-2" aria-hidden="true"></i>Report Data Error</a>
+                <a href="{{ route('public.verify') }}" class="btn btn-outline-primary"><i class="ph-duotone ph-magnifying-glass me-2" aria-hidden="true"></i>Public Verify My Credential</a>
             </div>
         </div>
     </div>

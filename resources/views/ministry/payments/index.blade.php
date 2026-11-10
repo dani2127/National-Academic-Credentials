@@ -2,7 +2,7 @@
 
 @section('title', __('nacvs.pending_payments'))
 @section('page-title', __('nacvs.pending_payments'))
-@section('page-icon', 'hourglass-split')
+@section('page-icon', 'hourglass-medium')
 
 @section('breadcrumb')
 <li class="breadcrumb-item"><a href="{{ route('ministry.dashboard') }}">{{ __('nacvs.dashboard') }}</a></li>

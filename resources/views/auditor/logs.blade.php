@@ -1,7 +1,7 @@
 @extends('layouts.nacvs')
 @section('title', 'Audit Logs')
 @section('page-title', __('Full Audit Log'))
-@section('page-icon', 'journal-text')
+@section('page-icon', 'notepad')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('auditor.dashboard') }}">Audit</a></li>
     <li class="breadcrumb-item active">All Logs</li>
@@ -10,7 +10,7 @@
 @section('content')
 <div class="nacvs-table">
     <div class="table-header">
-        <h6><i class="bi bi-journal-text me-2" aria-hidden="true"></i>System Activity Log</h6>
+        <h6><i class="ph-duotone ph-notepad me-2" aria-hidden="true"></i>System Activity Log</h6>
         <span class="text-muted small">{{ $logs->total() }} records</span>
     </div>
     <div class="table-responsive">
@@ -51,7 +51,7 @@
                 </tr>
                 @empty
                 <tr><td colspan="6" class="text-center py-5 text-muted">
-                    <i class="bi bi-journal-x fs-1 d-block mb-2 opacity-25" aria-hidden="true"></i>No activity logged yet.
+                    <i class="ph-duotone ph-file-x fs-1 d-block mb-2 opacity-25" aria-hidden="true"></i>No activity logged yet.
                 </td></tr>
                 @endforelse
             </tbody>

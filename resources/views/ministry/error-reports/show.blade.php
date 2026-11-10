@@ -16,7 +16,7 @@
         {{-- Error Report Details --}}
         <div class="card mb-4">
             <div class="card-header bg-warning text-dark">
-                <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>{{ __('Error Report Details') }}</h5>
+                <h5 class="mb-0"><i class="ph-duotone ph-warning me-2" aria-hidden="true"></i>{{ __('Error Report Details') }}</h5>
             </div>
             <div class="card-body">
                 <table class="table table-borderless">
@@ -81,7 +81,7 @@
                             <form method="POST" action="{{ route('ministry.error-reports.under-review', $errorReport) }}" class="mb-3">
                                 @csrf
                                 <button type="submit" class="btn btn-info" onclick="return confirm('{{ __('Mark this report as under review?') }}')">
-                                    <i class="bi bi-eye me-2" aria-hidden="true"></i>{{ __('Mark Under Review') }}
+                                    <i class="ph-duotone ph-eye me-2" aria-hidden="true"></i>{{ __('Mark Under Review') }}
                                 </button>
                             </form>
                         @endif
@@ -94,7 +94,7 @@
                                 <div class="form-text">{{ __('Minimum 1 character, maximum 1000 characters') }}</div>
                             </div>
                             <button type="submit" class="btn btn-success">
-                                <i class="bi bi-check-circle me-2" aria-hidden="true"></i>{{ __('Resolve') }}
+                                <i class="ph-duotone ph-check-circle me-2" aria-hidden="true"></i>{{ __('Resolve') }}
                             </button>
                         </form>
 
@@ -106,7 +106,7 @@
                                 <div class="form-text">{{ __('Minimum 1 character, maximum 1000 characters') }}</div>
                             </div>
                             <button type="submit" class="btn btn-secondary">
-                                <i class="bi bi-x-circle me-2" aria-hidden="true"></i>{{ __('Dismiss') }}
+                                <i class="ph-duotone ph-x-circle me-2" aria-hidden="true"></i>{{ __('Dismiss') }}
                             </button>
                         </form>
                     </div>
@@ -118,14 +118,14 @@
         @if($errorReport->graduate->approvalWorkflows->count() > 0)
             <div class="card">
                 <div class="card-header">
-                    <h6 class="mb-0"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>{{ __('Graduate Approval History') }}</h6>
+                    <h6 class="mb-0"><i class="ph-duotone ph-clock-counter-clockwise me-2" aria-hidden="true"></i>{{ __('Graduate Approval History') }}</h6>
                 </div>
                 <div class="card-body">
                     <div class="timeline">
                         @foreach($errorReport->graduate->approvalWorkflows->sortBy('created_at') as $workflow)
                             <div class="d-flex gap-3 mb-3">
                                 <div>
-                                    <span class="badge bg-secondary">{{ $workflow->action_icon }}</span>
+                                    <x-workflow-icon :workflow="$workflow" />
                                 </div>
                                 <div class="flex-grow-1">
                                     <div class="fw-bold">{{ $workflow->action_label }}</div>
@@ -149,7 +149,7 @@
     <div class="col-xl-4">
         <div class="card">
             <div class="card-header">
-                <h6 class="mb-0"><i class="bi bi-info-circle me-2" aria-hidden="true"></i>{{ __('Graduate Info') }}</h6>
+                <h6 class="mb-0"><i class="ph-duotone ph-info me-2" aria-hidden="true"></i>{{ __('Graduate Info') }}</h6>
             </div>
             <div class="card-body">
                 <dl class="row mb-0">

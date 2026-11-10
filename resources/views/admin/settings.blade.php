@@ -1,7 +1,7 @@
 @extends('layouts.nacvs')
 @section('title', 'System Settings')
 @section('page-title', __('System Settings'))
-@section('page-icon', 'gear')
+@section('page-icon', 'gear-six')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Admin</a></li>
     <li class="breadcrumb-item active">Settings</li>
@@ -11,7 +11,7 @@
 <div class="row g-4">
     <div class="col-xl-8">
         <div class="nacvs-card mb-4">
-            <div class="card-header"><i class="bi bi-gear me-2" aria-hidden="true"></i>System Configuration</div>
+            <div class="card-header"><i class="ph-duotone ph-gear-six me-2" aria-hidden="true"></i>System Configuration</div>
             <div class="card-body p-4">
                 <form method="POST" action="{{ route('admin.settings.update') }}">
                     @csrf
@@ -50,7 +50,7 @@
                     </div>
                     <div class="mt-4">
                         <button type="submit" class="btn btn-primary px-5">
-                            <i class="bi bi-save me-2" aria-hidden="true"></i>Save Settings
+                            <i class="ph-duotone ph-floppy-disk me-2" aria-hidden="true"></i>Save Settings
                         </button>
                     </div>
                 </form>
@@ -60,7 +60,7 @@
 
     <div class="col-xl-4">
         <div class="nacvs-card mb-4">
-            <div class="card-header"><i class="bi bi-info-circle me-2" aria-hidden="true"></i>System Info</div>
+            <div class="card-header"><i class="ph-duotone ph-info me-2" aria-hidden="true"></i>System Info</div>
             <div class="card-body p-3">
                 <dl class="row small mb-0">
                     <dt class="col-6 text-muted">PHP Version</dt>
@@ -82,7 +82,7 @@
         </div>
 
         <div class="nacvs-card mb-4">
-            <div class="card-header"><i class="bi bi-envelope-check me-2" aria-hidden="true"></i>Email</div>
+            <div class="card-header"><i class="ph-duotone ph-envelope-simple-open me-2" aria-hidden="true"></i>Email</div>
             <div class="card-body p-3">
                 <p class="small text-muted mb-2">
                     Sending with <strong>{{ config('mail.default') }}</strong> from <strong>{{ config('mail.from.address') }}</strong>.
@@ -94,23 +94,23 @@
                            value="{{ old('email', config('mail.from.address')) }}" required>
                     @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     <button type="submit" class="btn btn-outline-primary w-100">
-                        <i class="bi bi-send me-2" aria-hidden="true"></i>Send test email
+                        <i class="ph-duotone ph-paper-plane-tilt me-2" aria-hidden="true"></i>Send test email
                     </button>
                 </form>
             </div>
         </div>
 
         <div class="nacvs-card">
-            <div class="card-header"><i class="bi bi-arrow-clockwise me-2" aria-hidden="true"></i>Maintenance</div>
+            <div class="card-header"><i class="ph-duotone ph-arrow-clockwise me-2" aria-hidden="true"></i>Maintenance</div>
             <div class="card-body d-flex flex-column gap-2">
                 <form method="POST" action="{{ route('admin.cache.clear') }}">
                     @csrf
                     <button type="submit" class="btn btn-outline-secondary w-100">
-                        <i class="bi bi-trash me-2" aria-hidden="true"></i>Clear All Caches
+                        <i class="ph-duotone ph-trash me-2" aria-hidden="true"></i>Clear All Caches
                     </button>
                 </form>
                 <a href="{{ route('auditor.logs') }}" class="btn btn-outline-info w-100">
-                    <i class="bi bi-journal-text me-2" aria-hidden="true"></i>View Audit Logs
+                    <i class="ph-duotone ph-notepad me-2" aria-hidden="true"></i>View Audit Logs
                 </a>
             </div>
         </div>

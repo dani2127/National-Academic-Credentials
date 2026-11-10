@@ -16,9 +16,9 @@
     <div class="shape shape-3" aria-hidden="true"></div>
 
     <button type="button" class="btn btn-sm btn-outline-light theme-toggle auth-theme-toggle" data-theme-toggle aria-label="{{ __('Theme') }}">
-        <i class="bi bi-circle-half" aria-hidden="true"></i>
-        <i class="bi bi-sun" aria-hidden="true"></i>
-        <i class="bi bi-moon-stars" aria-hidden="true"></i>
+        <i class="ph-duotone ph-circle-half" aria-hidden="true"></i>
+        <i class="ph-duotone ph-sun" aria-hidden="true"></i>
+        <i class="ph-duotone ph-moon-stars" aria-hidden="true"></i>
     </button>
 
     <main class="login-container">
@@ -53,9 +53,9 @@
                 @hasSection('footer')
                     @yield('footer')
                 @else
-                    <a href="{{ route('home') }}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ __('Back to Home') }}</a>
+                    <a href="{{ route('home') }}"><i class="ph-duotone ph-arrow-left me-1" aria-hidden="true"></i>{{ __('Back to Home') }}</a>
                     <span class="mx-2 text-muted" aria-hidden="true">·</span>
-                    <a href="{{ route('public.verify') }}"><i class="bi bi-qr-code-scan me-1" aria-hidden="true"></i>{{ __('Verify Credential') }}</a>
+                    <a href="{{ route('public.verify') }}"><i class="ph-duotone ph-scan me-1" aria-hidden="true"></i>{{ __('Verify Credential') }}</a>
                 @endif
             </div>
         </div>

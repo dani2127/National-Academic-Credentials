@@ -12,7 +12,7 @@
 
 <div class="nacvs-table">
     <div class="table-header">
-        <h6><i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>{{ __('Error Reports') }} — {{ __('All Institutions') }}</h6>
+        <h6><i class="ph-duotone ph-warning me-2" aria-hidden="true"></i>{{ __('Error Reports') }} — {{ __('All Institutions') }}</h6>
         <span class="badge bg-warning text-dark">{{ $reports->total() }} {{ __('total') }}</span>
     </div>
     <div class="table-responsive">
@@ -42,14 +42,14 @@
                         <td data-label="{{ __('Submitted At') }}">{{ $report->created_at->format('M d, Y H:i') }}</td>
                         <td data-label="{{ __('Actions') }}">
                             <a href="{{ route('ministry.error-reports.show', $report) }}" class="btn btn-sm btn-primary">
-                                {{ __('View') }} <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                                {{ __('View') }} <i class="ph-duotone ph-arrow-right ms-1" aria-hidden="true"></i>
                             </a>
                         </td>
                     </tr>
                 @empty
                     <tr>
                         <td colspan="6" class="text-center py-5 text-muted">
-                            <i class="bi bi-inbox fs-1 d-block mb-2" aria-hidden="true"></i>
+                            <i class="ph-duotone ph-tray fs-1 d-block mb-2" aria-hidden="true"></i>
                             {{ __('No error reports found') }}
                         </td>
                     </tr>

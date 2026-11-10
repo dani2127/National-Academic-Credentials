@@ -1,6 +1,6 @@
 {{--
     Shared <head> contents for every full page (app layout and the standalone public/auth
-    pages). Bootstrap, Bootstrap Icons, the fonts, Alpine and the app scripts are all
+    pages). Bootstrap, Phosphor icons, the fonts, Alpine and the app scripts are all
     bundled by Vite (resources/css/app.css, resources/js/app.js) — no CDNs.
 
     title:       page name, rendered as "Name — NACVS" (omit for the default site title)

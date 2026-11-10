@@ -44,7 +44,7 @@
 
             @if (session('status') === 'profile-updated')
                 <span class="text-success small" x-data="{ show: true }" x-show="show" x-transition x-init="setTimeout(() => show = false, 2000)">
-                    <i class="bi bi-check-circle me-1" aria-hidden="true"></i>{{ __('Saved.') }}
+                    <i class="ph-duotone ph-check-circle me-1" aria-hidden="true"></i>{{ __('Saved.') }}
                 </span>
             @endif
         </div>

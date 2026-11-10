@@ -311,8 +311,8 @@ body {
 .detail-label { color: var(--nacvs-text-muted); font-weight: 600; }
 
 /* Theme toggle button (header) */
-.theme-toggle .bi { display: none; }
-[data-theme-choice="light"] .theme-toggle .bi-sun,
-[data-theme-choice="dark"] .theme-toggle .bi-moon-stars,
-[data-theme-choice="auto"] .theme-toggle .bi-circle-half { display: inline-block; }
+.theme-toggle .ph-duotone { display: none; }
+[data-theme-choice="light"] .theme-toggle .ph-sun,
+[data-theme-choice="dark"] .theme-toggle .ph-moon-stars,
+[data-theme-choice="auto"] .theme-toggle .ph-circle-half { display: inline-block; }
 .ls-wide { letter-spacing: .5px; }

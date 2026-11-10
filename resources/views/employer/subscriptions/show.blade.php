@@ -14,7 +14,7 @@
 @section('content')
 @if($activeSubscription)
 <div class="alert alert-info">
-    <i class="bi bi-info-circle" aria-hidden="true"></i>
+    <i class="ph-duotone ph-info" aria-hidden="true"></i>
     {{ __('nacvs.already_have_active_subscription') }}
     <a href="{{ route('employer.subscriptions.upgrade') }}">{{ __('nacvs.click_here_to_upgrade') }}</a>
 </div>
@@ -36,7 +36,7 @@
                 <ul class="list-unstyled">
                     @foreach($plan->features as $feature)
                     <li class="mb-2">
-                        <i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i> {{ $feature }}
+                        <i class="ph-duotone ph-check-circle text-success" aria-hidden="true"></i> {{ $feature }}
                     </li>
                     @endforeach
                 </ul>
@@ -84,7 +84,7 @@
                                                 <span class="text-success"><strong>{{ $plan->formatted_annual_price }}</strong></span>
                                             </div>
                                             <small class="text-success">
-                                                <i class="bi bi-tag-fill" aria-hidden="true"></i> {{ __('nacvs.save') }} {{ $plan->annual_savings_percent }}%
+                                                <i class="ph-duotone ph-tag" aria-hidden="true"></i> {{ __('nacvs.save') }} {{ $plan->annual_savings_percent }}%
                                             </small>
                                         </label>
                                     </div>
@@ -108,7 +108,7 @@
                                         <input class="form-check-input" type="radio" name="payment_method"
                                                id="chapa" value="chapa" checked>
                                         <label class="form-check-label" for="chapa">
-                                            <i class="bi bi-lightning-charge-fill text-success" aria-hidden="true"></i> <strong>{{ __('Pay online with Chapa') }}</strong>
+                                            <i class="ph-duotone ph-lightning text-success" aria-hidden="true"></i> <strong>{{ __('Pay online with Chapa') }}</strong>
                                             <span class="badge bg-success ms-1">{{ __('Instant activation') }}</span><br>
                                             <small class="text-muted">{{ __('Telebirr, CBE Birr, M-Pesa or card. Your subscription activates as soon as the payment succeeds.') }}</small>
                                         </label>
@@ -122,7 +122,7 @@
                                         <input class="form-check-input" type="radio" name="payment_method"
                                                id="bank_transfer" value="bank_transfer" @checked(!$chapaEnabled)>
                                         <label class="form-check-label" for="bank_transfer">
-                                            <i class="bi bi-bank" aria-hidden="true"></i> <strong>{{ __('nacvs.bank_transfer') }}</strong><br>
+                                            <i class="ph-duotone ph-bank" aria-hidden="true"></i> <strong>{{ __('nacvs.bank_transfer') }}</strong><br>
                                             <small class="text-muted">{{ __('nacvs.bank_transfer_desc') }}</small>
                                         </label>
                                     </div>
@@ -134,7 +134,7 @@
                                         <input class="form-check-input" type="radio" name="payment_method" 
                                                id="telebirr" value="telebirr">
                                         <label class="form-check-label" for="telebirr">
-                                            <i class="bi bi-phone" aria-hidden="true"></i> <strong>{{ __('nacvs.telebirr') }}</strong><br>
+                                            <i class="ph-duotone ph-device-mobile" aria-hidden="true"></i> <strong>{{ __('nacvs.telebirr') }}</strong><br>
                                             <small class="text-muted">{{ __('nacvs.telebirr_desc') }}</small>
                                         </label>
                                     </div>
@@ -146,7 +146,7 @@
                                         <input class="form-check-input" type="radio" name="payment_method" 
                                                id="cbe_birr" value="cbe_birr">
                                         <label class="form-check-label" for="cbe_birr">
-                                            <i class="bi bi-wallet2" aria-hidden="true"></i> <strong>{{ __('nacvs.cbe_birr') }}</strong><br>
+                                            <i class="ph-duotone ph-wallet" aria-hidden="true"></i> <strong>{{ __('nacvs.cbe_birr') }}</strong><br>
                                             <small class="text-muted">{{ __('nacvs.cbe_birr_desc') }}</small>
                                         </label>
                                     </div>
@@ -158,7 +158,7 @@
                                         <input class="form-check-input" type="radio" name="payment_method" 
                                                id="mpesa" value="mpesa">
                                         <label class="form-check-label" for="mpesa">
-                                            <i class="bi bi-phone-fill" aria-hidden="true"></i> <strong>{{ __('nacvs.mpesa') }}</strong><br>
+                                            <i class="ph-duotone ph-device-mobile" aria-hidden="true"></i> <strong>{{ __('nacvs.mpesa') }}</strong><br>
                                             <small class="text-muted">{{ __('nacvs.mpesa_desc') }}</small>
                                         </label>
                                     </div>
@@ -180,10 +180,10 @@
 
                     <div class="d-flex justify-content-between">
                         <a href="{{ route('employer.subscriptions.index') }}" class="btn btn-outline-secondary">
-                            <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ __('nacvs.back') }}
+                            <i class="ph-duotone ph-arrow-left" aria-hidden="true"></i> {{ __('nacvs.back') }}
                         </a>
                         <button type="submit" class="btn btn-success btn-lg" @if($activeSubscription) disabled @endif>
-                            <i class="bi bi-credit-card" aria-hidden="true"></i> {{ __('nacvs.proceed_to_payment') }}
+                            <i class="ph-duotone ph-credit-card" aria-hidden="true"></i> {{ __('nacvs.proceed_to_payment') }}
                         </button>
                     </div>
                 </form>
@@ -193,7 +193,7 @@
         <!-- What Happens Next -->
         <div class="card mt-4">
             <div class="card-header">
-                <h5 class="mb-0"><i class="bi bi-info-circle" aria-hidden="true"></i> {{ __('nacvs.what_happens_next') }}</h5>
+                <h5 class="mb-0"><i class="ph-duotone ph-info" aria-hidden="true"></i> {{ __('nacvs.what_happens_next') }}</h5>
             </div>
             <div class="card-body">
                 <ol class="mb-0">

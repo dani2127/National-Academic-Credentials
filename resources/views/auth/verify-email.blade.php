@@ -15,7 +15,7 @@
 <form method="POST" action="{{ route('verification.send') }}" class="mb-3">
     @csrf
     <button type="submit" class="btn btn-login">
-        <i class="bi bi-envelope-check me-2" aria-hidden="true"></i>{{ __('Resend Verification Email') }}
+        <i class="ph-duotone ph-envelope-simple-open me-2" aria-hidden="true"></i>{{ __('Resend Verification Email') }}
     </button>
 </form>
 

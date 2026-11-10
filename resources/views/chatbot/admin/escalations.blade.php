@@ -43,7 +43,7 @@
                         <td data-label="Action">
                             @if($esc->status !== 'resolved')
                                 <button class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#resolveModal{{ $esc->id }}">
-                                    <i class="bi bi-check-lg" aria-hidden="true"></i> Resolve
+                                    <i class="ph-duotone ph-check" aria-hidden="true"></i> Resolve
                                 </button>
                             @else
                                 <span class="text-muted small">
@@ -77,7 +77,7 @@
                                     </div>
                                     <div class="modal-footer">
                                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                        <button type="submit" class="btn btn-success"><i class="bi bi-check-circle me-1" aria-hidden="true"></i> Mark as Resolved</button>
+                                        <button type="submit" class="btn btn-success"><i class="ph-duotone ph-check-circle me-1" aria-hidden="true"></i> Mark as Resolved</button>
                                     </div>
                                 </form>
                             </div>
@@ -86,7 +86,7 @@
                     @endif
 
                     @empty
-                    <tr><td colspan="6" class="text-center text-muted py-4"><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>No escalations — the chatbot is handling everything!</td></tr>
+                    <tr><td colspan="6" class="text-center text-muted py-4"><i class="ph-duotone ph-check-circle text-success me-2" aria-hidden="true"></i>No escalations — the chatbot is handling everything!</td></tr>
                     @endforelse
                 </tbody>
             </table>

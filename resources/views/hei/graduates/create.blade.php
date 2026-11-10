@@ -15,7 +15,7 @@
         {{-- Personal Info --}}
         <div class="col-xl-6">
             <div class="nacvs-card">
-                <div class="card-header"><i class="bi bi-person me-2" aria-hidden="true"></i>Personal Information</div>
+                <div class="card-header"><i class="ph-duotone ph-user me-2" aria-hidden="true"></i>Personal Information</div>
                 <div class="card-body p-4">
                     <div class="row g-3">
                         <div class="col-md-4">
@@ -49,7 +49,7 @@
                         <div class="col-md-4">
                             <label for="field-fayda-national-id" class="form-label fw-semibold">
                                 Fayda National ID
-                                <i class="bi bi-info-circle text-muted" title="Ethiopian national digital ID" aria-hidden="true"></i>
+                                <i class="ph-duotone ph-info text-muted" title="Ethiopian national digital ID" aria-hidden="true"></i>
                             </label>
                             <input id="field-fayda-national-id" type="text" name="fayda_national_id" class="form-control @error('fayda_national_id') is-invalid @enderror"
                                 value="{{ old('fayda_national_id') }}" placeholder="FID-XXXXXX">
@@ -71,7 +71,7 @@
         {{-- Academic Info --}}
         <div class="col-xl-6">
             <div class="nacvs-card">
-                <div class="card-header"><i class="bi bi-mortarboard me-2" aria-hidden="true"></i>Academic Information</div>
+                <div class="card-header"><i class="ph-duotone ph-graduation-cap me-2" aria-hidden="true"></i>Academic Information</div>
                 <div class="card-body p-4">
                     <div class="row g-3">
                         <div class="col-12">
@@ -117,7 +117,7 @@
             {{-- Institution Info (readonly for HEI staff) --}}
             <div class="nacvs-card mt-4">
                 <div class="card-body p-3 d-flex align-items-center gap-3">
-                    <div class="fs-4"><i class="bi bi-bank ms-1" aria-hidden="true"></i></div>
+                    <div class="fs-4"><i class="ph-duotone ph-bank ms-1" aria-hidden="true"></i></div>
                     <div>
                         <div class="fw-bold">{{ $institution->name }}</div>
                         <small class="text-muted">{{ $institution->short_name }} · MoE Reg: {{ $institution->moe_registration_number }}</small>
@@ -127,7 +127,7 @@
             @else
             {{-- Super-admin: pick institution --}}
             <div class="nacvs-card mt-4">
-                <div class="card-header"><i class="bi bi-bank me-2" aria-hidden="true"></i>Select Institution</div>
+                <div class="card-header"><i class="ph-duotone ph-bank me-2" aria-hidden="true"></i>Select Institution</div>
                 <div class="card-body p-3">
                     <select name="institution_id" class="form-select" required>
                         <option value="">— Select Institution —</option>
@@ -145,7 +145,7 @@
     <div class="d-flex gap-3 mt-4 justify-content-end">
         <a href="{{ route('hei.graduates.index') }}" class="btn btn-outline-secondary px-4">Cancel</a>
         <button type="submit" class="btn btn-primary px-5">
-            <i class="bi bi-check-circle me-2" aria-hidden="true"></i>Submit Graduate Record
+            <i class="ph-duotone ph-check-circle me-2" aria-hidden="true"></i>Submit Graduate Record
         </button>
     </div>
 </form>

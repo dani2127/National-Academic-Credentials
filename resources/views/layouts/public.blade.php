@@ -16,9 +16,9 @@
             <a href="{{ route('home') }}" class="public-brand"><x-logo :size="30" /><span>NACVS</span></a>
             <div class="d-flex align-items-center gap-2">
                 <button type="button" class="btn btn-sm btn-outline-light theme-toggle" data-theme-toggle aria-label="{{ __('Theme') }}">
-                    <i class="bi bi-circle-half" aria-hidden="true"></i>
-                    <i class="bi bi-sun" aria-hidden="true"></i>
-                    <i class="bi bi-moon-stars" aria-hidden="true"></i>
+                    <i class="ph-duotone ph-circle-half" aria-hidden="true"></i>
+                    <i class="ph-duotone ph-sun" aria-hidden="true"></i>
+                    <i class="ph-duotone ph-moon-stars" aria-hidden="true"></i>
                 </button>
                 @auth
                     <a href="{{ route(auth()->user()->getDashboardRoute()) }}" class="btn btn-sm btn-outline-light">{{ __('Dashboard') }}</a>

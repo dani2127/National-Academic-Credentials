@@ -1,7 +1,7 @@
 @extends('layouts.nacvs')
 @section('title', 'Pending MoE Approval')
 @section('page-title', __('Pending Ministry Approval Queue'))
-@section('page-icon', 'hourglass-split')
+@section('page-icon', 'hourglass-medium')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('ministry.dashboard') }}">Ministry</a></li>
     <li class="breadcrumb-item active">Pending Approval</li>
@@ -10,12 +10,12 @@
 @section('content')
 <div class="nacvs-table">
     <div class="table-header">
-        <h6><i class="bi bi-hourglass-split text-warning me-2" aria-hidden="true"></i>
+        <h6><i class="ph-duotone ph-hourglass-medium text-warning me-2" aria-hidden="true"></i>
             Credentials Awaiting MoE Approval
             <span class="badge bg-warning text-dark ms-2">{{ $graduates->total() }}</span>
         </h6>
         <a href="{{ route('ministry.analytics') }}" class="btn btn-sm btn-outline-primary">
-            <i class="bi bi-graph-up me-1" aria-hidden="true"></i>Analytics
+            <i class="ph-duotone ph-chart-line-up me-1" aria-hidden="true"></i>Analytics
         </a>
     </div>
     <div class="table-responsive">
@@ -51,20 +51,20 @@
                     </td>
                     <td data-label="Fraud">
                         @if($g->is_flagged_for_fraud)
-                            <span class="badge bg-danger"><i class="bi bi-flag-fill me-1" aria-hidden="true"></i>Flagged</span>
+                            <span class="badge bg-danger"><i class="ph-duotone ph-flag me-1" aria-hidden="true"></i>Flagged</span>
                         @else
                             <span class="text-muted">—</span>
                         @endif
                     </td>
                     <td data-label="Action">
                         <a href="{{ route('ministry.credentials.show', $g) }}" class="btn btn-sm btn-primary">
-                            Review <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                            Review <i class="ph-duotone ph-arrow-right ms-1" aria-hidden="true"></i>
                         </a>
                     </td>
                 </tr>
                 @empty
                 <tr><td colspan="8" class="text-center py-5 text-muted">
-                    <i class="bi bi-check-all fs-1 d-block mb-2 text-success" aria-hidden="true"></i>
+                    <i class="ph-duotone ph-checks fs-1 d-block mb-2 text-success" aria-hidden="true"></i>
                     <strong>All clear!</strong> No credentials pending MoE approval.
                 </td></tr>
                 @endforelse
