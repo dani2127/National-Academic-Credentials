@@ -136,8 +136,11 @@ Route::middleware(['auth', 'role:hei-admin|hei-dean|hei-vp|hei-registrar|super-a
 
         // Graduates CRUD (GraduatePolicy limits staff to their own institution)
         Route::get('/graduates', [GraduateController::class, 'index'])->name('graduates.index');
-        Route::get('/graduates/create', [GraduateController::class, 'create'])->name('graduates.create');
-        Route::post('/graduates', [GraduateController::class, 'store'])->name('graduates.store');
+        // Registrars (and the HEI admin) enter records; deans and VPs only review them
+        Route::middleware('role:hei-admin|hei-registrar|super-admin')->group(function () {
+            Route::get('/graduates/create', [GraduateController::class, 'create'])->name('graduates.create');
+            Route::post('/graduates', [GraduateController::class, 'store'])->name('graduates.store');
+        });
         Route::get('/graduates/{graduate}', [GraduateController::class, 'show'])->name('graduates.show');
         Route::get('/graduates/{graduate}/edit', [GraduateController::class, 'edit'])->name('graduates.edit');
         Route::put('/graduates/{graduate}', [GraduateController::class, 'update'])->name('graduates.update');
