@@ -160,27 +160,30 @@
                             <h6 class="mb-3">{{ __('Approval Progress') }}</h6>
                             <ol class="progress-steps list-unstyled mb-0" aria-label="{{ __('Approval progress') }}">
                                 @php
+                                    // Each step reads its own approval: the HEI Admin sign-off keeps the status at
+                                    // vp_approved, so the status alone can't tell whether that step is done.
+                                    $past = fn (array $statuses) => in_array($graduate->status, $statuses, true);
                                     $stages = [
-                                        ['label' => __('Submitted'), 'status' => 'pending'],
-                                        ['label' => __('Dean Review'), 'status' => 'dean_approved'],
-                                        ['label' => __('VP Review'), 'status' => 'vp_approved'],
-                                        ['label' => __('HEI Admin'), 'status' => 'vp_approved'], // HEI admin sees vp_approved
-                                        ['label' => __('Ministry'), 'status' => 'moe_approved'],
+                                        ['label' => __('Submitted'),   'done' => true, 'rejected' => false],
+                                        ['label' => __('Dean Review'), 'done' => $graduate->dean_approved_by || $past(['dean_approved', 'vp_approved', 'vp_rejected', 'hei_rejected', 'moe_approved', 'moe_rejected']), 'rejected' => $graduate->status === 'dean_rejected'],
+                                        ['label' => __('VP Review'),   'done' => $graduate->vp_approved_by || $past(['vp_approved', 'hei_rejected', 'moe_approved', 'moe_rejected']), 'rejected' => $graduate->status === 'vp_rejected'],
+                                        ['label' => __('HEI Admin'),   'done' => (bool) $graduate->hei_approved_by, 'rejected' => $graduate->status === 'hei_rejected'],
+                                        ['label' => __('Ministry'),    'done' => $graduate->status === 'moe_approved', 'rejected' => $graduate->status === 'moe_rejected'],
                                     ];
-                                    $currentIndex = match($graduate->status) {
-                                        'pending' => 0,
-                                        'dean_approved' => 1,
-                                        'vp_approved' => 2,
-                                        'moe_approved' => 4,
-                                        default => -1,
-                                    };
+                                    // The step that rejected the record, otherwise the first one still waiting
+                                    $currentIndex = collect($stages)->search(fn ($s) => $s['rejected'])
+                                        ?: collect($stages)->search(fn ($s) => !$s['done']);
                                 @endphp
                                 @foreach($stages as $index => $stage)
-                                    <li class="step {{ $index < $currentIndex ? 'is-done' : ($index === $currentIndex ? 'is-current' : '') }}"
+                                    @php $state = $stage['rejected'] ? 'is-rejected' : ($stage['done'] ? 'is-done' : ($index === $currentIndex ? 'is-current' : '')); @endphp
+                                    <li class="step {{ $state }}"
                                         @if($index === $currentIndex) aria-current="step" @endif>
                                         <div class="mb-2">
                                             <span class="step-dot">
-                                                @if($index < $currentIndex)
+                                                @if($stage['rejected'])
+                                                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                                                    <span class="visually-hidden">{{ __('Rejected') }}:</span>
+                                                @elseif($stage['done'])
                                                     <i class="bi bi-check-lg" aria-hidden="true"></i>
                                                     <span class="visually-hidden">{{ __('Done') }}:</span>
                                                 @else
@@ -188,12 +191,12 @@
                                                 @endif
                                             </span>
                                         </div>
-                                        <div class="small {{ $index === $currentIndex ? 'fw-bold text-primary' : '' }}">
+                                        <div class="small {{ $stage['rejected'] ? 'fw-bold text-danger' : ($index === $currentIndex ? 'fw-bold text-primary' : '') }}">
                                             {{ $stage['label'] }}
                                         </div>
                                     </li>
                                     @if(!$loop->last)
-                                        <li class="step-line {{ $index < $currentIndex ? 'is-done' : '' }}" aria-hidden="true"></li>
+                                        <li class="step-line {{ $stage['done'] && ($stages[$index + 1]['done'] || $index + 1 === $currentIndex) ? 'is-done' : '' }}" aria-hidden="true"></li>
                                     @endif
                                 @endforeach
                             </ol>
@@ -223,7 +226,7 @@
                                                 <div class="fw-bold">{{ $workflow->action_label }}</div>
                                                 <div class="small text-muted">
                                                     {{ __('By') }}: {{ $workflow->actor->name ?? __('System') }} |
-                                                    {{ __('Stage') }}: {{ ucfirst($workflow->stage) }} |
+                                                    {{ __('Stage') }}: {{ $workflow->stage_label }} |
                                                     {{ $workflow->created_at->format('M d, Y H:i') }}
                                                 </div>
                                                 @if($workflow->remarks)

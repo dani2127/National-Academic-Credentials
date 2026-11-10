@@ -49,6 +49,14 @@ class ApprovalWorkflow extends Model
         'certificate_returned'   => '↩️',
     ];
 
+    private const STAGES = [
+        'hei'      => 'University',
+        'hei_dean' => 'Dean',
+        'hei_vp'   => 'Vice President',
+        'moe'      => 'Ministry',
+        'delivery' => 'Delivery',
+    ];
+
     public function graduate(): BelongsTo
     {
         return $this->belongsTo(Graduate::class);
@@ -67,5 +75,11 @@ class ApprovalWorkflow extends Model
     public function getActionIconAttribute(): string
     {
         return self::ACTION_ICONS[$this->action] ?? '📋';
+    }
+
+    /** Readable name of the office that acted ("hei_dean" -> "Dean"). */
+    public function getStageLabelAttribute(): string
+    {
+        return __(self::STAGES[$this->stage] ?? ucfirst(str_replace('_', ' ', (string) $this->stage)));
     }
 }
