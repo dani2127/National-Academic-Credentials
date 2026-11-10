@@ -194,9 +194,12 @@
                                         <div class="small {{ $stage['rejected'] ? 'fw-bold text-danger' : ($index === $currentIndex ? 'fw-bold text-primary' : '') }}">
                                             {{ $stage['label'] }}
                                         </div>
+                                        @if($index === $currentIndex && !$stage['rejected'])
+                                            <div class="small text-muted">{{ __('Waiting') }}</div>
+                                        @endif
                                     </li>
                                     @if(!$loop->last)
-                                        <li class="step-line {{ $stage['done'] && ($stages[$index + 1]['done'] || $index + 1 === $currentIndex) ? 'is-done' : '' }}" aria-hidden="true"></li>
+                                        <li class="step-line {{ $stage['done'] && $stages[$index + 1]['done'] ? 'is-done' : '' }}" aria-hidden="true"></li>
                                     @endif
                                 @endforeach
                             </ol>
