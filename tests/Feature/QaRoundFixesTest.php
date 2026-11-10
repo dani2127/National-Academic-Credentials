@@ -45,24 +45,22 @@ class QaRoundFixesTest extends TestCase
             ->assertSee('Approve &amp; Forward to Ministry', false);
     }
 
-    public function test_hei_admin_can_sign_off_only_once_and_keeps_earlier_remarks(): void
+    public function test_vp_approves_only_once_and_keeps_earlier_remarks(): void
     {
         $hei = $this->makeInstitution();
         $graduate = $this->makeGraduate($hei, [
-            'status' => Graduate::STATUS_VP_APPROVED,
-            'remarks' => 'Checked by VP',
+            'status' => Graduate::STATUS_DEAN_APPROVED,
+            'remarks' => 'Checked by Dean',
         ]);
-        $admin = $this->makeUser('hei-admin', $hei);
+        $vp = $this->makeUser('hei-vp', $hei);
 
-        $this->actingAs($admin)->get(route('hei.graduates.show', $graduate))->assertSee('Record HEI Sign-off');
-        $this->actingAs($admin)->post(route('hei.graduates.approve', $graduate))->assertSessionHas('success');
+        $this->actingAs($vp)->post(route('hei.graduates.approve', $graduate))->assertSessionHas('success');
 
         $graduate->refresh();
-        $this->assertSame('Checked by VP', $graduate->remarks);   // a sign-off without remarks used to wipe it
-        $this->assertNotNull($graduate->hei_approved_by);
+        $this->assertSame('Checked by Dean', $graduate->remarks);   // an approval without remarks used to wipe it
+        $this->assertSame(Graduate::STATUS_VP_APPROVED, $graduate->status);
 
-        $this->actingAs($admin)->get(route('hei.graduates.show', $graduate))->assertDontSee('Record HEI Sign-off');
-        $this->actingAs($admin)->post(route('hei.graduates.approve', $graduate))->assertSessionHas('error');
+        $this->actingAs($vp)->post(route('hei.graduates.approve', $graduate))->assertSessionHas('error');
     }
 
     public function test_days_waiting_is_a_whole_number(): void

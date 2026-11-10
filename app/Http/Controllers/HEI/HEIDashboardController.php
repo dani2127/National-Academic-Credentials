@@ -28,7 +28,7 @@ class HEIDashboardController extends Controller
             'approved'      => Graduate::forInstitution($institution->id)->moeApproved()->count(),
         ];
 
-        // Dean, VP and HEI admin: what is waiting for them right now (null for other roles)
+        // Dean and VP: what is waiting for them right now (null for other roles)
         $queue = $this->workflow->awaitingApproval($user)?->forInstitution($institution->id);
         $awaitingCount = $queue ? (clone $queue)->count() : null;
         $awaiting = $queue ? $queue->oldest()->take(5)->get() : collect();
@@ -60,11 +60,6 @@ class HEIDashboardController extends Controller
             $query = $this->workflow->awaitingApproval($user)->with('submittedBy')->forInstitution($institution->id)->latest();
             $stageLabel = __('VP Review');
             $expectedStatus = Graduate::STATUS_DEAN_APPROVED;
-        } elseif ($user->hasRole('hei-admin')) {
-            // Not yet signed off by the admin (signed records stay vp_approved for the Ministry)
-            $query = $this->workflow->awaitingApproval($user)->with('submittedBy')->forInstitution($institution->id)->latest();
-            $stageLabel = __('HEI Admin Review');
-            $expectedStatus = Graduate::STATUS_VP_APPROVED;
         } else {
             // super-admin sees all pending HEI stages
             $query->whereIn('status', [

@@ -145,8 +145,8 @@ Route::middleware(['auth', 'role:hei-admin|hei-dean|hei-vp|hei-registrar|super-a
         Route::get('/graduates/{graduate}/edit', [GraduateController::class, 'edit'])->name('graduates.edit');
         Route::put('/graduates/{graduate}', [GraduateController::class, 'update'])->name('graduates.update');
 
-        // HEI Approvals — Dean, VP, and HEI Admin
-        Route::middleware('role:hei-admin|hei-dean|hei-vp|super-admin')->group(function () {
+        // HEI Approvals — Dean and VP (the HEI Admin manages the university, it does not approve)
+        Route::middleware('role:hei-dean|hei-vp|super-admin')->group(function () {
             Route::get('/approvals', [HEIDashboardController::class, 'approvals'])->name('approvals');
             Route::post('/graduates/{graduate}/approve', [GraduateController::class, 'heiApprove'])->name('graduates.approve');
             Route::post('/graduates/{graduate}/reject', [GraduateController::class, 'heiReject'])->name('graduates.reject');

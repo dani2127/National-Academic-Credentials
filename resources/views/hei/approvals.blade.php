@@ -58,8 +58,6 @@
                         {{ __('All graduates have been reviewed by the Dean!') }}
                     @elseif(auth()->user()->hasRole('hei-vp'))
                         {{ __('All Dean-approved graduates have been reviewed by the VP!') }}
-                    @elseif(auth()->user()->hasRole('hei-admin'))
-                        {{ __('All VP-approved graduates have been reviewed by the HEI Admin!') }}
                     @else
                         {{ __('All graduates have been reviewed!') }}
                     @endif

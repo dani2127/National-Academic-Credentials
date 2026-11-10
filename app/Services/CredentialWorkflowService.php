@@ -18,9 +18,12 @@ use Throwable;
  * The single place that changes a credential's status.
  *
  *   pending ──dean──▶ dean_approved ──vp──▶ vp_approved ──ministry──▶ moe_approved ──▶ revoked
- *      │                  │                   │  (hei-admin sign-off)      │
+ *      │                  │                   │                            │
  *      ▼                  ▼                   ▼                            ▼
- *  dean_rejected      vp_rejected        hei_rejected / moe_rejected   delivery tracking
+ *  dean_rejected      vp_rejected         moe_rejected               delivery tracking
+ *
+ * The HEI admin manages the university (staff, programs, records) but does not approve;
+ * hei_rejected is only set by a super-admin override.
  *
  * Every step writes an ApprovalWorkflow entry. Steps that don't match the
  * user's role and the record's current status throw WorkflowException.
@@ -34,14 +37,11 @@ class CredentialWorkflowService
     private const HEI_APPROVALS = [
         'hei-dean'  => [Graduate::STATUS_PENDING, Graduate::STATUS_DEAN_APPROVED, ['dean_approved_by', 'dean_approved_at'], 'dean_approved', 'hei_dean'],
         'hei-vp'    => [Graduate::STATUS_DEAN_APPROVED, Graduate::STATUS_VP_APPROVED, ['vp_approved_by', 'vp_approved_at'], 'vp_approved', 'hei_vp'],
-        // HEI admin signs off a VP-approved record; status stays vp_approved (it is already in the Ministry queue)
-        'hei-admin' => [Graduate::STATUS_VP_APPROVED, Graduate::STATUS_VP_APPROVED, ['hei_approved_by', 'hei_approved_at'], 'hei_approved', 'hei'],
     ];
 
     private const HEI_REJECTIONS = [
         'hei-dean'  => [Graduate::STATUS_PENDING, Graduate::STATUS_DEAN_REJECTED, 'dean_rejected', 'hei_dean'],
         'hei-vp'    => [Graduate::STATUS_DEAN_APPROVED, Graduate::STATUS_VP_REJECTED, 'vp_rejected', 'hei_vp'],
-        'hei-admin' => [Graduate::STATUS_VP_APPROVED, Graduate::STATUS_HEI_REJECTED, 'hei_rejected', 'hei'],
     ];
 
     /** Statuses a super-admin may push through or reject on the HEI side. */
@@ -104,27 +104,22 @@ class CredentialWorkflowService
                     $this->log($graduate, $actor, $action, $stage, $remarks);
                 });
 
-                // VP approval puts the record in the Ministry queue; the HEI admin sign-off is
-                // recorded but not required before the Ministry can act.
-                return match ($role) {
-                    'hei-dean' => 'Graduate approved by Dean and forwarded to Vice President.',
-                    'hei-vp'   => 'Graduate approved by Vice President and forwarded to the Ministry of Education.',
-                    default    => 'HEI Admin sign-off recorded. The record is with the Ministry of Education.',
-                };
+                // VP approval puts the record in the Ministry queue
+                return $role === 'hei-dean'
+                    ? 'Graduate approved by Dean and forwarded to Vice President.'
+                    : 'Graduate approved by Vice President and forwarded to the Ministry of Education.';
             }
         }
 
         if ($actor->hasRole('super-admin') && in_array($graduate->status, [Graduate::STATUS_PENDING, Graduate::STATUS_DEAN_APPROVED], true)) {
             DB::transaction(function () use ($graduate, $actor, $remarks) {
                 $graduate->update([
-                    'status'          => Graduate::STATUS_VP_APPROVED,
-                    'hei_approved_by' => $actor->id,
-                    'hei_approved_at' => now(),
-                    'vp_approved_by'  => $actor->id,
-                    'vp_approved_at'  => now(),
-                    'remarks'         => $remarks,
+                    'status'         => Graduate::STATUS_VP_APPROVED,
+                    'vp_approved_by' => $actor->id,
+                    'vp_approved_at' => now(),
+                    'remarks'        => $remarks,
                 ]);
-                $this->log($graduate, $actor, 'hei_approved', 'hei', $remarks);
+                $this->log($graduate, $actor, 'vp_approved', 'hei', $remarks);
             });
 
             return 'Graduate approved and forwarded to Ministry of Education.';
@@ -134,8 +129,8 @@ class CredentialWorkflowService
     }
 
     /**
-     * Records waiting for this user's HEI step (Dean: pending; VP: dean-approved; HEI admin:
-     * VP-approved and not yet signed off), or null for roles that don't approve.
+     * Records waiting for this user's HEI step (Dean: pending; VP: dean-approved), or null
+     * for roles that don't approve.
      * Mirrors heiStepFor(); the caller limits it to an institution.
      */
     public function awaitingApproval(User $actor): ?Builder
@@ -151,7 +146,7 @@ class CredentialWorkflowService
 
     /**
      * The HEI step this user can take on the record right now: 'hei-dean', 'hei-vp',
-     * 'hei-admin' (sign-off), 'super-admin' (override), or null. Mirrors heiApprove(),
+     * 'super-admin' (override), or null. Mirrors heiApprove(),
      * so the record page shows the Approve / Reject panel only to whoever's turn it is.
      */
     public function heiStepFor(Graduate $graduate, User $actor): ?string
@@ -175,11 +170,9 @@ class CredentialWorkflowService
             if ($actor->hasRole($role) && $graduate->status === $from) {
                 $this->transition($graduate, $actor, $to, $action, $stage, $remarks);
 
-                return match ($role) {
-                    'hei-dean' => 'Graduate record rejected by Dean. Registrar has been notified.',
-                    'hei-vp'   => 'Graduate record rejected by Vice President. Registrar has been notified.',
-                    default    => 'Graduate record rejected by HEI Admin. Registrar has been notified.',
-                };
+                return $role === 'hei-dean'
+                    ? 'Graduate record rejected by Dean. Registrar has been notified.'
+                    : 'Graduate record rejected by Vice President. Registrar has been notified.';
             }
         }
 

@@ -91,17 +91,28 @@ class CredentialApprovalTest extends TestCase
         $this->assertSame('ETH-2025-TU-000001', $graduate->fresh()->certificate_number);
     }
 
-    public function test_hei_admin_rejection_is_recorded_as_hei_rejected(): void
+    public function test_hei_admin_manages_but_does_not_approve_or_reject(): void
     {
         $hei = $this->makeInstitution();
         $graduate = $this->makeGraduate($hei, ['status' => Graduate::STATUS_VP_APPROVED]);
+        $admin = $this->makeUser('hei-admin', $hei);
 
-        $this->actingAs($this->makeUser('hei-admin', $hei))
+        $this->actingAs($admin)->post(route('hei.graduates.approve', $graduate))->assertForbidden();
+        $this->actingAs($admin)->post(route('hei.graduates.reject', $graduate), ['remarks' => 'Wrong CGPA'])->assertForbidden();
+        $this->actingAs($admin)->get(route('hei.approvals'))->assertForbidden();
+        $this->assertSame(Graduate::STATUS_VP_APPROVED, $graduate->fresh()->status);
+    }
+
+    public function test_super_admin_rejection_is_recorded_as_rejected_by_university(): void
+    {
+        $graduate = $this->makeGraduate($this->makeInstitution(), ['status' => Graduate::STATUS_VP_APPROVED]);
+
+        $this->actingAs($this->makeUser('super-admin'))
             ->post(route('hei.graduates.reject', $graduate), ['remarks' => 'Wrong CGPA']);
 
         $graduate->refresh();
         $this->assertSame(Graduate::STATUS_HEI_REJECTED, $graduate->status);
-        $this->assertSame('Rejected by HEI Admin', $graduate->status_label);
+        $this->assertSame('Rejected by University', $graduate->status_label);
     }
 
     public function test_dean_cannot_reject_a_record_already_past_their_stage(): void

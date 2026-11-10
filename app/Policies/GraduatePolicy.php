@@ -45,10 +45,10 @@ class GraduatePolicy
             && in_array($graduate->status, self::EDITABLE_STATUSES, true);
     }
 
-    /** Dean / VP / HEI-admin approve or reject steps. */
+    /** Dean and VP approve or reject; the HEI admin manages the university but does not approve. */
     public function review(User $user, Graduate $graduate): bool
     {
-        return $user->hasAnyRole(['hei-dean', 'hei-vp', 'hei-admin'])
+        return $user->hasAnyRole(['hei-dean', 'hei-vp'])
             && $user->belongsToInstitution($graduate->institution_id);
     }
 

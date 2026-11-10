@@ -52,7 +52,8 @@ class ChatbotService
      */
     private const FACTS = "FACTS about NACVS:\n"
         . "- Approval chain: the university registrar submits a graduate record; the Dean approves, then the Vice President; "
-        . "the university's HEI admin may add a sign-off; the Ministry of Education gives final approval and issues a certificate number, QR code and PDF.\n"
+        . "the Ministry of Education gives final approval and issues a certificate number, QR code and PDF. "
+        . "The university's HEI admin manages its staff, programs and records but does not approve.\n"
         . "- Anyone can verify a credential for free on the Verify page with its certificate number (format ETH-2024-AAU-000001) or by scanning the QR code.\n"
         . "- Only signed-in employers can search by Fayda National ID. Employers have subscription plans with a monthly verification quota and can upload an Excel file for bulk verification.\n"
         . "- Graduates sign in to see their status, download the PDF certificate, and report errors in their record; the university reviews error reports.\n"
