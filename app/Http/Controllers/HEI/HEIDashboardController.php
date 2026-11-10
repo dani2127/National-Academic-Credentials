@@ -37,7 +37,7 @@ class HEIDashboardController extends Controller
             ->forInstitution($institution->id)
             ->latest()->take(10)->get();
 
-        $canAddGraduates = $user->hasAnyRole(['hei-admin', 'hei-registrar', 'super-admin']);
+        $canAddGraduates = $user->can('create', Graduate::class);
 
         return view('hei.dashboard', compact('stats', 'recentGraduates', 'institution', 'awaitingCount', 'awaiting', 'canAddGraduates'));
     }

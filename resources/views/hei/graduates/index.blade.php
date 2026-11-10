@@ -10,9 +10,11 @@
 <div class="nacvs-table">
     <div class="table-header">
         <h6><i class="bi bi-mortarboard me-2" aria-hidden="true"></i>All Graduates — {{ $institution?->short_name ?? 'All Institutions' }}</h6>
+        @can('create', \App\Models\Graduate::class)
         <a href="{{ route('hei.graduates.create') }}" class="btn btn-primary btn-sm">
             <i class="bi bi-plus-circle me-1" aria-hidden="true"></i> Add Graduate
         </a>
+        @endcan
     </div>
 
     {{-- Search/Filter --}}
@@ -83,17 +85,18 @@
                         <a href="{{ route('hei.graduates.show', $g) }}" class="btn btn-sm btn-outline-primary" title="View">
                             <i class="bi bi-eye" aria-hidden="true"></i>
                         </a>
-                        @if(!in_array($g->status, ['moe_approved','revoked']))
-                        <a href="{{ route('hei.graduates.edit', $g) }}" class="btn btn-sm btn-outline-secondary ms-1" title="Edit">
+                        @can('update', $g)
+                        <a href="{{ route('hei.graduates.edit', $g) }}" class="btn btn-sm btn-outline-secondary ms-1" title="{{ in_array($g->status, \App\Models\Graduate::REJECTED_STATUSES, true) ? __('Correct and resubmit') : __('Edit') }}">
                             <i class="bi bi-pencil" aria-hidden="true"></i>
                         </a>
-                        @endif
+                        @endcan
                     </td>
                 </tr>
                 @empty
                 <tr><td colspan="9" class="text-center py-5 text-muted">
                     <i class="bi bi-mortarboard fs-1 d-block mb-2 opacity-25" aria-hidden="true"></i>
-                    No graduates found. <a href="{{ route('hei.graduates.create') }}">Add the first one →</a>
+                    No graduates found.
+                    @can('create', \App\Models\Graduate::class)<a href="{{ route('hei.graduates.create') }}">Add the first one →</a>@endcan
                 </td></tr>
                 @endforelse
             </tbody>

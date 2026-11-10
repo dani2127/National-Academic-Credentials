@@ -15,18 +15,34 @@ class GraduatePolicy
 {
     private const HEI_ROLES = ['hei-admin', 'hei-dean', 'hei-vp', 'hei-registrar'];
 
-    /** Records that can no longer be edited by the institution. */
-    private const LOCKED_STATUSES = [Graduate::STATUS_MOE_APPROVED, Graduate::STATUS_REVOKED];
+    /** Who enters and corrects records; deans and VPs review them but don't change the data. */
+    private const EDITOR_ROLES = ['hei-admin', 'hei-registrar'];
+
+    /**
+     * Statuses in which the data may still change: before the Dean has looked at it, or after
+     * a rejection (to fix it and resubmit). Once a Dean or VP has approved it, the data they
+     * checked is locked.
+     */
+    private const EDITABLE_STATUSES = [
+        Graduate::STATUS_PENDING,
+        ...Graduate::REJECTED_STATUSES,
+    ];
 
     public function view(User $user, Graduate $graduate): bool
     {
         return $user->hasRole('ministry-admin') || $this->isOwnInstitutionStaff($user, $graduate);
     }
 
+    public function create(User $user): bool
+    {
+        return $user->hasAnyRole(self::EDITOR_ROLES);
+    }
+
     public function update(User $user, Graduate $graduate): bool
     {
-        return $this->isOwnInstitutionStaff($user, $graduate)
-            && !in_array($graduate->status, self::LOCKED_STATUSES, true);
+        return $user->hasAnyRole(self::EDITOR_ROLES)
+            && $user->belongsToInstitution($graduate->institution_id)
+            && in_array($graduate->status, self::EDITABLE_STATUSES, true);
     }
 
     /** Dean / VP / HEI-admin approve or reject steps. */

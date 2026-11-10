@@ -65,6 +65,27 @@ class CredentialWorkflowService
     }
 
     /**
+     * A rejected record that has been corrected goes back to the Dean and through every step
+     * again; earlier approvals no longer count because the data changed.
+     */
+    public function resubmit(Graduate $graduate, User $actor): void
+    {
+        if (!in_array($graduate->status, Graduate::REJECTED_STATUSES, true)) {
+            return;
+        }
+
+        DB::transaction(function () use ($graduate, $actor) {
+            $graduate->update([
+                'status' => Graduate::STATUS_PENDING,
+                'dean_approved_by' => null, 'dean_approved_at' => null,
+                'vp_approved_by' => null, 'vp_approved_at' => null,
+                'hei_approved_by' => null, 'hei_approved_at' => null,
+            ]);
+            $this->log($graduate, $actor, 'resubmitted', 'hei');
+        });
+    }
+
+    /**
      * Dean / VP / HEI-admin approval. Returns a message describing what happened.
      */
     public function heiApprove(Graduate $graduate, User $actor, ?string $remarks = null): string
