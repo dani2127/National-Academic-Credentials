@@ -25,11 +25,15 @@
         <div class="nacvs-card mb-4">
             <div class="card-header d-flex justify-content-between">
                 <span><i class="bi bi-person me-2" aria-hidden="true"></i>Personal Information</span>
-                @if(!in_array($graduate->status, ['moe_approved','revoked']))
+                @can('update', $graduate)
                 <a href="{{ route('hei.graduates.edit', $graduate) }}" class="btn btn-sm btn-outline-secondary">
-                    <i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit
+                    @if(in_array($graduate->status, \App\Models\Graduate::REJECTED_STATUSES, true))
+                        <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>{{ __('Correct & resubmit') }}
+                    @else
+                        <i class="bi bi-pencil me-1" aria-hidden="true"></i>{{ __('Edit') }}
+                    @endif
                 </a>
-                @endif
+                @endcan
             </div>
             <div class="card-body">
                 <div class="row">

@@ -91,11 +91,21 @@ class GraduateController extends Controller
 
     public function update(UpdateGraduateRequest $request, Graduate $graduate)
     {
+        $wasRejected = in_array($graduate->status, Graduate::REJECTED_STATUSES, true);
         $graduate->update($request->validated());
 
         if ($request->boolean('save_to_list')) {
             $this->catalog->remember($graduate->institution, $graduate->program_name, $graduate->field_of_study);
         }
+
+        // A corrected rejected record starts the approval chain again
+        if ($wasRejected) {
+            $this->workflow->resubmit($graduate, auth()->user());
+
+            return redirect()->route('hei.graduates.show', $graduate)
+                ->with('success', __('Record corrected and sent back to the Dean for review.'));
+        }
+
         return redirect()->route('hei.graduates.show', $graduate)->with('success', 'Record updated.');
     }
 
