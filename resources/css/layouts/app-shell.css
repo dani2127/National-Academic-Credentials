@@ -285,6 +285,9 @@ body { margin: 0; }
     --bs-card-cap-bg: transparent;
     --bs-card-cap-padding-y: 14px;
     --bs-card-cap-padding-x: 20px;
+    /* .card-body reads these; Bootstrap only sets them on .card, so .nacvs-card bodies had no padding */
+    --bs-card-spacer-y: 1rem;
+    --bs-card-spacer-x: 1.25rem;
     background: var(--nacvs-surface);
     border-radius: var(--nacvs-radius-lg);
     box-shadow: var(--nacvs-shadow-sm);
