@@ -522,6 +522,7 @@ body { margin: 0; }
 }
 .progress-steps .step.is-done .step-dot,
 .progress-steps .step.is-current .step-dot { background: var(--bs-success); border-color: var(--bs-success); color: #fff; }
+.progress-steps .step.is-rejected .step-dot { background: var(--bs-danger); border-color: var(--bs-danger); color: #fff; }
 .progress-steps .step-line { flex: .5; height: 2px; margin: 19px .5rem 0; background: var(--nacvs-border); }
 .progress-steps .step-line.is-done { background: var(--bs-success); }
 @media (max-width: 575.98px) {
