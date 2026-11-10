@@ -7,6 +7,7 @@ use App\Mail\CertificateIssued;
 use App\Models\ApprovalWorkflow;
 use App\Models\Graduate;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -109,6 +110,22 @@ class CredentialWorkflowService
         }
 
         throw new WorkflowException('You do not have permission to approve at this stage.');
+    }
+
+    /**
+     * Records waiting for this user's HEI step (Dean: pending; VP: dean-approved; HEI admin:
+     * VP-approved and not yet signed off), or null for roles that don't approve.
+     * Mirrors heiStepFor(); the caller limits it to an institution.
+     */
+    public function awaitingApproval(User $actor): ?Builder
+    {
+        foreach (self::HEI_APPROVALS as $role => [$from, , [$byField]]) {
+            if ($actor->hasRole($role)) {
+                return Graduate::where('status', $from)->whereNull($byField);
+            }
+        }
+
+        return null;
     }
 
     /**
