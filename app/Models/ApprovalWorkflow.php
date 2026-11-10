@@ -22,7 +22,7 @@ class ApprovalWorkflow extends Model
         'hei_approved'           => 'Approved by HEI Admin',
         'dean_rejected'          => 'Rejected by Dean',
         'vp_rejected'            => 'Rejected by Vice President',
-        'hei_rejected'           => 'Rejected by HEI',
+        'hei_rejected'           => 'Rejected by University',
         'moe_approved'           => 'Approved by Ministry',
         'moe_rejected'           => 'Rejected by Ministry',
         'revoked'                => 'Credential Revoked',

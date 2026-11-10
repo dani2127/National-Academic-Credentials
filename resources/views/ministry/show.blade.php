@@ -60,14 +60,13 @@
                     @foreach([
                         ['Dean', $graduate->deanApprovedBy, $graduate->dean_approved_at],
                         ['Vice President', $graduate->vpApprovedBy, $graduate->vp_approved_at],
-                        ['HEI Admin sign-off', $graduate->heiApprovedBy, $graduate->hei_approved_at],
                     ] as [$step, $by, $at])
                         <dt class="col-4 text-muted">{{ __($step) }}</dt>
                         <dd class="col-8">
                             @if($by)
                                 {{ $by->name }} <span class="text-muted">· {{ $at?->format('d F Y, H:i') }}</span>
                             @else
-                                <span class="text-muted">{{ $step === 'HEI Admin sign-off' ? __('Not recorded (optional)') : '—' }}</span>
+                                <span class="text-muted">—</span>
                             @endif
                         </dd>
                     @endforeach

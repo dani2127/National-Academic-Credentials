@@ -33,7 +33,7 @@
     </div>
 </div>
 
-{{-- Dean / VP / HEI admin: what is waiting for this person right now --}}
+{{-- Dean / VP: what is waiting for this person right now --}}
 @if($awaitingCount !== null)
 <div class="nacvs-card mb-4 border-start border-4 {{ $awaitingCount ? 'border-warning' : 'border-success' }}">
     <div class="card-body p-4">

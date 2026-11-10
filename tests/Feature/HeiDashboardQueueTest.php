@@ -45,17 +45,15 @@ class HeiDashboardQueueTest extends TestCase
             ->assertSee('All caught up');
     }
 
-    public function test_hei_admin_queue_skips_records_already_signed_off(): void
+    public function test_hei_admin_has_no_approval_box_or_menu(): void
     {
         $aau = $this->makeInstitution('AAU');
-        $admin = $this->makeUser('hei-admin', $aau);
-        $this->makeGraduate($aau, ['first_name' => 'Needs', 'last_name' => 'Signoff', 'status' => Graduate::STATUS_VP_APPROVED]);
-        $this->makeGraduate($aau, ['first_name' => 'Already', 'last_name' => 'Signed', 'status' => Graduate::STATUS_VP_APPROVED, 'hei_approved_by' => $admin->id]);
+        $this->makeGraduate($aau, ['status' => Graduate::STATUS_VP_APPROVED]);
 
-        // The box only; the "Recent submissions" list further down shows every record
-        $waiting = $this->actingAs($admin)->get(route('hei.dashboard'))->viewData('awaiting');
-        $this->assertSame(['Needs Signoff'], $waiting->map(fn ($g) => "{$g->first_name} {$g->last_name}")->all());
-        $this->actingAs($admin)->get(route('hei.approvals'))->assertSee('Needs Signoff')->assertDontSee('Already Signed');
+        $this->actingAs($this->makeUser('hei-admin', $aau))->get(route('hei.dashboard'))
+            ->assertDontSee('waiting for your approval')
+            ->assertDontSee('All caught up')
+            ->assertDontSee(route('hei.approvals'));
     }
 
     public function test_registrar_has_no_approval_box_but_can_add_graduates(): void

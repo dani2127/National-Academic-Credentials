@@ -87,7 +87,7 @@ class Graduate extends Model
         self::STATUS_MOE_APPROVED      => 'Verified & Approved',
         self::STATUS_DEAN_REJECTED     => 'Rejected by Dean',
         self::STATUS_VP_REJECTED       => 'Rejected by Vice President',
-        self::STATUS_HEI_REJECTED      => 'Rejected by HEI Admin',
+        self::STATUS_HEI_REJECTED      => 'Rejected by University',
         self::STATUS_MOE_REJECTED      => 'Rejected by Ministry',
         self::STATUS_REVOKED           => 'Revoked',
     ];

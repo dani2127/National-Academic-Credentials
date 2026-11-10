@@ -48,7 +48,7 @@ return [
         'roles' => ['hei-admin', 'hei-registrar', 'hei-dean', 'hei-vp'],
         'items' => [
             ['label' => 'Dashboard', 'icon' => 'speedometer2', 'route' => 'hei.dashboard', 'mobile' => 'Dashboard'],
-            ['label' => 'Approvals', 'icon' => 'check-circle', 'route' => 'hei.approvals', 'roles' => ['hei-admin', 'hei-dean', 'hei-vp'], 'mobile' => 'Approvals'],
+            ['label' => 'Approvals', 'icon' => 'check-circle', 'route' => 'hei.approvals', 'roles' => ['hei-dean', 'hei-vp'], 'mobile' => 'Approvals'],
             ['label' => 'Graduates', 'icon' => 'mortarboard', 'route' => 'hei.graduates.index', 'active' => ['hei.graduates.index', 'hei.graduates.show', 'hei.graduates.edit'], 'mobile' => 'Graduates'],
             ['label' => 'Add Graduate', 'icon' => 'plus-circle', 'route' => 'hei.graduates.create', 'roles' => ['hei-admin', 'hei-registrar'], 'mobile' => 'Add'],
             ['label' => 'Error Reports', 'icon' => 'flag', 'route' => 'hei.error-reports.index', 'active' => 'hei.error-reports.*', 'roles' => ['hei-admin']],

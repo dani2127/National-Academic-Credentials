@@ -87,7 +87,6 @@
             [$stepTitle, $approveLabel] = match ($heiStep) {
                 'hei-dean'  => ['Dean Review', 'Approve & Forward to Vice President'],
                 'hei-vp'    => ['Vice President Review', 'Approve & Forward to Ministry'],
-                'hei-admin' => ['HEI Admin Sign-off', 'Record HEI Sign-off'],
                 default     => ['Super Admin Override', 'Approve & Forward to Ministry'],
             };
         @endphp

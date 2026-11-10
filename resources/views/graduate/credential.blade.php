@@ -160,19 +160,22 @@
                             <h6 class="mb-3">{{ __('Approval Progress') }}</h6>
                             <ol class="progress-steps list-unstyled mb-0" aria-label="{{ __('Approval progress') }}">
                                 @php
-                                    // Each step reads its own approval: the HEI Admin sign-off keeps the status at
-                                    // vp_approved, so the status alone can't tell whether that step is done.
+                                    // Each step reads its own approval, so a rejection later on still shows
+                                    // the steps that were passed.
                                     $past = fn (array $statuses) => in_array($graduate->status, $statuses, true);
                                     $stages = [
                                         ['label' => __('Submitted'),   'done' => true, 'rejected' => false],
-                                        ['label' => __('Dean Review'), 'done' => $graduate->dean_approved_by || $past(['dean_approved', 'vp_approved', 'vp_rejected', 'hei_rejected', 'moe_approved', 'moe_rejected']), 'rejected' => $graduate->status === 'dean_rejected'],
-                                        ['label' => __('VP Review'),   'done' => $graduate->vp_approved_by || $past(['vp_approved', 'hei_rejected', 'moe_approved', 'moe_rejected']), 'rejected' => $graduate->status === 'vp_rejected'],
-                                        ['label' => __('HEI Admin'),   'done' => (bool) $graduate->hei_approved_by, 'rejected' => $graduate->status === 'hei_rejected'],
+                                        ['label' => __('Dean Review'), 'done' => $graduate->dean_approved_by || $past(['dean_approved', 'vp_approved', 'vp_rejected', 'moe_approved', 'moe_rejected']), 'rejected' => $graduate->status === 'dean_rejected'],
+                                        ['label' => __('VP Review'),   'done' => $graduate->vp_approved_by || $past(['vp_approved', 'moe_approved', 'moe_rejected']), 'rejected' => $graduate->status === 'vp_rejected'],
                                         ['label' => __('Ministry'),    'done' => $graduate->status === 'moe_approved', 'rejected' => $graduate->status === 'moe_rejected'],
                                     ];
                                     // The step that rejected the record, otherwise the first one still waiting
                                     $currentIndex = collect($stages)->search(fn ($s) => $s['rejected'])
                                         ?: collect($stages)->search(fn ($s) => !$s['done']);
+                                    // A super-admin rejection (hei_rejected) belongs to whichever step it stopped at
+                                    if ($graduate->status === 'hei_rejected' && $currentIndex !== false) {
+                                        $stages[$currentIndex]['rejected'] = true;
+                                    }
                                 @endphp
                                 @foreach($stages as $index => $stage)
                                     @php $state = $stage['rejected'] ? 'is-rejected' : ($stage['done'] ? 'is-done' : ($index === $currentIndex ? 'is-current' : '')); @endphp
