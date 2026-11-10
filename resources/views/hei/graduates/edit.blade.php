@@ -72,18 +72,7 @@
                 <div class="card-header"><i class="bi bi-mortarboard me-2" aria-hidden="true"></i>Academic Information</div>
                 <div class="card-body p-4">
                     <div class="row g-3">
-                        <div class="col-12">
-                            <label for="field-program-name" class="form-label fw-semibold">Program Name <span class="text-danger">*</span></label>
-                            <input id="field-program-name" type="text" name="program_name" class="form-control @error('program_name') is-invalid @enderror"
-                                value="{{ old('program_name', $graduate->program_name) }}" required>
-                            @error('program_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                        </div>
-                        <div class="col-12">
-                            <label for="field-field-of-study" class="form-label fw-semibold">Field of Study <span class="text-danger">*</span></label>
-                            <input id="field-field-of-study" type="text" name="field_of_study" class="form-control @error('field_of_study') is-invalid @enderror"
-                                value="{{ old('field_of_study', $graduate->field_of_study) }}" required>
-                            @error('field_of_study')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                        </div>
+                        <x-program-picker :program="old('program_name', $graduate->program_name)" :field="old('field_of_study', $graduate->field_of_study)" />
                         <div class="col-md-4">
                             <label for="field-degree-type" class="form-label fw-semibold">Degree Type <span class="text-danger">*</span></label>
                             <select id="field-degree-type" name="degree_type" class="form-select" required>

@@ -81,18 +81,7 @@
                                 placeholder="{{ $institution?->short_name ?? 'HEI' }}/YEAR/0001" required>
                             @error('student_id_number')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
-                        <div class="col-12">
-                            <label for="field-program-name" class="form-label fw-semibold">Program Name <span class="text-danger">*</span></label>
-                            <input id="field-program-name" type="text" name="program_name" class="form-control @error('program_name') is-invalid @enderror"
-                                value="{{ old('program_name') }}" placeholder="e.g. Computer Science" required>
-                            @error('program_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                        </div>
-                        <div class="col-12">
-                            <label for="field-field-of-study" class="form-label fw-semibold">Field of Study <span class="text-danger">*</span></label>
-                            <input id="field-field-of-study" type="text" name="field_of_study" class="form-control @error('field_of_study') is-invalid @enderror"
-                                value="{{ old('field_of_study') }}" placeholder="e.g. Software Engineering" required>
-                            @error('field_of_study')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                        </div>
+                        <x-program-picker :program="old('program_name', '')" :field="old('field_of_study', '')" />
                         <div class="col-md-4">
                             <label for="field-degree-type" class="form-label fw-semibold">Degree Type <span class="text-danger">*</span></label>
                             <select id="field-degree-type" name="degree_type" class="form-select @error('degree_type') is-invalid @enderror" required>
