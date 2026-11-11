@@ -94,8 +94,13 @@ class EmployerController extends Controller
             return back()->withErrors(['file' => __('Bulk file exceeds the :max row limit.', ['max' => $maxRows])]);
         }
 
-        // Check if user has enough quota
-        if ($subscription->remaining_quota < $rowCount) {
+        if ($rowCount === 0) {
+            return back()->withErrors(['file' => __('The file has no rows to check. Put certificate numbers in column A under a header row.')]);
+        }
+
+        // Reserve the quota for every row now, atomically, so two uploads at once can't
+        // both slip under the limit (the job only logs the usage)
+        if (!$this->subscriptionService->consumeQuota($subscription, $rowCount)) {
             return back()->with('error', __('nacvs.insufficient_quota', [
                 'needed' => $rowCount,
                 'available' => $subscription->remaining_quota
@@ -130,6 +135,17 @@ class EmployerController extends Controller
         abort_if($bulkVerification->user_id !== auth()->id(), 403, 'Unauthorized');
         abort_if($bulkVerification->status !== 'completed', 404, 'Results not ready');
         abort_if(!$bulkVerification->result_file_path, 404, 'Result file not found');
+
+        $name = pathinfo($bulkVerification->original_filename, PATHINFO_FILENAME) . '_results.xlsx';
+        $bulkVerification->makeVisible('result_data');
+        if ($bulkVerification->result_data) {
+            return response(base64_decode($bulkVerification->result_data), 200, [
+                'Content-Type'        => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'Content-Disposition' => 'attachment; filename="'.preg_replace('/[^A-Za-z0-9._-]/', '_', $name).'"',
+            ]);
+        }
+
+        // Results made before they were kept in the database
 
         // Excel::store writes to the default (local) disk, which lives in storage/app/private
         abort_unless(Storage::disk('local')->exists($bulkVerification->result_file_path), 404, 'Result file does not exist');
