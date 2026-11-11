@@ -11,7 +11,7 @@
         {{-- VERIFIED --}}
         <div class="public-card border-start border-5 border-success">
             <div class="text-center mb-4">
-                <div class="result-stamp result-stamp--success" aria-hidden="true"><i class="bi bi-patch-check-fill"></i></div>
+                <div class="result-stamp result-stamp--success" aria-hidden="true"><i class="ph-duotone ph-seal-check"></i></div>
                 <h2 class="h3 fw-extrabold text-success">{{ __('CREDENTIAL VERIFIED') }}</h2>
                 <p class="text-muted">{{ __('This credential is authentic and registered in the national database.') }}</p>
             </div>
@@ -45,7 +45,7 @@
                         </div>
                         <div class="detail-row">
                             <dt class="detail-label">{{ __('Verified By') }}</dt>
-                            <dd class="text-success fw-semibold"><i class="bi bi-bank me-1" aria-hidden="true"></i>{{ __('Ministry of Education, Ethiopia') }}</dd>
+                            <dd class="text-success fw-semibold"><i class="ph-duotone ph-bank me-1" aria-hidden="true"></i>{{ __('Ministry of Education, Ethiopia') }}</dd>
                         </div>
                         <div class="detail-row">
                             <dt class="detail-label">{{ __('Verified On') }}</dt>
@@ -64,7 +64,7 @@
             </div>
 
             <div class="result-note mt-4 p-3 rounded-3">
-                <small class="text-success"><i class="bi bi-shield-lock-fill me-1" aria-hidden="true"></i>
+                <small class="text-success"><i class="ph-duotone ph-lock-key me-1" aria-hidden="true"></i>
                     {{ __('Verified at') }} {{ now()->format('d M Y, H:i') }} · {{ __('Search logged for security audit.') }}
                 </small>
             </div>
@@ -74,7 +74,7 @@
         {{-- FOUND BUT NOT VERIFIED --}}
         <div class="public-card border-start border-5 border-warning">
             <div class="text-center mb-4">
-                <div class="result-stamp result-stamp--warning" aria-hidden="true"><i class="bi bi-exclamation-triangle-fill"></i></div>
+                <div class="result-stamp result-stamp--warning" aria-hidden="true"><i class="ph-duotone ph-warning"></i></div>
                 <h2 class="h3 fw-extrabold text-warning">{{ __('CREDENTIAL NOT FULLY VERIFIED') }}</h2>
                 <p class="text-muted">A matching record was found, but it has <strong>not yet received Ministry of Education approval</strong>.</p>
             </div>
@@ -88,12 +88,12 @@
         {{-- NOT FOUND --}}
         <div class="public-card border-start border-5 border-danger">
             <div class="text-center mb-4">
-                <div class="result-stamp result-stamp--danger" aria-hidden="true"><i class="bi bi-x-octagon-fill"></i></div>
+                <div class="result-stamp result-stamp--danger" aria-hidden="true"><i class="ph-duotone ph-prohibit"></i></div>
                 <h2 class="h3 fw-extrabold text-danger">{{ __('CREDENTIAL NOT FOUND') }}</h2>
                 <p class="text-muted">We could not find <strong>"{{ $query ?? ($certificate ?? '') }}"</strong> in the national database.</p>
             </div>
             <div class="alert alert-danger">
-                <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+                <i class="ph-duotone ph-warning me-2" aria-hidden="true"></i>
                 <strong>{{ __('Warning') }}:</strong> If someone presented this credential as genuine, it may be fraudulent.
                 Please report suspected fraud to the Ministry of Education.
             </div>
@@ -106,7 +106,7 @@
 
         <div class="d-flex justify-content-center flex-wrap gap-2 mt-4">
             <a href="{{ route('public.verify') }}" class="btn btn-outline-primary">
-                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>{{ __('Verify Another') }}
+                <i class="ph-duotone ph-arrow-left me-1" aria-hidden="true"></i>{{ __('Verify Another') }}
             </a>
             <a href="{{ route('home') }}" class="btn btn-outline-secondary">{{ __('Home') }}</a>
         </div>

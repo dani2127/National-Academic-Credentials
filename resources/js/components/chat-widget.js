@@ -28,6 +28,18 @@ const recentlyActive = () => {
     try { return Date.now() - Number(localStorage.getItem(ACTIVE_KEY) || 0) < ACTIVE_MS; } catch { return true; }
 };
 
+// Status emoji in replies (✅ ❌ ⚠️ …) shown as Phosphor icons; same table as App\Support\Emoji.
+const EMOJI_ICONS = [
+    ['✅', 'check-circle text-success'], ['❌', 'x-circle text-danger'],
+    ['⚠️', 'warning text-warning'], ['⚠', 'warning text-warning'],
+    ['\u{1F512}', 'lock'], ['\u{1F4AC}', 'chat-circle-dots'],
+    ['\u{1F44D}', 'thumbs-up'], ['\u{1F44E}', 'thumbs-down'],
+];
+const toIcons = (html) => EMOJI_ICONS.reduce(
+    (out, [emoji, icon]) => out.split(emoji).join(`<i class="ph-duotone ph-${icon}" aria-hidden="true"></i>`),
+    html.replace(/([0-9])️?⃣/gu, '$1.').replace(/\u{1F44B} ?| ?\u{1F393}/gu, ''),
+);
+
 export function initChatWidget() {
     const root = document.getElementById('nacvs-chat-widget');
     if (!root) return;
@@ -62,21 +74,21 @@ export function initChatWidget() {
     // Escape first: replies can contain text other people control (graduate names, FAQ
     // answers, staff replies, cached AI output), so it must never be treated as HTML.
     // Then convert markdown-like **bold**, `code` and newlines to HTML.
-    const toHtml = (text) => String(text)
+    const toHtml = (text) => toIcons(String(text)
         .replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
         .replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
         .replace(/`([^`]+)`/g, '<code>$1</code>')
-        .replace(/\n/g, '<br>');
+        .replace(/\n/g, '<br>'));
 
     /** 👍 / 👎 under a bot answer; the rating is stored with that message on the server. */
     const addFeedback = (div, messageId) => {
         const bar = document.createElement('div');
         bar.className = 'msg-feedback';
-        const buttons = [[true, '👍', 'helpful'], [false, '👎', 'not_helpful']].map(([helpful, icon, label]) => {
+        const buttons = [[true, 'thumbs-up', 'helpful'], [false, 'thumbs-down', 'not_helpful']].map(([helpful, icon, label]) => {
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.textContent = icon;
+            btn.innerHTML = `<i class="ph-duotone ph-${icon}" aria-hidden="true"></i>`;
             btn.setAttribute('aria-label', t(label));
             btn.setAttribute('aria-pressed', 'false');
             btn.addEventListener('click', async () => {

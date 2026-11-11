@@ -9,7 +9,7 @@
     <div class="mb-3">
         <label for="email" class="form-label">Email Address</label>
         <div class="input-icon">
-            <i class="bi bi-envelope" aria-hidden="true"></i>
+            <i class="ph-duotone ph-envelope-simple" aria-hidden="true"></i>
             <input id="email" type="email" class="form-control" name="email" value="{{ old('email') }}" required autofocus autocomplete="username" placeholder="Enter your email">
         </div>
     </div>
@@ -17,7 +17,7 @@
     <div class="mb-3">
         <label for="password" class="form-label">Password</label>
         <div class="input-icon">
-            <i class="bi bi-lock" aria-hidden="true"></i>
+            <i class="ph-duotone ph-lock" aria-hidden="true"></i>
             <input id="password" type="password" class="form-control" name="password" required autocomplete="current-password" placeholder="Enter your password">
         </div>
     </div>
@@ -33,7 +33,7 @@
     </div>
 
     <button type="submit" class="btn btn-login">
-        <i class="bi bi-box-arrow-in-right me-2" aria-hidden="true"></i>Sign In
+        <i class="ph-duotone ph-sign-in me-2" aria-hidden="true"></i>Sign In
     </button>
 </form>
 @endsection

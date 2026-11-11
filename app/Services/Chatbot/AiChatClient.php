@@ -121,8 +121,8 @@ abstract class AiChatClient
         $result = $this->chat([['role' => 'user', 'content' => 'Say: NACVS test OK']], 20);
 
         return $result
-            ? '✅ ' . $this->label() . ' API responded: ' . $result['text']
-            : '❌ ' . $this->label() . ' API call failed or busy — see storage/logs/laravel.log';
+            ? 'OK: ' . $this->label() . ' API responded: ' . $result['text']
+            : 'FAILED: ' . $this->label() . ' API call failed or busy — see storage/logs/laravel.log';
     }
 
     /** Tokens used today and the daily budget, for the admin dashboard. */

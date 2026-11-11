@@ -10,7 +10,7 @@
     <div class="mb-3">
         <label for="name" class="form-label">{{ __('Full Name') }}</label>
         <div class="input-icon">
-            <i class="bi bi-person" aria-hidden="true"></i>
+            <i class="ph-duotone ph-user" aria-hidden="true"></i>
             <input id="name" type="text" class="form-control" name="name" value="{{ old('name') }}" required autofocus autocomplete="name" placeholder="{{ __('Enter your full name') }}">
         </div>
     </div>
@@ -18,7 +18,7 @@
     <div class="mb-3">
         <label for="email" class="form-label">{{ __('Email Address') }}</label>
         <div class="input-icon">
-            <i class="bi bi-envelope" aria-hidden="true"></i>
+            <i class="ph-duotone ph-envelope-simple" aria-hidden="true"></i>
             <input id="email" type="email" class="form-control" name="email" value="{{ old('email') }}" required autocomplete="username" placeholder="{{ __('Enter your email') }}">
         </div>
     </div>
@@ -26,7 +26,7 @@
     <div class="mb-3">
         <label for="role" class="form-label">{{ __('I am a') }}</label>
         <div class="input-icon">
-            <i class="bi bi-person-badge" aria-hidden="true"></i>
+            <i class="ph-duotone ph-identification-badge" aria-hidden="true"></i>
             <select id="role" name="role" class="form-select @error('role') is-invalid @enderror" required>
                 <option value="" disabled @selected(!old('role'))>{{ __('Choose…') }}</option>
                 <option value="graduate" @selected(old('role') === 'graduate')>{{ __('Graduate') }}</option>
@@ -42,7 +42,7 @@
     <div class="mb-3" id="institution-field" @if(!in_array(old('role'), \App\Models\User::STAFF_SIGNUP_ROLES, true)) hidden @endif>
         <label for="institution_id" class="form-label">{{ __('Your university') }}</label>
         <div class="input-icon">
-            <i class="bi bi-bank" aria-hidden="true"></i>
+            <i class="ph-duotone ph-bank" aria-hidden="true"></i>
             <select id="institution_id" name="institution_id" class="form-select @error('institution_id') is-invalid @enderror">
                 <option value="" disabled @selected(!old('institution_id'))>{{ __('Choose your university…') }}</option>
                 @foreach($institutions as $institution)
@@ -57,7 +57,7 @@
     <div class="mb-3">
         <label for="password" class="form-label">{{ __('Password') }}</label>
         <div class="input-icon">
-            <i class="bi bi-lock" aria-hidden="true"></i>
+            <i class="ph-duotone ph-lock" aria-hidden="true"></i>
             <input id="password" type="password" class="form-control" name="password" required autocomplete="new-password" placeholder="{{ __('Create a password') }}">
         </div>
     </div>
@@ -65,13 +65,13 @@
     <div class="mb-4">
         <label for="password_confirmation" class="form-label">{{ __('Confirm Password') }}</label>
         <div class="input-icon">
-            <i class="bi bi-lock-fill" aria-hidden="true"></i>
+            <i class="ph-duotone ph-lock" aria-hidden="true"></i>
             <input id="password_confirmation" type="password" class="form-control" name="password_confirmation" required autocomplete="new-password" placeholder="{{ __('Confirm your password') }}">
         </div>
     </div>
 
     <button type="submit" class="btn btn-login">
-        <i class="bi bi-person-plus me-2" aria-hidden="true"></i>{{ __('Create Account') }}
+        <i class="ph-duotone ph-user-plus me-2" aria-hidden="true"></i>{{ __('Create Account') }}
     </button>
 </form>
 
@@ -93,5 +93,5 @@
 @endsection
 
 @section('footer')
-    <a href="{{ route('login') }}"><i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>{{ __('Already have an account? Sign In') }}</a>
+    <a href="{{ route('login') }}"><i class="ph-duotone ph-sign-in me-1" aria-hidden="true"></i>{{ __('Already have an account? Sign In') }}</a>
 @endsection

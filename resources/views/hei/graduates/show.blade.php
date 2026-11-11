@@ -1,7 +1,7 @@
 @extends('layouts.nacvs')
 @section('title', $graduate->full_name)
 @section('page-title', __('Graduate Record Detail'))
-@section('page-icon', 'file-earmark-text')
+@section('page-icon', 'file-text')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('hei.graduates.index') }}">Graduates</a></li>
     <li class="breadcrumb-item active">{{ $graduate->full_name }}</li>
@@ -14,7 +14,7 @@
 
         {{-- Status Banner --}}
         <div class="alert alert-{{ $graduate->status_color }} mb-4 d-flex align-items-center gap-2">
-            <i class="bi bi-info-circle-fill fs-5" aria-hidden="true"></i>
+            <i class="ph-duotone ph-info fs-5" aria-hidden="true"></i>
             <div>
                 <strong>{{ $graduate->status_label }}</strong>
                 @if($graduate->remarks) · <em>{{ $graduate->remarks }}</em>@endif
@@ -24,13 +24,13 @@
         {{-- Personal --}}
         <div class="nacvs-card mb-4">
             <div class="card-header d-flex justify-content-between">
-                <span><i class="bi bi-person me-2" aria-hidden="true"></i>Personal Information</span>
+                <span><i class="ph-duotone ph-user me-2" aria-hidden="true"></i>Personal Information</span>
                 @can('update', $graduate)
                 <a href="{{ route('hei.graduates.edit', $graduate) }}" class="btn btn-sm btn-outline-secondary">
                     @if(in_array($graduate->status, \App\Models\Graduate::REJECTED_STATUSES, true))
-                        <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>{{ __('Correct & resubmit') }}
+                        <i class="ph-duotone ph-arrows-clockwise me-1" aria-hidden="true"></i>{{ __('Correct & resubmit') }}
                     @else
-                        <i class="bi bi-pencil me-1" aria-hidden="true"></i>{{ __('Edit') }}
+                        <i class="ph-duotone ph-pencil-simple me-1" aria-hidden="true"></i>{{ __('Edit') }}
                     @endif
                 </a>
                 @endcan
@@ -58,7 +58,7 @@
 
         {{-- Academic --}}
         <div class="nacvs-card mb-4">
-            <div class="card-header"><i class="bi bi-mortarboard me-2" aria-hidden="true"></i>Academic Information</div>
+            <div class="card-header"><i class="ph-duotone ph-graduation-cap me-2" aria-hidden="true"></i>Academic Information</div>
             <div class="card-body">
                 <div class="row">
                     <div class="col-md-6">
@@ -92,7 +92,7 @@
         @endphp
         <div class="nacvs-card nacvs-card--warning mb-4">
             <div class="card-header">
-                <i class="bi bi-check-circle me-2" aria-hidden="true"></i>{{ __($stepTitle) }}
+                <i class="ph-duotone ph-check-circle me-2" aria-hidden="true"></i>{{ __($stepTitle) }}
                 <small class="text-muted ms-2 fw-normal">{{ __('Your decision is needed') }}</small>
             </div>
             <div class="card-body">
@@ -105,7 +105,7 @@
                                 <textarea id="field-remarks" name="remarks" class="form-control" rows="2" placeholder="Any comments..."></textarea>
                             </div>
                             <button type="submit" class="btn btn-success w-100">
-                                <i class="bi bi-check-circle me-2" aria-hidden="true"></i>{{ __($approveLabel) }}
+                                <i class="ph-duotone ph-check-circle me-2" aria-hidden="true"></i>{{ __($approveLabel) }}
                             </button>
                         </form>
                     </div>
@@ -117,7 +117,7 @@
                                 <textarea id="field-remarks-2" name="remarks" class="form-control" rows="2" required placeholder="Explain why..."></textarea>
                             </div>
                             <button type="submit" class="btn btn-danger w-100">
-                                <i class="bi bi-x-circle me-2" aria-hidden="true"></i>Reject Record
+                                <i class="ph-duotone ph-x-circle me-2" aria-hidden="true"></i>Reject Record
                             </button>
                         </form>
                     </div>
@@ -137,7 +137,7 @@
         @endphp
         @if(!$heiStep && $waitingOn)
         <div class="alert alert-info d-flex align-items-start gap-2 mb-4">
-            <i class="bi bi-info-circle-fill fs-5 mt-1" aria-hidden="true"></i>
+            <i class="ph-duotone ph-info fs-5 mt-1" aria-hidden="true"></i>
             <div>
                 <strong>{{ __('Waiting for') }} {{ __($waitingOn[0]) }}</strong><br>
                 {{ __($waitingOn[1]) }}
@@ -152,11 +152,11 @@
 
         {{-- Approval Timeline --}}
         <div class="nacvs-card mb-4">
-            <div class="card-header"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>Workflow History</div>
+            <div class="card-header"><i class="ph-duotone ph-clock-counter-clockwise me-2" aria-hidden="true"></i>Workflow History</div>
             <div class="card-body">
                 @forelse($graduate->approvalWorkflows as $wf)
                 <div class="d-flex gap-2 mb-3">
-                    <div class="fs-5">{{ $wf->action_icon }}</div>
+                    <x-workflow-icon :workflow="$wf" />
                     <div>
                         <div class="fw-semibold fs-sm">{{ $wf->action_label }}</div>
                         <div class="text-muted fs-2xs">{{ $wf->actor?->name ?? 'System' }} · {{ $wf->created_at->format('d M Y H:i') }}</div>
@@ -171,16 +171,16 @@
 
         {{-- Quick Actions --}}
         <div class="nacvs-card">
-            <div class="card-header"><i class="bi bi-lightning-charge me-2" aria-hidden="true"></i>Actions</div>
+            <div class="card-header"><i class="ph-duotone ph-lightning me-2" aria-hidden="true"></i>Actions</div>
             <div class="card-body d-flex flex-column gap-2">
                 @if($graduate->hasPdf())
-                <a href="#" class="btn btn-success btn-sm"><i class="bi bi-file-pdf me-2" aria-hidden="true"></i>Download PDF</a>
+                <a href="#" class="btn btn-success btn-sm"><i class="ph-duotone ph-file-pdf me-2" aria-hidden="true"></i>Download PDF</a>
                 @endif
                 <a href="{{ route('public.verify.show', $graduate->certificate_number ?? 'pending') }}" target="_blank" class="btn btn-outline-primary btn-sm">
-                    <i class="bi bi-box-arrow-up-right me-2" aria-hidden="true"></i>Public Verify Link
+                    <i class="ph-duotone ph-arrow-square-out me-2" aria-hidden="true"></i>Public Verify Link
                 </a>
                 <a href="{{ route('hei.graduates.index') }}" class="btn btn-outline-secondary btn-sm">
-                    <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Back to List
+                    <i class="ph-duotone ph-arrow-left me-2" aria-hidden="true"></i>Back to List
                 </a>
             </div>
         </div>

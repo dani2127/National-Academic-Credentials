@@ -2,7 +2,7 @@
 
 @section('title', __('nacvs.payment_analytics'))
 @section('page-title', __('nacvs.payment_analytics'))
-@section('page-icon', 'graph-up-arrow')
+@section('page-icon', 'trend-up')
 
 @section('breadcrumb')
 <li class="breadcrumb-item"><a href="{{ route('ministry.dashboard') }}">{{ __('nacvs.dashboard') }}</a></li>

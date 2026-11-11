@@ -10,7 +10,7 @@
 @section('content')
 
 @if(!$institution)
-    <div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>
+    <div class="alert alert-warning"><i class="ph-duotone ph-warning me-2" aria-hidden="true"></i>
         You are not assigned to any institution. Contact your super admin.
     </div>
 @else
@@ -18,7 +18,7 @@
 {{-- Institution Banner --}}
 <div class="nacvs-banner mb-4 p-4">
     <div class="d-flex align-items-center flex-wrap gap-3">
-        <div class="banner-icon" aria-hidden="true"><i class="bi bi-bank"></i></div>
+        <div class="banner-icon" aria-hidden="true"><i class="ph-duotone ph-bank"></i></div>
         <div class="flex-grow-1">
             <h2 class="h5 text-white mb-0 fw-bold">{{ $institution->name }}</h2>
             <small class="text-white-50">{{ $institution->region }} · {{ $institution->city }} · <strong class="text-white">{{ $institution->short_name }}</strong></small>
@@ -26,7 +26,7 @@
         @if($canAddGraduates)
         <div>
             <a href="{{ route('hei.graduates.create') }}" class="btn btn-warning fw-semibold">
-                <i class="bi bi-plus-circle me-1" aria-hidden="true"></i> {{ __('Add Graduate') }}
+                <i class="ph-duotone ph-plus-circle me-1" aria-hidden="true"></i> {{ __('Add Graduate') }}
             </a>
         </div>
         @endif
@@ -44,13 +44,13 @@
                     <h3 class="h5 fw-bold mb-0">{{ trans_choice('{1} record is waiting for your approval|[2,*] records are waiting for your approval', $awaitingCount) }}</h3>
                     <small class="text-muted">{{ __('Oldest first. Nothing moves to the next step until you review it.') }}</small>
                 @else
-                    <h3 class="h5 fw-bold mb-0"><i class="bi bi-check2-all text-success me-1" aria-hidden="true"></i>{{ __('All caught up') }}</h3>
+                    <h3 class="h5 fw-bold mb-0"><i class="ph-duotone ph-checks text-success me-1" aria-hidden="true"></i>{{ __('All caught up') }}</h3>
                     <small class="text-muted">{{ __('No records are waiting for your approval.') }}</small>
                 @endif
             </div>
             @if($awaitingCount)
             <a href="{{ route('hei.approvals') }}" class="btn btn-primary fw-semibold">
-                {{ __('Review now') }} <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                {{ __('Review now') }} <i class="ph-duotone ph-arrow-right ms-1" aria-hidden="true"></i>
             </a>
             @endif
         </div>
@@ -82,23 +82,23 @@
 {{-- Stat Cards --}}
 <div class="row g-4 mb-4">
     <div class="col-sm-6 col-xl-3">
-        <x-stat-card icon="mortarboard-fill" tone="primary" :value="$stats['total']" label="Total Graduates" />
+        <x-stat-card icon="graduation-cap" tone="primary" :value="$stats['total']" label="Total Graduates" />
     </div>
     <div class="col-sm-6 col-xl-3">
-        <x-stat-card icon="clock-history" tone="warning" :value="$stats['in_review']" label="In University Review" />
+        <x-stat-card icon="clock-counter-clockwise" tone="warning" :value="$stats['in_review']" label="In University Review" />
     </div>
     <div class="col-sm-6 col-xl-3">
-        <x-stat-card icon="send-check" tone="info" :value="$stats['with_ministry']" label="Waiting for Ministry" />
+        <x-stat-card icon="paper-plane-tilt" tone="info" :value="$stats['with_ministry']" label="Waiting for Ministry" />
     </div>
     <div class="col-sm-6 col-xl-3">
-        <x-stat-card icon="patch-check-fill" tone="success" :value="$stats['approved']" label="Fully Approved" />
+        <x-stat-card icon="seal-check" tone="success" :value="$stats['approved']" label="Fully Approved" />
     </div>
 </div>
 
 {{-- Recent Graduates Table --}}
 <div class="nacvs-table">
     <div class="table-header">
-        <h6><i class="bi bi-mortarboard me-2" aria-hidden="true"></i>Recent Graduate Submissions</h6>
+        <h6><i class="ph-duotone ph-graduation-cap me-2" aria-hidden="true"></i>Recent Graduate Submissions</h6>
         <a href="{{ route('hei.graduates.index') }}" class="btn btn-sm btn-primary">View All</a>
     </div>
     <div class="table-responsive">
@@ -130,13 +130,13 @@
                     <td data-label="Submitted"><small class="text-muted">{{ $g->created_at->diffForHumans() }}</small></td>
                     <td data-label="Action">
                         <a href="{{ route('hei.graduates.show', $g) }}" class="btn btn-sm btn-outline-secondary">
-                            <i class="bi bi-eye" aria-hidden="true"></i>
+                            <i class="ph-duotone ph-eye" aria-hidden="true"></i>
                         </a>
                     </td>
                 </tr>
                 @empty
                 <tr><td colspan="7" class="text-center py-5 text-muted">
-                    <i class="bi bi-mortarboard fs-1 d-block mb-2 opacity-25" aria-hidden="true"></i>
+                    <i class="ph-duotone ph-graduation-cap fs-1 d-block mb-2 opacity-25" aria-hidden="true"></i>
                     No graduates submitted yet.
                     @if($canAddGraduates)
                     <a href="{{ route('hei.graduates.create') }}" class="d-block mt-2 btn btn-sm btn-primary">Add First Graduate</a>

@@ -19,9 +19,9 @@
         </a>
         <div class="d-flex align-items-center gap-2">
             <button type="button" class="btn btn-sm btn-outline-light theme-toggle" data-theme-toggle aria-label="{{ __('Theme') }}">
-                <i class="bi bi-circle-half" aria-hidden="true"></i>
-                <i class="bi bi-sun" aria-hidden="true"></i>
-                <i class="bi bi-moon-stars" aria-hidden="true"></i>
+                <i class="ph-duotone ph-circle-half" aria-hidden="true"></i>
+                <i class="ph-duotone ph-sun" aria-hidden="true"></i>
+                <i class="ph-duotone ph-moon-stars" aria-hidden="true"></i>
             </button>
             @auth
                 <a href="{{ route(auth()->user()->getDashboardRoute()) }}" class="btn btn-sm btn-outline-light">{{ __('Dashboard') }}</a>
@@ -36,7 +36,7 @@
     <div class="hero-body" id="main-content" tabindex="-1">
         <div class="w-100">
             <div class="hero-badge">
-                <i class="bi bi-shield-check" aria-hidden="true"></i> Ethiopia's Official Credential Registry
+                <i class="ph-duotone ph-shield-check" aria-hidden="true"></i> Ethiopia's Official Credential Registry
             </div>
             <h1 class="hero-title">
                 Verify Academic<br>Credentials <span>Instantly</span>
@@ -66,7 +66,7 @@
                                 <input type="text" id="hero_search_query" name="search_query" class="form-control form-control-lg"
                                     placeholder="e.g. ETH-2024-AAU-000001" required>
                                 <button type="submit" class="btn btn-verify">
-                                    <i class="bi bi-search me-1" aria-hidden="true"></i> {{ __('Verify') }}
+                                    <i class="ph-duotone ph-magnifying-glass me-1" aria-hidden="true"></i> {{ __('Verify') }}
                                 </button>
                             </div>
                         </div>
@@ -131,16 +131,16 @@
         <h2 id="features-title" class="section-title text-center mb-5">Built for Ethiopia's Education System</h2>
         <div class="row g-4">
             @foreach([
-                ['mortarboard', 'Multi-Role Workflow', 'Designed for registrars, HEI admins, Ministry officials, graduates, and employers — each with their own secure portal.'],
-                ['person-vcard', 'Fayda ID Integration', 'Linked to Ethiopia\'s national Fayda digital identity for tamper-proof verification.'],
+                ['graduation-cap', 'Multi-Role Workflow', 'Designed for registrars, HEI admins, Ministry officials, graduates, and employers — each with their own secure portal.'],
+                ['identification-card', 'Fayda ID Integration', 'Linked to Ethiopia\'s national Fayda digital identity for tamper-proof verification.'],
                 ['qr-code', 'QR Code Certificates', 'Every approved credential gets a unique QR code that links to real-time verification data.'],
                 ['shield-check', 'Fraud Detection', 'Automated pattern analysis flags suspicious lookup patterns and duplicate identity records.'],
-                ['bar-chart-line', 'National Analytics', 'Ministry dashboards with real-time charts on credential volume, approval rates, and institutional performance.'],
+                ['chart-line', 'National Analytics', 'Ministry dashboards with real-time charts on credential volume, approval rates, and institutional performance.'],
                 ['translate', 'Amharic + English', 'Fully bilingual interface supporting both official languages of the Federal Democratic Republic of Ethiopia.'],
             ] as [$icon, $title, $text])
             <div class="col-md-6 col-lg-4">
                 <div class="feature-card">
-                    <div class="feature-icon" aria-hidden="true"><i class="bi bi-{{ $icon }}"></i></div>
+                    <div class="feature-icon" aria-hidden="true"><i class="ph-duotone ph-{{ $icon }}"></i></div>
                     <h3 class="h6 fw-bold">{{ $title }}</h3>
                     <p class="text-muted small mb-0">{{ $text }}</p>
                 </div>

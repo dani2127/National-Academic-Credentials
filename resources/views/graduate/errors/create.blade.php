@@ -11,10 +11,10 @@
 <div class="row justify-content-center">
     <div class="col-md-7">
         <div class="nacvs-card">
-            <div class="card-header"><i class="bi bi-flag me-2 text-danger" aria-hidden="true"></i>Report a Data Error</div>
+            <div class="card-header"><i class="ph-duotone ph-flag me-2 text-danger" aria-hidden="true"></i>Report a Data Error</div>
             <div class="card-body p-4">
                 <div class="alert alert-info mb-4">
-                    <i class="bi bi-info-circle me-2" aria-hidden="true"></i>
+                    <i class="ph-duotone ph-info me-2" aria-hidden="true"></i>
                     Use this form to report incorrect information on your credential (e.g. wrong name spelling, wrong CGPA, wrong graduation date).
                 </div>
                 <form method="POST" action="{{ route('graduate.errors.store') }}">
@@ -58,7 +58,7 @@
                     <div class="d-flex gap-3">
                         <a href="{{ route('graduate.dashboard') }}" class="btn btn-outline-secondary flex-fill">Cancel</a>
                         <button type="submit" class="btn btn-danger flex-fill">
-                            <i class="bi bi-flag me-2" aria-hidden="true"></i>Submit Error Report
+                            <i class="ph-duotone ph-flag me-2" aria-hidden="true"></i>Submit Error Report
                         </button>
                     </div>
                 </form>

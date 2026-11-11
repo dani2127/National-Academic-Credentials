@@ -132,12 +132,12 @@ class ChatbotIntents
             'am' => "እኔ የNACVS ረዳት ነኝ — የኢትዮጵያ ብሔራዊ የትምህርት ማስረጃ ማረጋገጫ ሥርዓት ቻትቦት። ሰርተፊኬቶችን አረጋግጣለሁ፣ ስለ ሥርዓቱ ጥያቄዎችን እመልሳለሁ፣ ሲያስፈልግም ጥያቄዎን ለሠራተኞች አስተላልፋለሁ።",
         ],
         'thanks' => [
-            'en' => "You're welcome! If you have more questions about NACVS, just ask. 🎓",
-            'am' => "ምንም አይደለም! ስለ NACVS ሌላ ጥያቄ ካለዎት ይጠይቁ። 🎓",
+            'en' => "You're welcome! If you have more questions about NACVS, just ask.",
+            'am' => "ምንም አይደለም! ስለ NACVS ሌላ ጥያቄ ካለዎት ይጠይቁ።",
         ],
         'greeting' => [
-            'en' => "👋 Hello! I'm the NACVS Assistant. I can verify credentials, answer questions about Ethiopia's academic credential system, or pass your question to the right person. What can I help you with?",
-            'am' => "👋 ሰላም! እኔ የNACVS ረዳት ነኝ። ማስረጃዎችን አረጋግጣለሁ፣ ስለ ኢትዮጵያ የትምህርት ማስረጃ ሥርዓት ጥያቄዎችን እመልሳለሁ፣ ወይም ጥያቄዎን ለሚመለከተው ሰው አስተላልፋለሁ። ምን ልርዳዎት?",
+            'en' => "Hello! I'm the NACVS Assistant. I can verify credentials, answer questions about Ethiopia's academic credential system, or pass your question to the right person. What can I help you with?",
+            'am' => "ሰላም! እኔ የNACVS ረዳት ነኝ። ማስረጃዎችን አረጋግጣለሁ፣ ስለ ኢትዮጵያ የትምህርት ማስረጃ ሥርዓት ጥያቄዎችን እመልሳለሁ፣ ወይም ጥያቄዎን ለሚመለከተው ሰው አስተላልፋለሁ። ምን ልርዳዎት?",
         ],
     ];
 }

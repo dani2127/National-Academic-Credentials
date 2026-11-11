@@ -1,7 +1,7 @@
 @extends('layouts.nacvs')
 @section('title', __('HEI Approvals'))
 @section('page-title', $stageLabel)
-@section('page-icon', 'check-circle-fill')
+@section('page-icon', 'check-circle')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('hei.dashboard') }}">{{ __('HEI') }}</a></li>
     <li class="breadcrumb-item active">{{ __('Approvals') }}</li>
@@ -10,7 +10,7 @@
 @section('content')
 <div class="nacvs-table">
     <div class="table-header">
-        <h6><i class="bi bi-check-circle me-2 text-success" aria-hidden="true"></i>{{ $stageLabel }} - {{ __('Graduates Awaiting Approval') }}</h6>
+        <h6><i class="ph-duotone ph-check-circle me-2 text-success" aria-hidden="true"></i>{{ $stageLabel }} - {{ __('Graduates Awaiting Approval') }}</h6>
         <span class="badge bg-warning text-dark">{{ $pendingGraduates->total() }} {{ __('pending') }}</span>
     </div>
     <div class="table-responsive">
@@ -47,13 +47,13 @@
                     </td>
                     <td data-label="{{ __('Action') }}">
                         <a href="{{ route('hei.graduates.show', $g) }}" class="btn btn-sm btn-primary">
-                            {{ __('Review') }} <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                            {{ __('Review') }} <i class="ph-duotone ph-arrow-right ms-1" aria-hidden="true"></i>
                         </a>
                     </td>
                 </tr>
                 @empty
                 <tr><td colspan="8" class="text-center py-5 text-muted">
-                    <i class="bi bi-check-all fs-1 d-block mb-2 text-success" aria-hidden="true"></i>
+                    <i class="ph-duotone ph-checks fs-1 d-block mb-2 text-success" aria-hidden="true"></i>
                     @if(auth()->user()->hasRole('hei-dean'))
                         {{ __('All graduates have been reviewed by the Dean!') }}
                     @elseif(auth()->user()->hasRole('hei-vp'))

@@ -1,7 +1,7 @@
 @extends('layouts.nacvs')
 @section('title', 'Edit Graduate')
 @section('page-title', __('Edit Graduate Record'))
-@section('page-icon', 'pencil-square')
+@section('page-icon', 'note-pencil')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('hei.graduates.index') }}">Graduates</a></li>
     <li class="breadcrumb-item"><a href="{{ route('hei.graduates.show', $graduate) }}">{{ $graduate->full_name }}</a></li>
@@ -15,7 +15,7 @@
     <div class="row g-4">
         <div class="col-xl-6">
             <div class="nacvs-card">
-                <div class="card-header"><i class="bi bi-person me-2" aria-hidden="true"></i>Personal Information</div>
+                <div class="card-header"><i class="ph-duotone ph-user me-2" aria-hidden="true"></i>Personal Information</div>
                 <div class="card-body p-4">
                     <div class="row g-3">
                         <div class="col-md-4">
@@ -69,7 +69,7 @@
         </div>
         <div class="col-xl-6">
             <div class="nacvs-card">
-                <div class="card-header"><i class="bi bi-mortarboard me-2" aria-hidden="true"></i>Academic Information</div>
+                <div class="card-header"><i class="ph-duotone ph-graduation-cap me-2" aria-hidden="true"></i>Academic Information</div>
                 <div class="card-body p-4">
                     <div class="row g-3">
                         <x-program-picker :program="old('program_name', $graduate->program_name)" :field="old('field_of_study', $graduate->field_of_study)" :catalog="$programCatalog" />
@@ -105,7 +105,7 @@
     <div class="d-flex gap-3 mt-4 justify-content-end">
         <a href="{{ route('hei.graduates.show', $graduate) }}" class="btn btn-outline-secondary px-4">Cancel</a>
         <button type="submit" class="btn btn-primary px-5">
-            <i class="bi bi-save me-2" aria-hidden="true"></i>Save Changes
+            <i class="ph-duotone ph-floppy-disk me-2" aria-hidden="true"></i>Save Changes
         </button>
     </div>
 </form>

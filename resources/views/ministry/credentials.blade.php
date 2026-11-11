@@ -1,7 +1,7 @@
 @extends('layouts.nacvs')
 @section('title', 'All Credentials')
 @section('page-title', __('All National Credentials'))
-@section('page-icon', 'patch-check')
+@section('page-icon', 'seal-check')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('ministry.dashboard') }}">Ministry</a></li>
     <li class="breadcrumb-item active">All Credentials</li>
@@ -10,7 +10,7 @@
 @section('content')
 <div class="nacvs-table">
     <div class="table-header">
-        <h6><i class="bi bi-award me-2" aria-hidden="true"></i>All Credentials</h6>
+        <h6><i class="ph-duotone ph-medal me-2" aria-hidden="true"></i>All Credentials</h6>
         <span class="text-muted small">{{ $graduates->total() }} total</span>
     </div>
     <div class="px-3 py-2 border-bottom bg-light">
@@ -68,13 +68,13 @@
                     <td data-label="Status">
                         <x-status-badge :for="$g" class="rounded-pill badge-status" />
                         @if($g->is_flagged_for_fraud)
-                            <span class="badge bg-danger ms-1 badge-status"><i class="bi bi-flag-fill" aria-hidden="true"></i></span>
+                            <span class="badge bg-danger ms-1 badge-status"><i class="ph-duotone ph-flag" aria-hidden="true"></i></span>
                         @endif
                     </td>
                     <td data-label="Updated"><small class="text-muted">{{ $g->updated_at->diffForHumans() }}</small></td>
                     <td data-label="Action">
                         <a href="{{ route('ministry.credentials.show', $g) }}" class="btn btn-sm btn-outline-primary">
-                            <i class="bi bi-eye" aria-hidden="true"></i>
+                            <i class="ph-duotone ph-eye" aria-hidden="true"></i>
                         </a>
                     </td>
                 </tr>

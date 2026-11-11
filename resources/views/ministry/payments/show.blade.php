@@ -73,7 +73,7 @@
             </div>
             <div class="card-body text-center">
                 <a href="{{ route('ministry.payments.download-proof', $payment) }}" class="btn btn-primary" target="_blank">
-                    <i class="bi bi-download" aria-hidden="true"></i> {{ __('nacvs.download_payment_proof') }}
+                    <i class="ph-duotone ph-download-simple" aria-hidden="true"></i> {{ __('nacvs.download_payment_proof') }}
                 </a>
             </div>
         </div>
@@ -94,10 +94,10 @@
 
                     <div class="d-flex gap-2">
                         <button type="submit" name="action" value="approve" class="btn btn-success flex-fill">
-                            <i class="bi bi-check-circle" aria-hidden="true"></i> {{ __('nacvs.approve_payment') }}
+                            <i class="ph-duotone ph-check-circle" aria-hidden="true"></i> {{ __('nacvs.approve_payment') }}
                         </button>
                         <button type="submit" name="action" value="reject" class="btn btn-danger flex-fill">
-                            <i class="bi bi-x-circle" aria-hidden="true"></i> {{ __('nacvs.reject_payment') }}
+                            <i class="ph-duotone ph-x-circle" aria-hidden="true"></i> {{ __('nacvs.reject_payment') }}
                         </button>
                     </div>
                 </form>

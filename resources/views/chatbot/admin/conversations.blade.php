@@ -1,7 +1,7 @@
 @extends('layouts.nacvs')
 @section('title', 'Conversations')
 @section('page-title', __('Chatbot Conversations'))
-@section('page-icon', 'chat-left-text')
+@section('page-icon', 'chat-text')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('chatbot.admin.dashboard') }}">Chatbot</a></li>
     <li class="breadcrumb-item active">Conversations</li>
@@ -38,7 +38,7 @@
                         <td data-label="Started" class="text-muted small">{{ $conv->created_at->diffForHumans() }}</td>
                         <td data-label="View">
                             <a href="{{ route('chatbot.admin.conversations.show', $conv) }}" class="btn btn-sm btn-outline-primary">
-                                <i class="bi bi-eye" aria-hidden="true"></i>
+                                <i class="ph-duotone ph-eye" aria-hidden="true"></i>
                             </a>
                         </td>
                     </tr>

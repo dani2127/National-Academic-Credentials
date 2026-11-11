@@ -121,23 +121,23 @@ class ChatbotAdminController extends Controller
         $results = [];
 
         try {
-            $results['chatbot_tables'] = '✅ Tables exist (' . ChatbotConversation::count() . ' conversations)';
+            $results['chatbot_tables'] = 'OK: Tables exist (' . ChatbotConversation::count() . ' conversations)';
         } catch (\Throwable $e) {
-            $results['chatbot_tables'] = '❌ Tables missing — run: php artisan migrate';
+            $results['chatbot_tables'] = 'MISSING: Tables missing — run: php artisan migrate';
         }
 
-        $results['groq_api_key'] = $groq->isConfigured() ? '✅ API key is set' : '❌ GROQ_API_KEY not set in .env';
+        $results['groq_api_key'] = $groq->isConfigured() ? 'OK: API key is set' : 'MISSING: GROQ_API_KEY not set in .env';
         $results['groq_api_call'] = $groq->ping();
-        $results['gemini_api_key'] = $gemini->isConfigured() ? '✅ API key is set (Amharic answers)' : '⚠️ GEMINI_API_KEY not set — Amharic questions go to Groq';
+        $results['gemini_api_key'] = $gemini->isConfigured() ? 'OK: API key is set (Amharic answers)' : 'WARNING: GEMINI_API_KEY not set — Amharic questions go to Groq';
         $results['gemini_api_call'] = $gemini->ping();
 
         try {
             $faqCount = ChatbotFaq::count();
             $results['faq_count'] = $faqCount > 0
-                ? "✅ {$faqCount} FAQs in knowledge base (" . ChatbotFaq::forLanguage('am')->count() . ' in Amharic)'
-                : '⚠️ No FAQs — run: php artisan db:seed --class=ChatbotFaqSeeder';
+                ? "OK: {$faqCount} FAQs in knowledge base (" . ChatbotFaq::forLanguage('am')->count() . ' in Amharic)'
+                : 'WARNING: No FAQs — run: php artisan db:seed --class=ChatbotFaqSeeder';
         } catch (\Throwable $e) {
-            $results['faq_count'] = '❌ Cannot check FAQs — tables missing';
+            $results['faq_count'] = 'MISSING: Cannot check FAQs — tables missing';
         }
 
         return response()->json([

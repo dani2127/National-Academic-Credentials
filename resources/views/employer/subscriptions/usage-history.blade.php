@@ -2,7 +2,7 @@
 
 @section('title', __('nacvs.usage_history'))
 @section('page-title', __('nacvs.usage_history'))
-@section('page-icon', 'clock-history')
+@section('page-icon', 'clock-counter-clockwise')
 
 @section('breadcrumb')
 <li class="breadcrumb-item"><a href="{{ route('employer.dashboard') }}">{{ __('nacvs.dashboard') }}</a></li>

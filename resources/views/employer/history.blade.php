@@ -2,7 +2,7 @@
 
 @section('title', __('Bulk Verification History'))
 @section('page-title', __('Bulk Verification History'))
-@section('page-icon', 'bar-chart-line')
+@section('page-icon', 'chart-line')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('employer.dashboard') }}">{{ __('Dashboard') }}</a></li>
     <li class="breadcrumb-item"><a href="{{ route('employer.verify') }}">{{ __('Verify') }}</a></li>
@@ -13,13 +13,13 @@
 
 <div class="mb-3">
     <a href="{{ route('employer.verify') }}" class="btn btn-outline-primary">
-        <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>{{ __('Back to Verify') }}
+        <i class="ph-duotone ph-arrow-left me-2" aria-hidden="true"></i>{{ __('Back to Verify') }}
     </a>
 </div>
 
 <div class="nacvs-table">
     <div class="table-header">
-        <h6><i class="bi bi-clock-history me-2" aria-hidden="true"></i>{{ __('Bulk Verification History') }}</h6>
+        <h6><i class="ph-duotone ph-clock-counter-clockwise me-2" aria-hidden="true"></i>{{ __('Bulk Verification History') }}</h6>
         <span class="badge bg-info text-dark">{{ $uploads->total() }} {{ __('total') }}</span>
     </div>
     <div class="table-responsive">
@@ -90,7 +90,7 @@
                         <td data-label="{{ __('Actions') }}">
                             @if($upload->status === 'completed' && $upload->result_file_path)
                                 <a href="{{ route('employer.verify.download', $upload) }}" class="btn btn-sm btn-success">
-                                    <i class="bi bi-download me-1" aria-hidden="true"></i>{{ __('Download Results') }}
+                                    <i class="ph-duotone ph-download-simple me-1" aria-hidden="true"></i>{{ __('Download Results') }}
                                 </a>
                             @elseif($upload->status === 'processing')
                                 <button class="btn btn-sm btn-secondary" disabled>
@@ -104,7 +104,7 @@
                 @empty
                     <tr>
                         <td colspan="8" class="text-center py-5 text-muted">
-                            <i class="bi bi-inbox fs-1 d-block mb-2" aria-hidden="true"></i>
+                            <i class="ph-duotone ph-tray fs-1 d-block mb-2" aria-hidden="true"></i>
                             {{ __('No bulk uploads yet.') }}
                             <div class="mt-2">
                                 <a href="{{ route('employer.verify') }}" class="btn btn-sm btn-primary">

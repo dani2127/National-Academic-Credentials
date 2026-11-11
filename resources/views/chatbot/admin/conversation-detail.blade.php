@@ -1,7 +1,7 @@
 @extends('layouts.nacvs')
 @section('title', 'Conversation #' . $conversation->id)
 @section('page-title', __('Conversation') . ' #' . $conversation->id)
-@section('page-icon', 'chat-left-text')
+@section('page-icon', 'chat-text')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('chatbot.admin.dashboard') }}">Chatbot</a></li>
     <li class="breadcrumb-item"><a href="{{ route('chatbot.admin.conversations') }}">Conversations</a></li>
@@ -46,14 +46,14 @@
 
 {{-- Chat Transcript --}}
 <div class="nacvs-card mb-4">
-    <div class="card-header"><h6 class="mb-0"><i class="bi bi-journal-text me-2" aria-hidden="true"></i>Full Transcript ({{ $conversation->messages->count() }} messages)</h6></div>
+    <div class="card-header"><h6 class="mb-0"><i class="ph-duotone ph-notepad me-2" aria-hidden="true"></i>Full Transcript ({{ $conversation->messages->count() }} messages)</h6></div>
     <div class="card-body transcript">
         @foreach($conversation->messages as $msg)
             <div class="d-flex mb-3 {{ $msg->sender === 'user' ? 'justify-content-end' : '' }}">
                 <div class="transcript-msg {{ $msg->sender === 'user' ? 'transcript-msg--user' : 'transcript-msg--bot' }}">
-                    {!! nl2br(e($msg->content)) !!}
+                    {!! nl2br(\App\Support\Emoji::icons(e($msg->content))) !!}
                     <div class="transcript-meta">
-                        <i class="bi {{ $msg->sender === 'bot' ? 'bi-robot' : 'bi-person' }}" aria-hidden="true"></i>
+                        <i class="ph-duotone {{ $msg->sender === 'bot' ? 'ph-robot' : 'ph-user' }}" aria-hidden="true"></i>
                         {{ $msg->created_at->format('H:i') }}
                         @if($msg->sender === 'bot')
                             · <span class="badge bg-{{ $msg->layer === 'keyword' ? 'success' : ($msg->layer === 'database' ? 'info' : ($msg->layer === 'ai' ? 'purple' : 'warning')) }} fs-2xs">{{ $msg->layer }}</span>
@@ -69,7 +69,7 @@
 {{-- Escalations for this conversation --}}
 @if($conversation->escalations->isNotEmpty())
 <div class="nacvs-card">
-    <div class="card-header"><h6 class="mb-0"><i class="bi bi-bell me-2" aria-hidden="true"></i>Escalations from this Conversation</h6></div>
+    <div class="card-header"><h6 class="mb-0"><i class="ph-duotone ph-bell me-2" aria-hidden="true"></i>Escalations from this Conversation</h6></div>
     <div class="card-body p-0">
         <table class="table table-sm mb-0 table-stack">
             <thead><tr><th>Type</th><th>Question</th><th>Status</th><th>Response</th></tr></thead>

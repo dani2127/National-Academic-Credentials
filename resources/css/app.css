@@ -19,7 +19,7 @@
 @import '@fontsource/noto-sans-ethiopic/ethiopic-700.css';
 
 @import 'bootstrap/dist/css/bootstrap.min.css';
-@import 'bootstrap-icons/font/bootstrap-icons.min.css';
+@import '@phosphor-icons/web/duotone';
 
 /* Design tokens + Bootstrap theming: must come after Bootstrap */
 @import './tokens.css';

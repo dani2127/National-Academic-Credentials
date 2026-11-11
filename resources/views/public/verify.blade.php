@@ -32,13 +32,13 @@
                     <input type="text" id="verifier_name" name="verifier_name" class="form-control" placeholder="e.g. Ethio Telecom HR Department" autocomplete="organization">
                 </div>
                 <button type="submit" class="btn btn-primary btn-lg w-100">
-                    <i class="bi bi-search me-2" aria-hidden="true"></i>{{ __('Verify Now') }}
+                    <i class="ph-duotone ph-magnifying-glass me-2" aria-hidden="true"></i>{{ __('Verify Now') }}
                 </button>
             </form>
         </div>
 
         <p class="text-center mt-4 text-muted small">
-            <i class="bi bi-lock me-1" aria-hidden="true"></i> {{ __('All verification searches are logged for security and audit purposes.') }}
+            <i class="ph-duotone ph-lock me-1" aria-hidden="true"></i> {{ __('All verification searches are logged for security and audit purposes.') }}
         </p>
     </div>
 </div>

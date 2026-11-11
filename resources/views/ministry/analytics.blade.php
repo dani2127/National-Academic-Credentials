@@ -1,7 +1,7 @@
 @extends('layouts.nacvs')
 @section('title', 'Analytics')
 @section('page-title', __('National Credential Analytics'))
-@section('page-icon', 'bar-chart-line')
+@section('page-icon', 'chart-line')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('ministry.dashboard') }}">Ministry</a></li>
     <li class="breadcrumb-item active">Analytics</li>
@@ -11,7 +11,7 @@
 <div class="row g-4 mb-4">
     <div class="col-xl-6">
         <div class="nacvs-card h-100">
-            <div class="card-header"><h2 class="h6"><i class="bi bi-pie-chart me-2 text-primary" aria-hidden="true"></i>Credentials by Status</h2></div>
+            <div class="card-header"><h2 class="h6"><i class="ph-duotone ph-chart-pie me-2 text-primary" aria-hidden="true"></i>Credentials by Status</h2></div>
             <div class="card-body">
                 <div class="chart-box"><canvas id="statusChart" role="img" aria-label="Credentials by status chart"></canvas></div>
             </div>
@@ -19,7 +19,7 @@
     </div>
     <div class="col-xl-6">
         <div class="nacvs-card h-100">
-            <div class="card-header"><h2 class="h6"><i class="bi bi-bar-chart me-2 text-success" aria-hidden="true"></i>Top 10 Institutions by Volume</h2></div>
+            <div class="card-header"><h2 class="h6"><i class="ph-duotone ph-chart-bar me-2 text-success" aria-hidden="true"></i>Top 10 Institutions by Volume</h2></div>
             <div class="card-body">
                 <div class="chart-box"><canvas id="institutionChart" role="img" aria-label="Top institutions by volume chart"></canvas></div>
             </div>
@@ -27,7 +27,7 @@
     </div>
     <div class="col-12">
         <div class="nacvs-card">
-            <div class="card-header"><h2 class="h6"><i class="bi bi-graph-up me-2 text-info" aria-hidden="true"></i>Monthly Credential Submissions ({{ now()->year }})</h2></div>
+            <div class="card-header"><h2 class="h6"><i class="ph-duotone ph-chart-line-up me-2 text-info" aria-hidden="true"></i>Monthly Credential Submissions ({{ now()->year }})</h2></div>
             <div class="card-body">
                 <div class="chart-box chart-box--sm"><canvas id="monthlyChart" role="img" aria-label="Monthly credential submissions chart"></canvas></div>
             </div>
@@ -35,7 +35,7 @@
     </div>
     <div class="col-12">
         <div class="nacvs-card">
-            <div class="card-header"><h2 class="h6"><i class="bi bi-search me-2 text-warning" aria-hidden="true"></i>Daily Verification Lookups (Last 30 Days)</h2></div>
+            <div class="card-header"><h2 class="h6"><i class="ph-duotone ph-magnifying-glass me-2 text-warning" aria-hidden="true"></i>Daily Verification Lookups (Last 30 Days)</h2></div>
             <div class="card-body">
                 <div class="chart-box chart-box--sm"><canvas id="verifyChart" role="img" aria-label="Daily verification lookups chart"></canvas></div>
             </div>

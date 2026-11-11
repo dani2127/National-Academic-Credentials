@@ -2,7 +2,7 @@
 
 @section('title', 'Ministry Dashboard')
 @section('page-title', __('Ministry of Education — National Dashboard'))
-@section('page-icon', 'building')
+@section('page-icon', 'buildings')
 @section('breadcrumb')
     <li class="breadcrumb-item active">Ministry Dashboard</li>
 @endsection
@@ -11,22 +11,22 @@
 {{-- STAT CARDS --}}
 <div class="row g-4 mb-4">
     <div class="col-sm-6 col-xl-2">
-        <x-stat-card icon="hourglass-split" tone="warning" :value="$stats['pending_moe']" label="Awaiting MoE Approval" />
+        <x-stat-card icon="hourglass-medium" tone="warning" :value="$stats['pending_moe']" label="Awaiting MoE Approval" />
     </div>
     <div class="col-sm-6 col-xl-2">
-        <x-stat-card icon="patch-check-fill" tone="success" :value="$stats['approved_today']" label="Approved Today" />
+        <x-stat-card icon="seal-check" tone="success" :value="$stats['approved_today']" label="Approved Today" />
     </div>
     <div class="col-sm-6 col-xl-2">
-        <x-stat-card icon="award-fill" tone="primary" :value="number_format($stats['total_approved'])" label="Total Verified" />
+        <x-stat-card icon="medal" tone="primary" :value="number_format($stats['total_approved'])" label="Total Verified" />
     </div>
     <div class="col-sm-6 col-xl-2">
-        <x-stat-card icon="shield-exclamation" tone="danger" :value="$stats['open_fraud']" label="Open Fraud Flags" />
+        <x-stat-card icon="shield-warning" tone="danger" :value="$stats['open_fraud']" label="Open Fraud Flags" />
     </div>
     <div class="col-sm-6 col-xl-2">
         <x-stat-card icon="calendar-check" tone="purple" :value="$stats['approved_month']" label="Approved This Month" />
     </div>
     <div class="col-sm-6 col-xl-2">
-        <x-stat-card icon="building" tone="orange" :value="$stats['institutions']" label="Registered HEIs" />
+        <x-stat-card icon="buildings" tone="orange" :value="$stats['institutions']" label="Registered HEIs" />
     </div>
 </div>
 
@@ -35,7 +35,7 @@
     <div class="col-xl-7">
         <div class="nacvs-table">
             <div class="table-header">
-                <h6><i class="bi bi-hourglass-split text-warning me-2" aria-hidden="true"></i>Pending MoE Approval</h6>
+                <h6><i class="ph-duotone ph-hourglass-medium text-warning me-2" aria-hidden="true"></i>Pending MoE Approval</h6>
                 <a href="{{ route('ministry.credentials.pending') }}" class="btn btn-sm btn-primary">View All</a>
             </div>
             <div class="table-responsive">
@@ -61,13 +61,13 @@
                             <td data-label="HEI Approved">{{ $g->hei_approved_at?->diffForHumans() }}</td>
                             <td data-label="Action">
                                 <a href="{{ route('ministry.credentials.show', $g) }}" class="btn btn-xs btn-outline-primary btn-sm">
-                                    Review <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                                    Review <i class="ph-duotone ph-arrow-right" aria-hidden="true"></i>
                                 </a>
                             </td>
                         </tr>
                         @empty
                         <tr><td colspan="5" class="text-center py-4 text-muted">
-                            <i class="bi bi-check-all fs-3 d-block mb-2" aria-hidden="true"></i>No credentials pending MoE approval.
+                            <i class="ph-duotone ph-checks fs-3 d-block mb-2" aria-hidden="true"></i>No credentials pending MoE approval.
                         </td></tr>
                         @endforelse
                     </tbody>
@@ -80,7 +80,7 @@
     <div class="col-xl-5">
         <div class="nacvs-table">
             <div class="table-header">
-                <h6><i class="bi bi-shield-exclamation text-danger me-2" aria-hidden="true"></i>Open Fraud Flags</h6>
+                <h6><i class="ph-duotone ph-shield-warning text-danger me-2" aria-hidden="true"></i>Open Fraud Flags</h6>
                 <a href="{{ route('ministry.fraud') }}" class="btn btn-sm btn-danger">Manage</a>
             </div>
             <div class="table-responsive">
@@ -100,7 +100,7 @@
                         </tr>
                         @empty
                         <tr><td colspan="3" class="text-center py-4 text-muted">
-                            <i class="bi bi-shield-check fs-3 d-block mb-2 text-success" aria-hidden="true"></i>No open fraud flags.
+                            <i class="ph-duotone ph-shield-check fs-3 d-block mb-2 text-success" aria-hidden="true"></i>No open fraud flags.
                         </td></tr>
                         @endforelse
                     </tbody>
@@ -110,13 +110,13 @@
 
         {{-- Quick Actions --}}
         <div class="nacvs-card mt-4">
-            <div class="card-header"><i class="bi bi-lightning-charge me-2" aria-hidden="true"></i>Quick Actions</div>
+            <div class="card-header"><i class="ph-duotone ph-lightning me-2" aria-hidden="true"></i>Quick Actions</div>
             <div class="card-body">
                 <a href="{{ route('ministry.analytics') }}" class="btn btn-outline-primary w-100 mb-2">
-                    <i class="bi bi-graph-up-arrow me-2" aria-hidden="true"></i>View Analytics Dashboard
+                    <i class="ph-duotone ph-trend-up me-2" aria-hidden="true"></i>View Analytics Dashboard
                 </a>
                 <a href="{{ route('public.verify') }}" class="btn btn-outline-secondary w-100">
-                    <i class="bi bi-qr-code-scan me-2" aria-hidden="true"></i>Public Verification Page
+                    <i class="ph-duotone ph-scan me-2" aria-hidden="true"></i>Public Verification Page
                 </a>
             </div>
         </div>

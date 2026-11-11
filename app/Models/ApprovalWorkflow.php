@@ -32,21 +32,22 @@ class ApprovalWorkflow extends Model
         'certificate_returned'   => 'Certificate Returned',
     ];
 
+    /** Phosphor icon and colour tone for each action, shown in the approval timelines. */
     const ACTION_ICONS = [
-        'submitted'              => '📤',
-        'dean_approved'          => '✅',
-        'vp_approved'            => '✅',
-        'hei_approved'           => '✅',
-        'dean_rejected'          => '❌',
-        'vp_rejected'            => '❌',
-        'hei_rejected'           => '❌',
-        'moe_approved'           => '🏆',
-        'moe_rejected'           => '❌',
-        'revoked'                => '🚫',
-        'resubmitted'            => '🔄',
-        'certificate_dispatched' => '📦',
-        'certificate_delivered'  => '🏠',
-        'certificate_returned'   => '↩️',
+        'submitted'              => ['paper-plane-tilt', 'primary'],
+        'dean_approved'          => ['check-circle', 'success'],
+        'vp_approved'            => ['check-circle', 'success'],
+        'hei_approved'           => ['check-circle', 'success'],
+        'dean_rejected'          => ['x-circle', 'danger'],
+        'vp_rejected'            => ['x-circle', 'danger'],
+        'hei_rejected'           => ['x-circle', 'danger'],
+        'moe_approved'           => ['seal-check', 'success'],
+        'moe_rejected'           => ['x-circle', 'danger'],
+        'revoked'                => ['prohibit', 'danger'],
+        'resubmitted'            => ['arrows-clockwise', 'primary'],
+        'certificate_dispatched' => ['package', 'secondary'],
+        'certificate_delivered'  => ['house', 'success'],
+        'certificate_returned'   => ['arrow-u-up-left', 'warning'],
     ];
 
     private const STAGES = [
@@ -74,7 +75,13 @@ class ApprovalWorkflow extends Model
 
     public function getActionIconAttribute(): string
     {
-        return self::ACTION_ICONS[$this->action] ?? '📋';
+        return self::ACTION_ICONS[$this->action][0] ?? 'clipboard-text';
+    }
+
+    /** primary, success, danger, warning or secondary */
+    public function getActionToneAttribute(): string
+    {
+        return self::ACTION_ICONS[$this->action][1] ?? 'secondary';
     }
 
     /** Readable name of the office that acted ("hei_dean" -> "Dean"). */

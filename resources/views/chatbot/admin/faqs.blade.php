@@ -1,7 +1,7 @@
 @extends('layouts.nacvs')
 @section('title', 'Knowledge Base')
 @section('page-title', __('Knowledge Base (FAQ Manager)'))
-@section('page-icon', 'book')
+@section('page-icon', 'book-open')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('chatbot.admin.dashboard') }}">Chatbot</a></li>
     <li class="breadcrumb-item active">FAQs</li>
@@ -11,7 +11,7 @@
 
 {{-- Add New FAQ --}}
 <div class="nacvs-card mb-4">
-    <div class="card-header"><h6 class="mb-0"><i class="bi bi-plus-circle me-2" aria-hidden="true"></i>Add New FAQ Entry</h6></div>
+    <div class="card-header"><h6 class="mb-0"><i class="ph-duotone ph-plus-circle me-2" aria-hidden="true"></i>Add New FAQ Entry</h6></div>
     <div class="card-body">
         <form method="POST" action="{{ route('chatbot.admin.faqs.store') }}">
             @csrf
@@ -51,7 +51,7 @@
                     <textarea id="field-answer" name="answer" class="form-control" rows="3" placeholder="Write the answer the bot should give..." required></textarea>
                 </div>
                 <div class="col-md-12 text-end">
-                    <button type="submit" class="btn btn-primary"><i class="bi bi-plus-circle me-1" aria-hidden="true"></i> Add to Knowledge Base</button>
+                    <button type="submit" class="btn btn-primary"><i class="ph-duotone ph-plus-circle me-1" aria-hidden="true"></i> Add to Knowledge Base</button>
                 </div>
             </div>
         </form>
@@ -61,7 +61,7 @@
 {{-- Existing FAQs --}}
 <div class="nacvs-card">
     <div class="card-header d-flex justify-content-between align-items-center">
-        <h6 class="mb-0"><i class="bi bi-journal-text me-2" aria-hidden="true"></i>All FAQ Entries ({{ $faqs->total() }})</h6>
+        <h6 class="mb-0"><i class="ph-duotone ph-notepad me-2" aria-hidden="true"></i>All FAQ Entries ({{ $faqs->total() }})</h6>
     </div>
     <div class="card-body p-0">
         <div class="table-responsive">
@@ -90,14 +90,14 @@
                                 <input type="hidden" name="answer" value="{{ $faq->answer }}">
                                 <input type="hidden" name="is_active" value="{{ $faq->is_active ? '0' : '1' }}">
                                 <button type="submit" class="btn btn-sm {{ $faq->is_active ? 'btn-success' : 'btn-outline-secondary' }}" title="{{ $faq->is_active ? 'Click to deactivate' : 'Click to activate' }}">
-                                    <i class="bi {{ $faq->is_active ? 'bi-check-circle' : 'bi-x-circle' }}" aria-hidden="true"></i>
+                                    <i class="ph-duotone {{ $faq->is_active ? 'ph-check-circle' : 'ph-x-circle' }}" aria-hidden="true"></i>
                                 </button>
                             </form>
                         </td>
                         <td data-label="Actions">
                             <form method="POST" action="{{ route('chatbot.admin.faqs.delete', $faq) }}" class="d-inline" onsubmit="return confirm('Delete this FAQ?')">
                                 @csrf @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="{{ __('Delete FAQ') }}" title="{{ __('Delete FAQ') }}"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                                <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="{{ __('Delete FAQ') }}" title="{{ __('Delete FAQ') }}"><i class="ph-duotone ph-trash" aria-hidden="true"></i></button>
                             </form>
                         </td>
                     </tr>

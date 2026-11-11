@@ -1,7 +1,7 @@
 @extends('layouts.nacvs')
 @section('title', 'Fraud Flags')
 @section('page-title', __('Fraud Flag Management'))
-@section('page-icon', 'shield-exclamation')
+@section('page-icon', 'shield-warning')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('ministry.dashboard') }}">Ministry</a></li>
     <li class="breadcrumb-item active">Fraud Flags</li>
@@ -10,7 +10,7 @@
 @section('content')
 <div class="nacvs-table">
     <div class="table-header">
-        <h6><i class="bi bi-shield-exclamation text-danger me-2" aria-hidden="true"></i>All Fraud Flags</h6>
+        <h6><i class="ph-duotone ph-shield-warning text-danger me-2" aria-hidden="true"></i>All Fraud Flags</h6>
         <span class="badge bg-danger">{{ $openCount }} Open</span>
     </div>
     <div class="table-responsive">
@@ -42,18 +42,18 @@
                             @csrf
                             <button type="submit" class="btn btn-sm btn-success"
                                 onclick="return confirm('Mark as resolved?')">
-                                <i class="bi bi-check" aria-hidden="true"></i> Resolve
+                                <i class="ph-duotone ph-check" aria-hidden="true"></i> Resolve
                             </button>
                         </form>
                         @endif
                         <a href="{{ route('ministry.credentials.show', $flag->graduate_id) }}" class="btn btn-sm btn-outline-primary ms-1">
-                            <i class="bi bi-eye" aria-hidden="true"></i>
+                            <i class="ph-duotone ph-eye" aria-hidden="true"></i>
                         </a>
                     </td>
                 </tr>
                 @empty
                 <tr><td colspan="7" class="text-center py-5 text-muted">
-                    <i class="bi bi-shield-check fs-1 d-block mb-2 text-success" aria-hidden="true"></i>
+                    <i class="ph-duotone ph-shield-check fs-1 d-block mb-2 text-success" aria-hidden="true"></i>
                     <strong>No fraud flags found.</strong>
                 </td></tr>
                 @endforelse
@@ -66,7 +66,7 @@
 {{-- Reports sent by the public through the chat assistant --}}
 <div class="nacvs-table mt-4">
     <div class="table-header">
-        <h6><i class="bi bi-chat-left-text text-warning me-2" aria-hidden="true"></i>{{ __('Reports from the public (chat assistant)') }}</h6>
+        <h6><i class="ph-duotone ph-chat-text text-warning me-2" aria-hidden="true"></i>{{ __('Reports from the public (chat assistant)') }}</h6>
         <span class="badge {{ $openReportCount ? 'bg-danger' : 'bg-secondary' }}">{{ $openReportCount }} {{ __('Open') }}</span>
     </div>
     <div class="table-responsive">
@@ -80,7 +80,7 @@
                     <td data-label="{{ __('Report') }}" class="fs-sm">
                         {{ $report->user_question }}
                         @if($report->staff_response)
-                            <div class="text-muted fs-xs mt-1"><i class="bi bi-reply me-1" aria-hidden="true"></i>{{ $report->staff_response }}
+                            <div class="text-muted fs-xs mt-1"><i class="ph-duotone ph-arrow-bend-up-left me-1" aria-hidden="true"></i>{{ $report->staff_response }}
                                 @if($report->resolvedBy) — {{ $report->resolvedBy->name }} @endif</div>
                         @endif
                     </td>
@@ -95,7 +95,7 @@
                             <label for="report-notes-{{ $report->id }}" class="visually-hidden">{{ __('Notes') }}</label>
                             <input id="report-notes-{{ $report->id }}" type="text" name="notes" class="form-control form-control-sm" placeholder="{{ __('Notes (optional)') }}" maxlength="1000">
                             <button type="submit" class="btn btn-sm btn-success text-nowrap">
-                                <i class="bi bi-check" aria-hidden="true"></i> {{ __('Mark reviewed') }}
+                                <i class="ph-duotone ph-check" aria-hidden="true"></i> {{ __('Mark reviewed') }}
                             </button>
                         </form>
                         @endif
