@@ -184,7 +184,13 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function canLookupByFayda(): bool
     {
-        return $this->hasRole('employer');
+        return $this->isApprovedEmployer();
+    }
+
+    /** An employer whose organisation the Ministry has approved (EnsureEmployerApproved). */
+    public function isApprovedEmployer(): bool
+    {
+        return $this->hasRole('employer') && (bool) $this->employerProfile?->isApproved();
     }
 
     /** The organisation behind a self-registered employer account. */

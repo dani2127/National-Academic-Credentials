@@ -74,6 +74,7 @@ return [
             ['label' => 'Verify Credentials', 'icon' => 'magnifying-glass', 'route' => 'employer.verify', 'mobile' => 'Verify'],
             ['label' => 'Bulk History', 'icon' => 'clock-counter-clockwise', 'route' => 'employer.verify.history', 'mobile' => 'History'],
             ['label' => 'Subscription', 'icon' => 'credit-card', 'route' => 'employer.subscriptions.index', 'active' => 'employer.subscriptions.*', 'mobile' => 'Plan'],
+            ['label' => 'Organisation', 'icon' => 'buildings', 'route' => 'employer.organisation'],
         ],
     ],
     [

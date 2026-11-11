@@ -49,7 +49,10 @@ class EmployerRequestController extends Controller
         $profile = EmployerProfile::awaitingReview()->findOrFail($profile->id);
         $user = $profile->user;
 
-        $user->grantRequestedRole();
+        // New sign-ups are switched on here; accounts from before this check already are
+        if ($user->requested_role === 'employer') {
+            $user->grantRequestedRole();
+        }
         $profile->update([
             'status'      => EmployerProfile::STATUS_APPROVED,
             'reviewed_by' => auth()->id(),
@@ -73,7 +76,8 @@ class EmployerRequestController extends Controller
         $profile = EmployerProfile::awaitingReview()->findOrFail($profile->id);
         $user = $profile->user;
 
-        // The account stays switched off; the rejection email tells them why
+        // A new sign-up stays switched off; an existing account stays locked to Employer →
+        // Organisation, where it can correct the details. The rejection email says why.
         $user->forceFill(['requested_role' => null])->save();
         $profile->update([
             'status'           => EmployerProfile::STATUS_REJECTED,

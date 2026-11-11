@@ -145,4 +145,72 @@ class EmployerSignupTest extends TestCase
         $this->actingAs($this->makeUser('ministry-admin'))->get(route('ministry.employer-requests.index'))
             ->assertDontSee('Awash Bank S.C.');
     }
+
+    /** An employer account from before this check: active, with the role, but no organisation. */
+    private function oldEmployer(): User
+    {
+        $user = User::factory()->create(['is_active' => true, 'email' => 'tedy@example.com']);
+        $user->assignRole('employer');
+
+        return $user;
+    }
+
+    public function test_existing_employers_without_an_organisation_are_locked_out_of_verification(): void
+    {
+        $user = $this->oldEmployer();
+
+        foreach (['employer.dashboard', 'employer.verify', 'employer.verify.history', 'employer.subscriptions.index'] as $route) {
+            $this->actingAs($user)->get(route($route))->assertRedirect(route('employer.organisation'));
+        }
+        $this->actingAs($user)->get(route('employer.organisation'))->assertOk()->assertSee(__('Send for approval'));
+        $this->assertFalse($user->canLookupByFayda());
+    }
+
+    public function test_existing_employer_submits_documents_and_the_ministry_approves(): void
+    {
+        $user = $this->oldEmployer();
+        $form = array_intersect_key($this->form(), array_flip(['organization_name', 'organization_type', 'tin', 'contact_title', 'contact_phone', 'license']));
+
+        $this->actingAs($user)->post(route('employer.organisation.store'), $form)->assertRedirect(route('employer.organisation'));
+        $this->actingAs($user->fresh())->get(route('employer.organisation'))->assertSee(__('Waiting for the Ministry of Education'));
+        $this->actingAs($user->fresh())->get(route('employer.dashboard'))->assertRedirect(route('employer.organisation'));
+
+        $profile = $user->fresh()->employerProfile;
+        $this->assertSame(1, EmployerProfile::awaitingReview()->count());   // shows up for the Ministry
+
+        $this->actingAs($this->makeUser('ministry-admin'))->post(route('ministry.employer-requests.approve', $profile))->assertSessionHas('success');
+
+        $user = $user->fresh();
+        $this->assertTrue($user->is_active);
+        $this->assertTrue($user->isApprovedEmployer());
+        $this->actingAs($user)->get(route('employer.dashboard'))->assertOk();
+    }
+
+    public function test_a_rejected_existing_employer_can_correct_and_resubmit(): void
+    {
+        $user = $this->oldEmployer();
+        $form = array_intersect_key($this->form(), array_flip(['organization_name', 'organization_type', 'tin', 'contact_title', 'contact_phone', 'license']));
+        $this->actingAs($user)->post(route('employer.organisation.store'), $form);
+        $profile = $user->fresh()->employerProfile;
+
+        $this->actingAs($this->makeUser('ministry-admin'))->post(route('ministry.employer-requests.reject', $profile), ['reason' => 'License expired']);
+
+        $this->actingAs($user->fresh())->get(route('employer.organisation'))->assertSee('License expired')->assertSee(__('Send for approval'));
+        $form['license'] = UploadedFile::fake()->create('new-license.pdf', 200, 'application/pdf');
+        $this->actingAs($user->fresh())->post(route('employer.organisation.store'), $form);
+
+        $this->assertSame(EmployerProfile::STATUS_PENDING, $profile->fresh()->status);
+        $this->assertNull($profile->fresh()->rejection_reason);
+    }
+
+    public function test_a_waiting_or_approved_organisation_cannot_be_replaced(): void
+    {
+        $user = $this->makeUser('employer');   // approved
+        $form = array_intersect_key($this->form(), array_flip(['organization_name', 'organization_type', 'tin', 'contact_title', 'contact_phone', 'license']));
+
+        $this->actingAs($user)->post(route('employer.organisation.store'), $form);
+
+        $this->assertSame('Test Employer PLC', $user->fresh()->employerProfile->organization_name);
+        $this->assertTrue($user->fresh()->isApprovedEmployer());
+    }
 }
