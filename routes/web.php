@@ -17,6 +17,7 @@ use App\Http\Controllers\HEI\ProgramController;
 use App\Http\Controllers\HEI\StaffRequestController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\Ministry\CredentialController;
+use App\Http\Controllers\Ministry\EmployerRequestController;
 use App\Http\Controllers\Ministry\ErrorReportController as MinistryErrorReportController;
 use App\Http\Controllers\Ministry\FraudController;
 use App\Http\Controllers\Ministry\MinistryDashboardController;
@@ -114,6 +115,12 @@ Route::middleware(['auth', 'role:ministry-admin|super-admin'])
         Route::post('/error-reports/{errorReport}/under-review', [ErrorReportStatusController::class, 'markUnderReview'])->name('error-reports.under-review');
         Route::post('/error-reports/{errorReport}/resolve', [ErrorReportStatusController::class, 'resolve'])->name('error-reports.resolve');
         Route::post('/error-reports/{errorReport}/dismiss', [ErrorReportStatusController::class, 'dismiss'])->name('error-reports.dismiss');
+
+        // Employer sign-ups: the organisation's TIN and trade license are checked here
+        Route::get('/employer-requests', [EmployerRequestController::class, 'index'])->name('employer-requests.index');
+        Route::get('/employer-requests/{profile}/license', [EmployerRequestController::class, 'license'])->name('employer-requests.license');
+        Route::post('/employer-requests/{profile}/approve', [EmployerRequestController::class, 'approve'])->name('employer-requests.approve');
+        Route::post('/employer-requests/{profile}/reject', [EmployerRequestController::class, 'reject'])->name('employer-requests.reject');
 
         // Payment Management
         Route::prefix('payments')->name('payments.')->group(function () {

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
@@ -186,6 +187,18 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasRole('employer');
     }
 
+    /** The organisation behind a self-registered employer account. */
+    public function employerProfile(): HasOne
+    {
+        return $this->hasOne(EmployerProfile::class);
+    }
+
+    /** Signed up as an employer and still waiting for the Ministry to check the organisation's documents. */
+    public function awaitsMinistryApproval(): bool
+    {
+        return $this->requested_role === 'employer';
+    }
+
     /** Signed up as a registrar, dean or vice president and still waiting for the university admin. */
     public function awaitsStaffApproval(): bool
     {
@@ -193,12 +206,12 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Called once the email is confirmed. Graduates and employers start right away;
-     * staff keep waiting for their university admin (grantRequestedRole).
+     * Called once the email is confirmed. Graduates start right away; staff keep waiting for
+     * their university admin and employers for the Ministry (grantRequestedRole).
      */
     public function activateAfterEmailConfirmed(): void
     {
-        if (in_array($this->requested_role, ['graduate', 'employer'], true)) {
+        if ($this->requested_role === 'graduate') {
             $this->grantRequestedRole();
         }
     }

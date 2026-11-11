@@ -98,6 +98,10 @@ class LoginRequest extends FormRequest
             return __('Please confirm your email first. Use the link we sent to :email.', ['email' => $user->email]);
         }
 
+        if ($user->awaitsMinistryApproval()) {
+            return __("Your email is confirmed. The Ministry of Education is checking your organisation's documents; you will get an email once your account is approved.");
+        }
+
         if ($user->awaitsStaffApproval()) {
             return __('Your email is confirmed. Your university admin still needs to approve your account.');
         }

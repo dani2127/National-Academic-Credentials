@@ -39,6 +39,7 @@ return [
             ['label' => 'All Credentials', 'icon' => 'seal-check', 'route' => 'ministry.credentials', 'active' => ['ministry.credentials', 'ministry.credentials.show'], 'mobile' => 'Credentials'],
             ['label' => 'Fraud Flags', 'icon' => 'shield-warning', 'route' => 'ministry.fraud', 'badge' => 'open_fraud'],
             ['label' => 'Error Reports', 'icon' => 'flag', 'route' => 'ministry.error-reports.index', 'active' => 'ministry.error-reports.*'],
+            ['label' => 'Employer Requests', 'icon' => 'buildings', 'route' => 'ministry.employer-requests.index', 'badge' => 'employer_requests'],
             ['label' => 'Payments', 'icon' => 'credit-card', 'route' => 'ministry.payments.index', 'active' => 'ministry.payments.*', 'mobile' => 'Payments'],
             ['label' => 'Analytics', 'icon' => 'trend-up', 'route' => 'ministry.analytics'],
         ],

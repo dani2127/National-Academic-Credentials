@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\EmployerProfile;
 use App\Models\HigherEducationInstitution;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
@@ -32,8 +33,9 @@ class RegisteredUserController extends Controller
     /**
      * Handle an incoming registration request.
      *
-     * New accounts start switched off. Confirming the email switches on graduates and
-     * employers; registrars, deans and vice presidents also need their university admin.
+     * New accounts start switched off. Confirming the email switches on graduates;
+     * registrars, deans and vice presidents also need their university admin, and employers
+     * the Ministry, which checks the organisation's TIN and trade license.
      *
      * @throws ValidationException
      */
@@ -49,8 +51,11 @@ class RegisteredUserController extends Controller
                 Rule::exists('higher_education_institutions', 'id')->where('is_active', true),
             ],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            ...$this->employerRules($request),
         ], [
             'institution_id.required' => __('Choose the university you work at.'),
+            'tin.regex' => __('The TIN is the 10-digit Taxpayer Identification Number on your tax registration.'),
+            'license.max' => __('The trade license file must be smaller than 2 MB.'),
         ]);
 
         $user = DB::transaction(function () use ($data) {
@@ -64,6 +69,20 @@ class RegisteredUserController extends Controller
 
             if (in_array($data['role'], User::STAFF_SIGNUP_ROLES, true)) {
                 $user->institutions()->attach($data['institution_id'], ['role_in_hei' => $data['role']]);
+            }
+
+            if ($data['role'] === 'employer') {
+                $license = $data['license'];
+                $user->employerProfile()->create([
+                    'organization_name' => $data['organization_name'],
+                    'organization_type' => $data['organization_type'],
+                    'tin'               => $data['tin'],
+                    'contact_title'     => $data['contact_title'],
+                    'contact_phone'     => $data['contact_phone'],
+                    'license_name'      => $license->getClientOriginalName(),
+                    'license_mime'      => $license->getMimeType(),
+                    'license_data'      => base64_encode($license->get()),
+                ]);
             }
 
             return $user;
@@ -84,5 +103,22 @@ class RegisteredUserController extends Controller
             'Almost done! We sent a confirmation link to :email. Open it to activate your account (check the spam folder too).',
             ['email' => $user->email]
         ));
+    }
+
+    /** Employers sign up for an organisation: the Ministry checks its TIN and trade license. */
+    private function employerRules(Request $request): array
+    {
+        if ($request->input('role') !== 'employer') {
+            return [];
+        }
+
+        return [
+            'organization_name' => ['required', 'string', 'max:200'],
+            'organization_type' => ['required', Rule::in(array_keys(EmployerProfile::ORGANIZATION_TYPES))],
+            'tin'               => ['required', 'regex:/^\d{10}$/'],
+            'contact_title'     => ['required', 'string', 'max:120'],
+            'contact_phone'     => ['required', 'string', 'max:30', 'regex:/^\+?[0-9 ]{9,20}$/'],
+            'license'           => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:2048'],
+        ];
     }
 }
