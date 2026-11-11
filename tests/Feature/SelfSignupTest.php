@@ -82,15 +82,6 @@ class SelfSignupTest extends TestCase
         $this->assertSame($user->id, $graduate->fresh()->user_id);   // claimed by the confirmed email
     }
 
-    public function test_employers_are_switched_on_by_confirming(): void
-    {
-        $user = $this->signUp(['email' => 'hr@company.et', 'role' => 'employer']);
-        $this->get($this->confirmLink($user));
-
-        $this->assertTrue($user->fresh()->hasRole('employer'));
-        $this->assertTrue($user->fresh()->is_active);
-    }
-
     public function test_a_dean_needs_their_university_admin_after_confirming(): void
     {
         $university = $this->makeInstitution('AAU');

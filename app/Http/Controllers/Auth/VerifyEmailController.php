@@ -29,8 +29,10 @@ class VerifyEmailController extends Controller
             return redirect()->intended(route('dashboard', absolute: false).'?verified=1');
         }
 
-        return redirect()->route('login')->with('status', $user->awaitsStaffApproval()
-            ? __('Email confirmed. Your university admin will now review your account; you can sign in once they approve it.')
-            : __('Email confirmed. You can sign in now.'));
+        return redirect()->route('login')->with('status', match (true) {
+            $user->awaitsStaffApproval()    => __('Email confirmed. Your university admin will now review your account; you can sign in once they approve it.'),
+            $user->awaitsMinistryApproval() => __("Email confirmed. The Ministry of Education will now check your organisation's documents; we will email you once your account is approved."),
+            default                         => __('Email confirmed. You can sign in now.'),
+        });
     }
 }
