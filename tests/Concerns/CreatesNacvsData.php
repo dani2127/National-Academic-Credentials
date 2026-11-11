@@ -38,6 +38,16 @@ trait CreatesNacvsData
         $user = User::factory()->create(['is_active' => true]);
         $user->assignRole($role);
 
+        // Employers in tests belong to an organisation the Ministry has approved
+        if ($role === 'employer') {
+            $user->employerProfile()->create([
+                'organization_name' => 'Test Employer PLC', 'organization_type' => 'company', 'tin' => '0000000002',
+                'contact_title' => 'HR', 'contact_phone' => '+251900000000',
+                'license_name' => 'license.pdf', 'license_mime' => 'application/pdf', 'license_data' => base64_encode('%PDF'),
+                'status' => \App\Models\EmployerProfile::STATUS_APPROVED, 'reviewed_at' => now(),
+            ]);
+        }
+
         if ($institution) {
             $user->institutions()->attach($institution->id);
         }

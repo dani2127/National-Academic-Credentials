@@ -257,6 +257,20 @@ class DemoDataSeeder extends Seeder
         );
         $employerUser->assignRole('employer');
 
+        // The demo organisation is already approved by the Ministry (EnsureEmployerApproved)
+        $employerUser->employerProfile()->firstOrCreate([], [
+            'organization_name' => 'Ethiopian Airlines Group',
+            'organization_type' => 'company',
+            'tin'               => '0000000001',
+            'contact_title'     => 'HR Manager',
+            'contact_phone'     => '+251911100020',
+            'license_name'      => 'demo-license.txt',
+            'license_mime'      => 'text/plain',
+            'license_data'      => base64_encode('Demo organisation: no real license.'),
+            'status'            => \App\Models\EmployerProfile::STATUS_APPROVED,
+            'reviewed_at'       => now(),
+        ]);
+
         // ============ SYSTEM SETTINGS ============
         $settings = [
             ['key' => 'system_name',          'value' => 'National Academic Credentials Verification System', 'group' => 'general'],

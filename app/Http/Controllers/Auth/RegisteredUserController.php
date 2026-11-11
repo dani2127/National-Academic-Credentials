@@ -54,8 +54,7 @@ class RegisteredUserController extends Controller
             ...$this->employerRules($request),
         ], [
             'institution_id.required' => __('Choose the university you work at.'),
-            'tin.regex' => __('The TIN is the 10-digit Taxpayer Identification Number on your tax registration.'),
-            'license.max' => __('The trade license file must be smaller than 2 MB.'),
+            ...EmployerProfile::messages(),
         ]);
 
         $user = DB::transaction(function () use ($data) {
@@ -72,17 +71,7 @@ class RegisteredUserController extends Controller
             }
 
             if ($data['role'] === 'employer') {
-                $license = $data['license'];
-                $user->employerProfile()->create([
-                    'organization_name' => $data['organization_name'],
-                    'organization_type' => $data['organization_type'],
-                    'tin'               => $data['tin'],
-                    'contact_title'     => $data['contact_title'],
-                    'contact_phone'     => $data['contact_phone'],
-                    'license_name'      => $license->getClientOriginalName(),
-                    'license_mime'      => $license->getMimeType(),
-                    'license_data'      => base64_encode($license->get()),
-                ]);
+                $user->employerProfile()->create(EmployerProfile::attributesFrom($data, $data['license']));
             }
 
             return $user;
@@ -112,13 +101,6 @@ class RegisteredUserController extends Controller
             return [];
         }
 
-        return [
-            'organization_name' => ['required', 'string', 'max:200'],
-            'organization_type' => ['required', Rule::in(array_keys(EmployerProfile::ORGANIZATION_TYPES))],
-            'tin'               => ['required', 'regex:/^\d{10}$/'],
-            'contact_title'     => ['required', 'string', 'max:120'],
-            'contact_phone'     => ['required', 'string', 'max:30', 'regex:/^\+?[0-9 ]{9,20}$/'],
-            'license'           => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:2048'],
-        ];
+        return EmployerProfile::rules();
     }
 }

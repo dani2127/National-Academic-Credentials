@@ -8,6 +8,7 @@ use App\Http\Controllers\ChatbotController;
 use App\Http\Controllers\Credential\CertificateDeliveryController;
 use App\Http\Controllers\Credential\ErrorReportStatusController;
 use App\Http\Controllers\Employer\EmployerController;
+use App\Http\Controllers\Employer\OrganisationController;
 use App\Http\Controllers\Employer\SubscriptionController;
 use App\Http\Controllers\Graduate\GraduateDashboardController;
 use App\Http\Controllers\HEI\ErrorReportController as HeiErrorReportController;
@@ -200,6 +201,15 @@ Route::middleware(['auth', 'role:graduate|super-admin'])
 
 // ── EMPLOYER ───────────────────────────────────────────────
 Route::middleware(['auth', 'role:employer|super-admin'])
+    ->prefix('employer')
+    ->name('employer.')
+    ->group(function () {
+        // The organisation behind the account; everything else waits for the Ministry's approval
+        Route::get('/organisation', [OrganisationController::class, 'show'])->name('organisation');
+        Route::post('/organisation', [OrganisationController::class, 'store'])->name('organisation.store');
+    });
+
+Route::middleware(['auth', 'role:employer|super-admin', 'employer.approved'])
     ->prefix('employer')
     ->name('employer.')
     ->group(function () {
