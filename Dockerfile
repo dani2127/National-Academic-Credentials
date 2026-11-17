@@ -69,7 +69,8 @@ EXPOSE 8000
 
 # `artisan serve` is PHP's built-in server: one request at a time unless told
 # otherwise, so a slow PDF or Chapa call would block every other visitor.
-# Run several workers. (A dedicated server such as FrankenPHP is the next step.)
+# Run several workers. `artisan serve` ignores this unless started with --no-reload
+# (see CMD below). (A dedicated server such as FrankenPHP is the next step.)
 ENV PHP_CLI_SERVER_WORKERS=4
 
 # On start: run migrations + seed data, start the background workers, then serve.
@@ -85,4 +86,4 @@ CMD mkdir -p storage/app/private storage/app/public storage/logs && php artisan 
     php artisan nacvs:reset-demo-passwords; \
     php artisan queue:work --tries=3 --sleep=3 >> storage/logs/queue.log 2>&1 & \
     php artisan schedule:work >> storage/logs/schedule.log 2>&1 & \
-    php artisan serve --host=0.0.0.0 --port=${PORT:-8000}
+    php artisan serve --host=0.0.0.0 --port=${PORT:-8000} --no-reload

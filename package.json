@@ -2,7 +2,8 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vite build",
+        "build": "node scripts/build-icons.mjs && vite build",
+        "icons": "node scripts/build-icons.mjs",
         "dev": "vite"
     },
     "devDependencies": {
