@@ -79,10 +79,18 @@ class EmployerController extends Controller
             return back()->with('error', __('nacvs.upgrade_required_for_bulk'));
         }
 
-        $request->validate(['file' => 'required|mimes:xlsx,xls|max:5120']);
+        // Both the contents and the file name must be Excel: the reader picks its format from the name
+        $request->validate(['file' => 'required|mimes:xlsx,xls|extensions:xlsx,xls|max:5120'], [
+            'file.mimes' => __('Upload an Excel file (.xlsx or .xls).'),
+            'file.extensions' => __('Upload an Excel file (.xlsx or .xls).'),
+        ]);
 
-        // Read and count rows before storing
-        $allRows = \Maatwebsite\Excel\Facades\Excel::toArray([], $request->file('file'));
+        // Read and count rows before storing. A damaged file gets a message, not an error page.
+        try {
+            $allRows = \Maatwebsite\Excel\Facades\Excel::toArray([], $request->file('file'));
+        } catch (\Throwable $e) {
+            return back()->withErrors(['file' => __('We could not read that file. Open it in Excel, save it as .xlsx and try again.')]);
+        }
         // Data rows only: skip the header and fully blank rows (same rule as the bulk job)
         $rowCount = collect(array_slice($allRows[0] ?? [], 1))
             ->filter(fn ($row) => array_filter($row, fn ($cell) => $cell !== null && trim((string) $cell) !== ''))

@@ -62,6 +62,24 @@ class BulkVerificationTest extends TestCase
             ->assertDownload('upload_results.xlsx');
     }
 
+    public function test_a_wrongly_named_or_damaged_file_gets_a_message_not_a_crash(): void
+    {
+        $employer = $this->makeUser('employer');
+        $subscription = $this->makeSubscription($employer, ['plan_type' => 'premium', 'monthly_quota' => 100]);
+        $spreadsheet = Excel::raw(new BulkVerificationResultExport([['ETH-1']], ['Certificate Number']), \Maatwebsite\Excel\Excel::XLSX);
+
+        // A real spreadsheet saved with the wrong ending, and a file that only claims to be Excel
+        foreach ([
+            \Illuminate\Http\UploadedFile::fake()->createWithContent('list.pdf', $spreadsheet),
+            \Illuminate\Http\UploadedFile::fake()->createWithContent('broken.xlsx', substr($spreadsheet, 0, 200)),
+        ] as $file) {
+            $this->actingAs($employer)->post(route('employer.verify.bulk'), ['file' => $file])->assertSessionHasErrors('file');
+        }
+
+        $this->assertSame(0, $subscription->fresh()->quota_used);
+        $this->assertSame(0, BulkVerification::count());
+    }
+
     public function test_a_bulk_upload_cannot_go_over_the_quota(): void
     {
         $employer = $this->makeUser('employer');
