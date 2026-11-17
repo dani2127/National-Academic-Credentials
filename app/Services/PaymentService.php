@@ -160,10 +160,8 @@ class PaymentService
     public function getPendingPayments()
     {
         return SubscriptionPayment::with(['subscription.user', 'subscription.plan'])
-            ->where('status', SubscriptionPayment::STATUS_PENDING)
             // Every manual method uploads proof for the Ministry to check, not just bank transfer
-            ->whereIn('payment_method', SubscriptionPayment::MANUAL_METHODS)
-            ->whereNotNull('payment_proof_path')
+            ->awaitingVerification()
             ->orderBy('created_at', 'desc')
             ->paginate(20);
     }

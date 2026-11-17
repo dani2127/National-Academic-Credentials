@@ -6,6 +6,7 @@ use App\Models\ChatbotEscalation;
 use App\Models\EmployerProfile;
 use App\Models\FraudFlag;
 use App\Models\Graduate;
+use App\Models\SubscriptionPayment;
 use App\Models\User;
 
 /**
@@ -23,6 +24,8 @@ class NavigationMenu
         'ministry_pending' => ['warning text-dark', [[Graduate::class, 'vpApproved']]],
         // Matches the Fraud page: open fraud flags + open fraud reports from the chat assistant
         'open_fraud'       => ['danger', [[FraudFlag::class, 'open'], [ChatbotEscalation::class, 'fraudReports', 'open']]],
+        // Matches the Payments page: receipts waiting for the Ministry to check
+        'pending_payments'  => ['warning text-dark', [[SubscriptionPayment::class, 'awaitingVerification']]],
         // Matches the Employer Requests page
         'employer_requests' => ['warning text-dark', [[EmployerProfile::class, 'awaitingReview']]],
     ];

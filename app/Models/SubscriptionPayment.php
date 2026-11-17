@@ -78,6 +78,18 @@ class SubscriptionPayment extends Model
     /**
      * Scope to get pending payments.
      */
+    /**
+     * Manual payments (bank transfer, Telebirr, CBE Birr, M-Pesa) whose receipt the employer
+     * has uploaded and the Ministry has not decided yet. Same rule as the Payments page
+     * (PaymentService::getPendingPayments) and the Payments menu badge.
+     */
+    public function scopeAwaitingVerification($query)
+    {
+        return $query->where('status', self::STATUS_PENDING)
+            ->whereIn('payment_method', self::MANUAL_METHODS)
+            ->whereNotNull('payment_proof_path');
+    }
+
     public function scopePending($query)
     {
         return $query->where('status', self::STATUS_PENDING);

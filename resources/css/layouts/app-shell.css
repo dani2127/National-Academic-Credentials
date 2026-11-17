@@ -475,6 +475,24 @@ body { margin: 0; }
     background: var(--nacvs-chrome-active);
 }
 .mobile-bottom-nav .nav-item:focus-visible { outline-color: var(--nacvs-gold); }
+/* Waiting counts on the bottom bar (same numbers as the side menu badges) */
+.mobile-bottom-nav .nav-item { position: relative; }
+.mobile-bottom-nav .nav-count {
+    position: absolute;
+    top: 1px; left: calc(50% + 6px);
+    min-width: 18px; height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    font-size: 11px; font-weight: 700; line-height: 18px;
+}
+.mobile-bottom-nav .nav-dot {
+    position: absolute;
+    top: 5px; left: calc(50% + 8px);
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--bs-warning);
+    border: 2px solid var(--nacvs-chrome);
+}
 
 /* ── PAGE PATTERNS ───────────────────────── */
 
