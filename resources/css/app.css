@@ -19,7 +19,8 @@
 @import '@fontsource/noto-sans-ethiopic/ethiopic-700.css';
 
 @import 'bootstrap/dist/css/bootstrap.min.css';
-@import '@phosphor-icons/web/duotone';
+/* Only the icons NACVS uses (scripts/build-icons.mjs); the full set is ~230 KB */
+@import './vendor/phosphor-icons.css';
 
 /* Design tokens + Bootstrap theming: must come after Bootstrap */
 @import './tokens.css';
