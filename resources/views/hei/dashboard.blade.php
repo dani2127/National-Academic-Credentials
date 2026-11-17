@@ -59,7 +59,7 @@
         <div class="table-responsive">
             <table class="table table-sm table-hover table-stack mb-0">
                 <thead>
-                    <tr><th>{{ __('Graduate') }}</th><th>{{ __('Program') }}</th><th>{{ __('Waiting') }}</th><th></th></tr>
+                    <tr><th>{{ __('Graduate') }}</th><th>{{ __('Program') }}</th><th>{{ __('Waiting') }}</th><th><span class="visually-hidden">{{ __('Action') }}</span></th></tr>
                 </thead>
                 <tbody>
                     @foreach($awaiting as $g)
