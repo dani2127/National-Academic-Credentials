@@ -30,6 +30,9 @@ class SubscriptionPayment extends Model
     const PURPOSE_RENEW   = 'renew';
     const PURPOSE_UPGRADE = 'upgrade';
 
+    /** The receipt file is large; never send it along with the payment. */
+    protected $hidden = ['payment_proof_data'];
+
     protected $fillable = [
         'employer_subscription_id',
         'amount',
@@ -40,6 +43,8 @@ class SubscriptionPayment extends Model
         'status',
         'transaction_id',
         'payment_proof_path',
+        'payment_proof_mime',
+        'payment_proof_data',
         'gateway_response',
         'paid_at',
         'verified_at',

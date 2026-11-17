@@ -24,12 +24,12 @@ class PaymentService
         UploadedFile $proofFile,
         array $paymentDetails
     ): void {
-        // Store payment proof on the private local disk (storage/app/private)
-        $path = $proofFile->store('payment-proofs', 'local');
-
-        // Update payment record
+        // Kept in the database: the free host wipes uploaded files on every restart.
+        // payment_proof_path keeps the original name (the Ministry list filters on it).
         $payment->update([
-            'payment_proof_path' => $path,
+            'payment_proof_path' => $proofFile->getClientOriginalName(),
+            'payment_proof_mime' => $proofFile->getMimeType(),
+            'payment_proof_data' => base64_encode($proofFile->get()),
             'transaction_id' => $paymentDetails['transaction_id'] ?? $payment->transaction_id,
             'paid_at' => now(),
             'notes' => $paymentDetails['notes'] ?? null,
@@ -129,6 +129,22 @@ class PaymentService
      */
     public function downloadPaymentProof(SubscriptionPayment $payment)
     {
+        $payment->makeVisible('payment_proof_data');
+
+        if ($payment->payment_proof_data) {
+            // Only a safe name and type: both come from the uploader
+            $mime = in_array($payment->payment_proof_mime, ['application/pdf', 'image/jpeg', 'image/png'], true)
+                ? $payment->payment_proof_mime : 'application/octet-stream';
+            $name = preg_replace('/[^A-Za-z0-9._-]/', '_', $payment->payment_proof_path ?: 'receipt');
+
+            return response(base64_decode($payment->payment_proof_data), 200, [
+                'Content-Type'           => $mime,
+                'Content-Disposition'    => 'attachment; filename="'.$name.'"',
+                'X-Content-Type-Options' => 'nosniff',
+            ]);
+        }
+
+        // Receipts uploaded before they were kept in the database
         $path = $this->getPaymentProofPath($payment);
 
         if (!$path) {

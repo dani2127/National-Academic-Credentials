@@ -84,23 +84,24 @@ class ProcessBulkVerification implements ShouldQueue
             $resultRows[] = array_values($rowData);
         }
 
-        // Export result file
-        $resultPath = "bulk-results/{$this->record->id}.xlsx";
-        Excel::store(
+        // The results spreadsheet is kept in the database: the free host wipes files on restart
+        $spreadsheet = Excel::raw(
             new BulkVerificationResultExport($resultRows, array_merge($headers, ['Result'])),
-            $resultPath
+            \Maatwebsite\Excel\Excel::XLSX
         );
 
-        // Update record with completion status
         $this->record->update([
             'status'            => 'completed',
             'found_count'       => $found,
             'not_found_count'   => $notFound,
             'total_records'     => $found + $notFound,
-            'result_file_path'  => $resultPath,
+            'result_file_path'  => "bulk-results/{$this->record->id}.xlsx",
+            'result_data'       => base64_encode($spreadsheet),
         ]);
 
-        // Record subscription usage if applicable
+        Storage::disk('local')->delete($this->record->file_path);
+
+        // The quota was reserved at upload for every data row; only log the usage here
         if ($this->record->subscription_id) {
             $subscriptionService->recordBulkVerificationUsage(
                 $this->record->subscription,
@@ -116,5 +117,10 @@ class ProcessBulkVerification implements ShouldQueue
             'status'        => 'failed',
             'error_message' => $e->getMessage(),
         ]);
+
+        // Give back the quota reserved at upload: nothing was checked
+        if ($this->record->subscription_id) {
+            app(SubscriptionService::class)->releaseQuota($this->record->subscription, (int) $this->record->total_records);
+        }
     }
 }

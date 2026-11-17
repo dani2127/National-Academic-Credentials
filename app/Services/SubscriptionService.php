@@ -157,6 +157,15 @@ class SubscriptionService
         return $updated > 0;
     }
 
+    /** Give back quota that was reserved but not used (e.g. a bulk upload that failed). */
+    public function releaseQuota(EmployerSubscription $subscription, int $amount): void
+    {
+        if ($amount > 0) {
+            EmployerSubscription::whereKey($subscription->id)
+                ->update(['quota_used' => DB::raw('CASE WHEN quota_used > '.$amount.' THEN quota_used - '.$amount.' ELSE 0 END')]);
+        }
+    }
+
     /**
      * Reset the quota of every active subscription whose monthly period has rolled over.
      * Run daily by the scheduler (subscriptions:reset-quotas).
@@ -397,10 +406,7 @@ class SubscriptionService
         int $bulkVerificationId,
         int $recordCount
     ): void {
-        // Increment quota
-        $subscription->incrementQuota($recordCount);
-
-        // Log usage
+        // Quota was already reserved atomically at upload (consumeQuota); only log it here
         SubscriptionUsageLog::logBulkVerification(
             $subscription->id,
             $bulkVerificationId,

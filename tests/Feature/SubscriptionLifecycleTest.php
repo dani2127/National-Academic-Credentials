@@ -187,10 +187,16 @@ class SubscriptionLifecycleTest extends TestCase
         ])->assertSessionHas('success');
 
         $payment->refresh();
-        \Illuminate\Support\Facades\Storage::disk('local')->assertExists($payment->payment_proof_path);
+        $this->assertSame('receipt.jpg', $payment->payment_proof_path);
+        $this->assertNotEmpty($payment->makeVisible('payment_proof_data')->payment_proof_data, 'the receipt is kept in the database');
+        $this->assertSame([], \Illuminate\Support\Facades\Storage::disk('local')->allFiles(), 'nothing on disk to lose on restart');
 
         $this->actingAs($employer)->get(route('employer.subscriptions.payment', $payment))
             ->assertOk()
             ->assertSee(__('nacvs.waiting_ministry_verification'));
+
+        // The Ministry can open the receipt (it survives a server restart)
+        $this->actingAs($this->makeUser('ministry-admin'))->get(route('ministry.payments.download-proof', $payment))
+            ->assertOk()->assertHeader('Content-Type', 'image/jpeg');
     }
 }

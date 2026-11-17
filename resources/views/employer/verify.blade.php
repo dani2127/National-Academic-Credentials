@@ -13,19 +13,34 @@
         <div class="nacvs-card mb-4">
             <div class="card-header"><i class="ph-duotone ph-magnifying-glass me-2 text-primary" aria-hidden="true"></i>Single Certificate Lookup</div>
             <div class="card-body p-4">
+                {{-- Same fields as the public Verify page (VerificationController::search); each lookup uses one check from the plan --}}
                 <form method="POST" action="{{ route('public.verify.search') }}">
                     @csrf
+                    <input type="hidden" name="verifier_name" value="{{ auth()->user()->employerProfile?->organization_name }}">
                     <div class="mb-3">
-                        <label for="field-certificate-number" class="form-label fw-semibold">Certificate Number or Fayda National ID</label>
+                        <label for="search_type" class="form-label fw-semibold">{{ __('Search by') }}</label>
+                        <select id="search_type" name="search_type" class="form-select">
+                            <option value="certificate_number" @selected(old('search_type') !== 'fayda_id')>{{ __('Certificate Number') }}</option>
+                            @if(auth()->user()->canLookupByFayda())
+                                <option value="fayda_id" @selected(old('search_type') === 'fayda_id')>{{ __('Fayda National ID') }}</option>
+                            @endif
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="search_query" class="form-label fw-semibold">{{ __('Certificate number or Fayda ID') }}</label>
                         <div class="input-group input-group-lg">
                             <span class="input-group-text bg-white"><i class="ph-duotone ph-barcode text-primary" aria-hidden="true"></i></span>
-                            <input id="field-certificate-number" type="text" name="certificate_number" class="form-control"
-                                placeholder="e.g. ETH-2024-AAU-000123" required>
+                            <input id="search_query" type="text" name="search_query" value="{{ old('search_query') }}" minlength="3" maxlength="100"
+                                class="form-control @error('search_query') is-invalid @enderror" placeholder="ETH-2024-AAU-000123" required>
                             <button type="submit" class="btn btn-primary px-4">
-                                <i class="ph-duotone ph-magnifying-glass me-1" aria-hidden="true"></i>Verify
+                                <i class="ph-duotone ph-magnifying-glass me-1" aria-hidden="true"></i>{{ __('Verify') }}
                             </button>
                         </div>
+                        <div class="form-text">{{ __('Each lookup uses one verification from your plan.') }}</div>
                     </div>
+                    @if($errors->has('search_query') || $errors->has('search_type'))
+                        <div class="alert alert-danger">{{ $errors->first('search_query') ?: $errors->first('search_type') }}</div>
+                    @endif
                     @if(session('error'))
                         <div class="alert alert-danger">{{ session('error') }}</div>
                     @endif
@@ -36,13 +51,14 @@
         <div class="nacvs-card">
             <div class="card-header"><i class="ph-duotone ph-file-xls me-2 text-success" aria-hidden="true"></i>Bulk Verification (Excel Upload)</div>
             <div class="card-body p-4">
-                <p class="text-muted mb-3">Upload an Excel file with certificate numbers in column A. Results will be emailed to you.</p>
+                <p class="text-muted mb-3">{{ __('Upload an Excel file with a header row, then one certificate number per row in a column named "Certificate Number" (or a "Fayda ID" column). Results appear under Bulk History within a minute or two.') }}</p>
                 <form method="POST" action="{{ route('employer.verify.bulk') }}" enctype="multipart/form-data">
                     @csrf
                     <div class="mb-3">
-                        <label for="field-file" class="form-label fw-semibold">Excel / CSV File</label>
-                        <input id="field-file" type="file" name="file" class="form-control" accept=".xlsx,.xls,.csv" required>
-                        <div class="form-text">Max 500 rows, max 5MB. Column A = Certificate Numbers.</div>
+                        <label for="field-file" class="form-label fw-semibold">{{ __('Excel file') }}</label>
+                        <input id="field-file" type="file" name="file" class="form-control @error('file') is-invalid @enderror" accept=".xlsx,.xls" required>
+                        <div class="form-text">{{ __('Up to :max rows and 5 MB. Each row uses one verification from your plan.', ['max' => app(\App\Services\SystemSettings::class)->int('max_bulk_records')]) }}</div>
+                        @error('file')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                     </div>
                     <button type="submit" class="btn btn-success w-100">
                         <i class="ph-duotone ph-cloud-arrow-up me-2" aria-hidden="true"></i>Upload &amp; Process

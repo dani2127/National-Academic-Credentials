@@ -11,7 +11,9 @@ Artisan::command('inspire', function () {
 // Employer subscriptions: turn off expired ones, and remind 7 days and 1 day before expiry.
 // Runs while `php artisan schedule:work` (or a cron calling schedule:run) is active.
 Schedule::command('subscriptions:expire')->hourly()->withoutOverlapping();
-Schedule::command('subscriptions:reset-quotas')->dailyAt('00:05');
+// Hourly, not once at midnight: the free host sleeps when idle and would miss a fixed time.
+// Safe to repeat: only quotas whose month has passed are reset.
+Schedule::command('subscriptions:reset-quotas')->hourly()->withoutOverlapping();
 Schedule::command('subscriptions:remind --days=7')->dailyAt('08:00');
 Schedule::command('subscriptions:remind --days=1')->dailyAt('08:00');
 

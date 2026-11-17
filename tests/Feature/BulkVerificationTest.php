@@ -32,32 +32,27 @@ class BulkVerificationTest extends TestCase
         $this->makeGraduate($hei, ['status' => Graduate::STATUS_REVOKED, 'certificate_number' => 'ETH-2025-TU-000002']);
 
         $employer = $this->makeUser('employer');
-        $subscription = $this->makeSubscription($employer, ['plan_type' => 'premium', 'monthly_quota' => 100]);
+        $subscription = $this->makeSubscription($employer, ['plan_type' => 'premium', 'monthly_quota' => 100]);   // Premium includes bulk
 
         // Header spelled differently, a short row, an extra-long row and a blank row
-        Excel::store(new BulkVerificationResultExport([
+        $spreadsheet = Excel::raw(new BulkVerificationResultExport([
             ['ETH-2025-TU-000001', 'Applicant A'],
             ['ETH-2025-TU-000002'],
             ['ETH-0000-XX-000000', 'Applicant C', 'unexpected extra cell'],
             [null, null],
-        ], ['Certificate Number', 'Name']), 'bulk-uploads/upload.xlsx', 'local');
+        ], ['Certificate Number', 'Name']), \Maatwebsite\Excel\Excel::XLSX);
 
-        $record = BulkVerification::create([
-            'user_id' => $employer->id,
-            'file_path' => 'bulk-uploads/upload.xlsx',
-            'original_filename' => 'upload.xlsx',
-            'status' => 'processing',
-            'total_records' => 3,
-            'subscription_id' => $subscription->id,
-        ]);
+        // Uploaded through the page; the queue runs the job straight away in tests
+        $this->actingAs($employer)->post(route('employer.verify.bulk'), [
+            'file' => \Illuminate\Http\UploadedFile::fake()->createWithContent('upload.xlsx', $spreadsheet),
+        ])->assertSessionHas('success');
 
-        ProcessBulkVerification::dispatchSync($record);
-
-        $record->refresh();
+        $record = BulkVerification::firstOrFail();
         $this->assertSame('completed', $record->status);
         $this->assertSame(1, $record->found_count);
         $this->assertSame(2, $record->not_found_count);
-        Storage::disk('local')->assertExists($record->result_file_path);
+        $this->assertNotEmpty($record->makeVisible('result_data')->result_data, 'results are kept in the database');
+        Storage::disk('local')->assertMissing($record->file_path);   // the upload is cleaned up
         $this->assertSame(3, $subscription->fresh()->quota_used, 'the blank row is not charged');
         $this->assertSame(3, Verification::where('verified_by', $employer->id)->where('search_type', 'bulk')->count());
 
@@ -65,6 +60,53 @@ class BulkVerificationTest extends TestCase
             ->get(route('employer.verify.download', $record))
             ->assertOk()
             ->assertDownload('upload_results.xlsx');
+    }
+
+    public function test_a_wrongly_named_or_damaged_file_gets_a_message_not_a_crash(): void
+    {
+        $employer = $this->makeUser('employer');
+        $subscription = $this->makeSubscription($employer, ['plan_type' => 'premium', 'monthly_quota' => 100]);
+        $spreadsheet = Excel::raw(new BulkVerificationResultExport([['ETH-1']], ['Certificate Number']), \Maatwebsite\Excel\Excel::XLSX);
+
+        // A real spreadsheet saved with the wrong ending, and a file that only claims to be Excel
+        foreach ([
+            \Illuminate\Http\UploadedFile::fake()->createWithContent('list.pdf', $spreadsheet),
+            \Illuminate\Http\UploadedFile::fake()->createWithContent('broken.xlsx', substr($spreadsheet, 0, 200)),
+        ] as $file) {
+            $this->actingAs($employer)->post(route('employer.verify.bulk'), ['file' => $file])->assertSessionHasErrors('file');
+        }
+
+        $this->assertSame(0, $subscription->fresh()->quota_used);
+        $this->assertSame(0, BulkVerification::count());
+    }
+
+    public function test_a_bulk_upload_cannot_go_over_the_quota(): void
+    {
+        $employer = $this->makeUser('employer');
+        $subscription = $this->makeSubscription($employer, ['plan_type' => 'premium', 'monthly_quota' => 100, 'quota_used' => 99]);
+
+        $spreadsheet = Excel::raw(new BulkVerificationResultExport([['ETH-1'], ['ETH-2']], ['Certificate Number']), \Maatwebsite\Excel\Excel::XLSX);
+        $this->actingAs($employer)->post(route('employer.verify.bulk'), [
+            'file' => \Illuminate\Http\UploadedFile::fake()->createWithContent('upload.xlsx', $spreadsheet),
+        ])->assertSessionHas('error');
+
+        $this->assertSame(99, $subscription->fresh()->quota_used);
+        $this->assertSame(0, BulkVerification::count());
+    }
+
+    public function test_a_failed_bulk_job_gives_the_quota_back(): void
+    {
+        $employer = $this->makeUser('employer');
+        $subscription = $this->makeSubscription($employer, ['quota_used' => 10]);
+        $record = BulkVerification::create([
+            'user_id' => $employer->id, 'file_path' => 'bulk-uploads/missing.xlsx', 'original_filename' => 'x.xlsx',
+            'status' => 'processing', 'total_records' => 4, 'subscription_id' => $subscription->id,
+        ]);
+
+        (new ProcessBulkVerification($record))->failed(new \RuntimeException('file gone'));
+
+        $this->assertSame('failed', $record->fresh()->status);
+        $this->assertSame(6, $subscription->fresh()->quota_used);
     }
 
     public function test_employer_dashboard_counts_their_own_checks(): void

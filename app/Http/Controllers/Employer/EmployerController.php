@@ -79,10 +79,18 @@ class EmployerController extends Controller
             return back()->with('error', __('nacvs.upgrade_required_for_bulk'));
         }
 
-        $request->validate(['file' => 'required|mimes:xlsx,xls|max:5120']);
+        // Both the contents and the file name must be Excel: the reader picks its format from the name
+        $request->validate(['file' => 'required|mimes:xlsx,xls|extensions:xlsx,xls|max:5120'], [
+            'file.mimes' => __('Upload an Excel file (.xlsx or .xls).'),
+            'file.extensions' => __('Upload an Excel file (.xlsx or .xls).'),
+        ]);
 
-        // Read and count rows before storing
-        $allRows = \Maatwebsite\Excel\Facades\Excel::toArray([], $request->file('file'));
+        // Read and count rows before storing. A damaged file gets a message, not an error page.
+        try {
+            $allRows = \Maatwebsite\Excel\Facades\Excel::toArray([], $request->file('file'));
+        } catch (\Throwable $e) {
+            return back()->withErrors(['file' => __('We could not read that file. Open it in Excel, save it as .xlsx and try again.')]);
+        }
         // Data rows only: skip the header and fully blank rows (same rule as the bulk job)
         $rowCount = collect(array_slice($allRows[0] ?? [], 1))
             ->filter(fn ($row) => array_filter($row, fn ($cell) => $cell !== null && trim((string) $cell) !== ''))
@@ -94,8 +102,13 @@ class EmployerController extends Controller
             return back()->withErrors(['file' => __('Bulk file exceeds the :max row limit.', ['max' => $maxRows])]);
         }
 
-        // Check if user has enough quota
-        if ($subscription->remaining_quota < $rowCount) {
+        if ($rowCount === 0) {
+            return back()->withErrors(['file' => __('The file has no rows to check. Put certificate numbers in column A under a header row.')]);
+        }
+
+        // Reserve the quota for every row now, atomically, so two uploads at once can't
+        // both slip under the limit (the job only logs the usage)
+        if (!$this->subscriptionService->consumeQuota($subscription, $rowCount)) {
             return back()->with('error', __('nacvs.insufficient_quota', [
                 'needed' => $rowCount,
                 'available' => $subscription->remaining_quota
@@ -130,6 +143,17 @@ class EmployerController extends Controller
         abort_if($bulkVerification->user_id !== auth()->id(), 403, 'Unauthorized');
         abort_if($bulkVerification->status !== 'completed', 404, 'Results not ready');
         abort_if(!$bulkVerification->result_file_path, 404, 'Result file not found');
+
+        $name = pathinfo($bulkVerification->original_filename, PATHINFO_FILENAME) . '_results.xlsx';
+        $bulkVerification->makeVisible('result_data');
+        if ($bulkVerification->result_data) {
+            return response(base64_decode($bulkVerification->result_data), 200, [
+                'Content-Type'        => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'Content-Disposition' => 'attachment; filename="'.preg_replace('/[^A-Za-z0-9._-]/', '_', $name).'"',
+            ]);
+        }
+
+        // Results made before they were kept in the database
 
         // Excel::store writes to the default (local) disk, which lives in storage/app/private
         abort_unless(Storage::disk('local')->exists($bulkVerification->result_file_path), 404, 'Result file does not exist');

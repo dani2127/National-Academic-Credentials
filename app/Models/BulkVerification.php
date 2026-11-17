@@ -10,9 +10,12 @@ class BulkVerification extends Model
     protected $fillable = [
         'user_id', 'file_path', 'original_filename',
         'total_records', 'found_count', 'not_found_count',
-        'status', 'result_file_path', 'error_message',
+        'status', 'result_file_path', 'result_data', 'error_message',
         'subscription_id',
     ];
+
+    /** The results spreadsheet is large; never send it along with the record. */
+    protected $hidden = ['result_data'];
 
     public function user(): BelongsTo
     {
