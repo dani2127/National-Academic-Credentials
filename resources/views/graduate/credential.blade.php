@@ -45,43 +45,43 @@
                     <h5 class="mb-0"><i class="ph-duotone ph-file-text me-2" aria-hidden="true"></i>{{ __('Credential Details') }}</h5>
                 </div>
                 <div class="card-body">
-                    <table class="table table-borderless">
+                    <table class="table table-borderless table-pairs">
                         <tbody>
                             <tr>
-                                <th style="width: 180px;">{{ __('Full Name') }}:</th>
+                                <th scope="row">{{ __('Full Name') }}:</th>
                                 <td>{{ $graduate->full_name }}</td>
                             </tr>
                             <tr>
-                                <th>{{ __('Institution') }}:</th>
+                                <th scope="row">{{ __('Institution') }}:</th>
                                 <td>{{ $graduate->institution->name }}</td>
                             </tr>
                             <tr>
-                                <th>{{ __('Degree Type') }}:</th>
+                                <th scope="row">{{ __('Degree Type') }}:</th>
                                 <td><span class="badge bg-secondary">{{ $graduate->degree_type }}</span></td>
                             </tr>
                             <tr>
-                                <th>{{ __('Program Name') }}:</th>
+                                <th scope="row">{{ __('Program Name') }}:</th>
                                 <td>{{ $graduate->program_name }}</td>
                             </tr>
                             <tr>
-                                <th>{{ __('Field of Study') }}:</th>
+                                <th scope="row">{{ __('Field of Study') }}:</th>
                                 <td>{{ $graduate->field_of_study }}</td>
                             </tr>
                             <tr>
-                                <th>{{ __('Graduation Year') }}:</th>
+                                <th scope="row">{{ __('Graduation Year') }}:</th>
                                 <td>{{ $graduate->graduation_year }}</td>
                             </tr>
                             <tr>
-                                <th>{{ __('Graduation Date') }}:</th>
+                                <th scope="row">{{ __('Graduation Date') }}:</th>
                                 <td>{{ $graduate->graduation_date?->format('F d, Y') ?? '—' }}</td>
                             </tr>
                             <tr>
-                                <th>{{ __('CGPA') }}:</th>
+                                <th scope="row">{{ __('CGPA') }}:</th>
                                 <td>{{ number_format($graduate->cgpa, 2) }}</td>
                             </tr>
                             @if($graduate->certificate_number)
                                 <tr>
-                                    <th>{{ __('Certificate Number') }}:</th>
+                                    <th scope="row">{{ __('Certificate Number') }}:</th>
                                     <td><code class="fs-6">{{ $graduate->certificate_number }}</code></td>
                                 </tr>
                             @endif

@@ -19,49 +19,49 @@
                 <h5 class="mb-0"><i class="ph-duotone ph-warning me-2" aria-hidden="true"></i>{{ __('Error Report Details') }}</h5>
             </div>
             <div class="card-body">
-                <table class="table table-borderless">
+                <table class="table table-borderless table-pairs">
                     <tbody>
                         <tr>
-                            <th style="width: 200px;">{{ __('Graduate Name') }}:</th>
+                            <th scope="row">{{ __('Graduate Name') }}:</th>
                             <td>{{ $errorReport->graduate->full_name }}</td>
                         </tr>
                         <tr>
-                            <th>{{ __('Field') }}:</th>
+                            <th scope="row">{{ __('Field') }}:</th>
                             <td><span class="badge bg-secondary">{{ $errorReport->field_label }}</span></td>
                         </tr>
                         <tr>
-                            <th>{{ __('Description') }}:</th>
+                            <th scope="row">{{ __('Description') }}:</th>
                             <td>{{ $errorReport->description }}</td>
                         </tr>
                         <tr>
-                            <th>{{ __('Expected Value') }}:</th>
+                            <th scope="row">{{ __('Expected Value') }}:</th>
                             <td><code>{{ $errorReport->expected_value }}</code></td>
                         </tr>
                         <tr>
-                            <th>{{ __('Status') }}:</th>
+                            <th scope="row">{{ __('Status') }}:</th>
                             <td>
                                 <x-status-badge :for="$errorReport" class="fs-6" />
                             </td>
                         </tr>
                         <tr>
-                            <th>{{ __('Reported By') }}:</th>
+                            <th scope="row">{{ __('Reported By') }}:</th>
                             <td>{{ $errorReport->reportedBy->name ?? __('Unknown') }}</td>
                         </tr>
                         <tr>
-                            <th>{{ __('Submitted At') }}:</th>
+                            <th scope="row">{{ __('Submitted At') }}:</th>
                             <td>{{ $errorReport->created_at->format('F d, Y H:i') }}</td>
                         </tr>
                         @if($errorReport->resolved_by)
                             <tr>
-                                <th>{{ __('Resolved By') }}:</th>
+                                <th scope="row">{{ __('Resolved By') }}:</th>
                                 <td>{{ $errorReport->resolvedBy->name ?? __('Unknown') }}</td>
                             </tr>
                             <tr>
-                                <th>{{ __('Resolved At') }}:</th>
+                                <th scope="row">{{ __('Resolved At') }}:</th>
                                 <td>{{ $errorReport->resolved_at?->format('F d, Y H:i') }}</td>
                             </tr>
                             <tr>
-                                <th>{{ __('Resolution Note') }}:</th>
+                                <th scope="row">{{ __('Resolution Note') }}:</th>
                                 <td>{{ $errorReport->resolution_note }}</td>
                             </tr>
                         @endif

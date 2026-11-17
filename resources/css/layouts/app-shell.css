@@ -414,6 +414,39 @@ body { margin: 0; }
     .table-stack td .d-flex { justify-content: flex-end; }
     /* Wide-table wrappers don't need to scroll once rows are stacked */
     .table-responsive:has(> .table-stack) { overflow-x: visible; }
+
+    /* Label / value tables (credential details, error reports): label above its value,
+       instead of a fixed-width label column squeezing the value */
+    .table-pairs,
+    .table-pairs tbody,
+    .table-pairs tr,
+    .table-pairs th,
+    .table-pairs td { display: block; width: auto; }
+    .table-pairs tr { padding: 8px 0; border-bottom: 1px solid var(--nacvs-border-subtle); }
+    .table-pairs tr:last-child { border-bottom: none; }
+    .table-pairs th,
+    .table-pairs td { padding: 0; }
+    .table-pairs th {
+        font-size: var(--nacvs-fs-2xs);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        color: var(--nacvs-text-muted);
+    }
+    .table-pairs td { overflow-wrap: anywhere; }
+}
+
+/* Label column of label / value tables on wider screens */
+.table-pairs th { width: 12rem; white-space: nowrap; }
+
+/* Comparison table that scrolls sideways: the first column stays in view */
+.table-scroll:focus-visible { outline: 3px solid var(--bs-primary); outline-offset: 2px; }
+.table-compare th[scope="row"],
+.table-compare thead th:first-child {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background: var(--nacvs-surface);
 }
 
 /* ── STATUS BADGES ───────────────────────── */

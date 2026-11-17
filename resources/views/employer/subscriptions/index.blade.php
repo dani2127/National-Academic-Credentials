@@ -121,80 +121,81 @@
 <!-- Feature Comparison Table -->
 <div class="row mt-5">
     <div class="col-12">
-        <h4 class="mb-3">{{ __('nacvs.plan_comparison') }}</h4>
-        <div class="table-responsive">
-            <table class="table table-bordered">
+        <h4 class="mb-3" id="plan-comparison-title">{{ __('nacvs.plan_comparison') }}</h4>
+        {{-- Scrolls sideways on narrow phones; focusable and named so keyboard and screen reader users can scroll it --}}
+        <div class="table-responsive table-scroll" tabindex="0" role="region" aria-labelledby="plan-comparison-title">
+            <table class="table table-bordered table-compare mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th>{{ __('nacvs.feature') }}</th>
+                        <th scope="col">{{ __('nacvs.feature') }}</th>
                         @foreach($plans as $plan)
-                        <th class="text-center">{{ $plan->name }}</th>
+                        <th scope="col" class="text-center">{{ $plan->name }}</th>
                         @endforeach
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <td><strong>{{ __('nacvs.monthly_verifications') }}</strong></td>
+                        <th scope="row">{{ __('nacvs.monthly_verifications') }}</th>
                         @foreach($plans as $plan)
                         <td class="text-center">{{ $plan->monthly_quota }}</td>
                         @endforeach
                     </tr>
                     <tr>
-                        <td><strong>{{ __('nacvs.bulk_verification') }}</strong></td>
+                        <th scope="row">{{ __('nacvs.bulk_verification') }}</th>
                         @foreach($plans as $plan)
                         <td class="text-center">
                             @if($plan->bulk_verification)
-                            <i class="ph-duotone ph-check-circle text-success" aria-hidden="true"></i>
+                            <i class="ph-duotone ph-check-circle text-success" aria-hidden="true"></i><span class="visually-hidden">{{ __('Included') }}</span>
                             @else
-                            <i class="ph-duotone ph-x-circle text-muted" aria-hidden="true"></i>
+                            <i class="ph-duotone ph-x-circle text-muted" aria-hidden="true"></i><span class="visually-hidden">{{ __('Not included') }}</span>
                             @endif
                         </td>
                         @endforeach
                     </tr>
                     <tr>
-                        <td><strong>{{ __('nacvs.api_access') }}</strong></td>
+                        <th scope="row">{{ __('nacvs.api_access') }}</th>
                         @foreach($plans as $plan)
                         <td class="text-center">
                             @if($plan->api_access)
-                            <i class="ph-duotone ph-check-circle text-success" aria-hidden="true"></i>
+                            <i class="ph-duotone ph-check-circle text-success" aria-hidden="true"></i><span class="visually-hidden">{{ __('Included') }}</span>
                             @else
-                            <i class="ph-duotone ph-x-circle text-muted" aria-hidden="true"></i>
+                            <i class="ph-duotone ph-x-circle text-muted" aria-hidden="true"></i><span class="visually-hidden">{{ __('Not included') }}</span>
                             @endif
                         </td>
                         @endforeach
                     </tr>
                     <tr>
-                        <td><strong>{{ __('nacvs.detailed_reports') }}</strong></td>
+                        <th scope="row">{{ __('nacvs.detailed_reports') }}</th>
                         @foreach($plans as $plan)
                         <td class="text-center">
                             @if($plan->detailed_reports)
-                            <i class="ph-duotone ph-check-circle text-success" aria-hidden="true"></i>
+                            <i class="ph-duotone ph-check-circle text-success" aria-hidden="true"></i><span class="visually-hidden">{{ __('Included') }}</span>
                             @else
-                            <i class="ph-duotone ph-x-circle text-muted" aria-hidden="true"></i>
+                            <i class="ph-duotone ph-x-circle text-muted" aria-hidden="true"></i><span class="visually-hidden">{{ __('Not included') }}</span>
                             @endif
                         </td>
                         @endforeach
                     </tr>
                     <tr>
-                        <td><strong>{{ __('nacvs.fraud_alerts') }}</strong></td>
+                        <th scope="row">{{ __('nacvs.fraud_alerts') }}</th>
                         @foreach($plans as $plan)
                         <td class="text-center">
                             @if($plan->fraud_alerts)
-                            <i class="ph-duotone ph-check-circle text-success" aria-hidden="true"></i>
+                            <i class="ph-duotone ph-check-circle text-success" aria-hidden="true"></i><span class="visually-hidden">{{ __('Included') }}</span>
                             @else
-                            <i class="ph-duotone ph-x-circle text-muted" aria-hidden="true"></i>
+                            <i class="ph-duotone ph-x-circle text-muted" aria-hidden="true"></i><span class="visually-hidden">{{ __('Not included') }}</span>
                             @endif
                         </td>
                         @endforeach
                     </tr>
                     <tr>
-                        <td><strong>{{ __('nacvs.priority_support') }}</strong></td>
+                        <th scope="row">{{ __('nacvs.priority_support') }}</th>
                         @foreach($plans as $plan)
                         <td class="text-center">
                             @if($plan->priority_support)
-                            <i class="ph-duotone ph-check-circle text-success" aria-hidden="true"></i>
+                            <i class="ph-duotone ph-check-circle text-success" aria-hidden="true"></i><span class="visually-hidden">{{ __('Included') }}</span>
                             @else
-                            <i class="ph-duotone ph-x-circle text-muted" aria-hidden="true"></i>
+                            <i class="ph-duotone ph-x-circle text-muted" aria-hidden="true"></i><span class="visually-hidden">{{ __('Not included') }}</span>
                             @endif
                         </td>
                         @endforeach
