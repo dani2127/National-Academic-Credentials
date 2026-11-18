@@ -543,6 +543,12 @@ body { margin: 0; }
     gap: 12px;
     padding: 8px 0;
 }
+.pipeline-bar.uni-bar > span { background: var(--nacvs-tone-primary-bg); }
+[data-bs-theme="dark"] .pipeline-bar.uni-bar > span { background: rgba(96, 165, 250, .28); }
+.uni-bar-done { display: block; height: 100%; width: var(--v); border-radius: 4px; background: var(--nacvs-chart-1); }
+.uni-key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 4px 0 10px; vertical-align: -1px; background: var(--nacvs-tone-primary-bg); }
+.uni-key--done { margin-left: 0; background: var(--nacvs-chart-1); }
+[data-bs-theme="dark"] .uni-key:not(.uni-key--done) { background: rgba(96, 165, 250, .28); }
 .uni-list li { grid-template-columns: 28px minmax(0, 9rem) minmax(48px, 1fr) minmax(6rem, max-content); }
 .pipeline-step,
 .uni-rank {

@@ -57,6 +57,19 @@ class MinistryAnalyticsTest extends TestCase
         $this->assertSame(1, $monthly[10]['count']);
     }
 
+    public function test_universities_show_records_and_the_share_verified(): void
+    {
+        $hei = $this->makeInstitution('AAU');
+        foreach ([Graduate::STATUS_MOE_APPROVED, Graduate::STATUS_MOE_APPROVED, Graduate::STATUS_PENDING] as $i => $status) {
+            $this->makeGraduate($hei, ['student_id_number' => "U{$i}", 'status' => $status]);
+        }
+
+        $this->page()
+            ->assertSee('3 records')
+            ->assertSee('66% verified')        // 2 of 3, rounded down: never shows 100% too early
+            ->assertDontSee('67% verified');
+    }
+
     public function test_pipeline_counts_each_step_and_rejections_separately(): void
     {
         $hei = $this->makeInstitution();

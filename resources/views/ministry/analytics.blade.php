@@ -89,7 +89,7 @@
         <section class="nacvs-card h-100" aria-labelledby="universities-title">
             <div class="card-header analytics-head">
                 <h2 class="h6 mb-0" id="universities-title"><i class="ph-duotone ph-buildings me-2" aria-hidden="true"></i>{{ __('Universities by records') }}</h2>
-                <span class="analytics-sub">{{ __('Most records first') }}</span>
+                <span class="analytics-sub"><span class="uni-key uni-key--done" aria-hidden="true"></span>{{ __('Verified') }} <span class="uni-key" aria-hidden="true"></span>{{ __('In progress') }}</span>
             </div>
             <div class="card-body">
                 @if($universities->isEmpty())
@@ -98,13 +98,21 @@
                     @php $uniMax = max(1, $universities->max('graduates_count')); @endphp
                     <ol class="uni-list list-unstyled mb-0">
                         @foreach($universities as $u)
+                        @php
+                            $width = $u->graduates_count ? max(2, round($u->graduates_count / $uniMax * 100)) : 0;
+                            // Share verified: floor, so 99.6% never reads as a finished 100%
+                            $verifiedPct = $u->graduates_count ? (int) floor($u->verified_count / $u->graduates_count * 100) : 0;
+                        @endphp
                         <li>
                             <span class="uni-rank">{{ $loop->iteration }}</span>
                             <span class="uni-name" title="{{ $u->name }}">{{ $u->short_name ?: $u->name }}</span>
-                            <span class="pipeline-bar"><span style="--w: {{ $u->graduates_count ? max(2, round($u->graduates_count / $uniMax * 100)) : 0 }}%"></span></span>
+                            {{-- Bar length = records sent; the darker part = the share already verified --}}
+                            <span class="pipeline-bar uni-bar" title="{{ __(':verified of :total verified', ['verified' => number_format($u->verified_count), 'total' => number_format($u->graduates_count)]) }}">
+                                <span style="--w: {{ $width }}%"><span class="uni-bar-done" style="--v: {{ $verifiedPct }}%"></span></span>
+                            </span>
                             <span class="uni-count">
                                 <strong>{{ trans_choice('{1} :count record|[0,*] :count records', $u->graduates_count, ['count' => number_format($u->graduates_count)]) }}</strong>
-                                <small>{{ __(':count verified', ['count' => number_format($u->verified_count)]) }}</small>
+                                <small>{{ __(':percent% verified', ['percent' => $verifiedPct]) }}</small>
                             </span>
                         </li>
                         @endforeach
