@@ -89,7 +89,7 @@
         <section class="nacvs-card h-100" aria-labelledby="universities-title">
             <div class="card-header analytics-head">
                 <h2 class="h6 mb-0" id="universities-title"><i class="ph-duotone ph-buildings me-2" aria-hidden="true"></i>{{ __('Universities by records') }}</h2>
-                <span class="analytics-sub">{{ __('Records sent · verified') }}</span>
+                <span class="analytics-sub">{{ __('Most records first') }}</span>
             </div>
             <div class="card-body">
                 @if($universities->isEmpty())
@@ -102,7 +102,10 @@
                             <span class="uni-rank">{{ $loop->iteration }}</span>
                             <span class="uni-name" title="{{ $u->name }}">{{ $u->short_name ?: $u->name }}</span>
                             <span class="pipeline-bar"><span style="--w: {{ $u->graduates_count ? max(2, round($u->graduates_count / $uniMax * 100)) : 0 }}%"></span></span>
-                            <span class="uni-count"><strong>{{ number_format($u->graduates_count) }}</strong> <small class="text-muted">· {{ number_format($u->verified_count) }}</small></span>
+                            <span class="uni-count">
+                                <strong>{{ trans_choice('{1} :count record|[0,*] :count records', $u->graduates_count, ['count' => number_format($u->graduates_count)]) }}</strong>
+                                <small>{{ __(':count verified', ['count' => number_format($u->verified_count)]) }}</small>
+                            </span>
                         </li>
                         @endforeach
                     </ol>

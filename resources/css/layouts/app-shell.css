@@ -543,6 +543,7 @@ body { margin: 0; }
     gap: 12px;
     padding: 8px 0;
 }
+.uni-list li { grid-template-columns: 28px minmax(0, 12rem) minmax(0, 1fr) 6.5rem; }
 .pipeline-step,
 .uni-rank {
     width: 24px; height: 24px;
@@ -557,8 +558,9 @@ body { margin: 0; }
 .pipeline-bar { height: 8px; border-radius: 4px; background: var(--nacvs-surface-muted); overflow: hidden; }
 .pipeline-bar > span { display: block; height: 100%; width: var(--w); border-radius: 4px; background: var(--nacvs-chart-1); }
 .pipeline-count,
-.uni-count { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
-.uni-count strong { font-weight: 700; }
+.uni-count { text-align: right; font-variant-numeric: tabular-nums; line-height: 1.25; }
+.uni-count strong { display: block; font-weight: 700; white-space: nowrap; }
+.uni-count small { display: block; font-size: var(--nacvs-fs-xs); color: var(--nacvs-text-muted); white-space: nowrap; }
 .pipeline-row--waiting .pipeline-step { background: var(--nacvs-tone-warning-bg); color: var(--nacvs-tone-warning-fg); }
 .pipeline-row--waiting .pipeline-bar > span { background: var(--nacvs-chart-3); }
 .pipeline-row--ministry .pipeline-step { background: var(--nacvs-tone-primary-bg); color: var(--nacvs-tone-primary-fg); }
