@@ -170,8 +170,10 @@ class DemoDataSeeder extends Seeder
                 'status'            => 'moe_approved',
                 'certificate_number' => 'ETH-2024-AAU-000001',
                 'submitted_by'      => $aauReg->id,
-                'hei_approved_by'   => $aauAdmin->id,
-                'hei_approved_at'   => '2024-08-01',
+                'dean_approved_by'  => $aauDean->id,
+                'dean_approved_at'  => '2024-07-25',
+                'vp_approved_by'    => $aauVP->id,
+                'vp_approved_at'    => '2024-08-01',
                 'moe_approved_at'   => '2024-08-15',
             ],
             [
