@@ -23,7 +23,13 @@ class PaymentController extends Controller
         $payments = $this->paymentService->getPendingPayments();
         $statistics = $this->paymentService->getPaymentStatistics(30);
 
-        return view('ministry.payments.index', compact('payments', 'statistics'));
+        // The same receipts as the list below and the menu badge, all of them (not only 30 days)
+        $waiting = [
+            'count'  => SubscriptionPayment::awaitingVerification()->count(),
+            'amount' => (float) SubscriptionPayment::awaitingVerification()->sum('amount'),
+        ];
+
+        return view('ministry.payments.index', compact('payments', 'statistics', 'waiting'));
     }
 
     /**

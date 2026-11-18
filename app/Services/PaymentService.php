@@ -160,10 +160,11 @@ class PaymentService
      */
     public function getPendingPayments()
     {
-        return SubscriptionPayment::with(['subscription.user', 'subscription.plan'])
+        return SubscriptionPayment::with(['subscription.user.employerProfile', 'subscription.plan'])
             // Every manual method uploads proof for the Ministry to check, not just bank transfer
             ->awaitingVerification()
-            ->orderBy('created_at', 'desc')
+            // Longest waiting first: paid_at is when the employer sent the receipt
+            ->orderByRaw('COALESCE(paid_at, created_at) asc')
             ->paginate(20);
     }
 

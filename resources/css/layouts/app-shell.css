@@ -707,3 +707,6 @@ body { margin: 0; }
     .nacvs-overlay { display: none !important; }
     .mobile-bottom-nav { display: none !important; }
 }
+
+/* Short instruction above a work queue (Ministry payments) */
+.queue-hint { margin: 0; padding: 10px 20px; font-size: var(--nacvs-fs-sm); color: var(--nacvs-text-muted); border-bottom: 1px solid var(--nacvs-border-subtle); }
