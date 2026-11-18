@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Support\PersonName;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -50,6 +52,18 @@ class User extends Authenticatable implements MustVerifyEmail
     /**
      * Get the attributes that should be cast.
      */
+    /**
+     * Words typed all in small letters get a capital ("haramaya dean" -> "Haramaya Dean").
+     * Capitals are kept, since account names can be acronyms ("AAU Registrar").
+     */
+    protected function name(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value) => PersonName::format($value),
+            set: fn (?string $value) => PersonName::format($value),
+        );
+    }
+
     protected function casts(): array
     {
         return [

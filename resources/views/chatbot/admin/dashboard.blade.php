@@ -100,7 +100,7 @@
                         <div class="text-muted">helpful ({{ $quality['helpful'] }} <i class="ph-duotone ph-thumbs-up" aria-hidden="true"></i> · {{ $quality['not_helpful'] }} <i class="ph-duotone ph-thumbs-down" aria-hidden="true"></i>)</div>
                     </div>
                     @if($unhelpfulAnswers->isNotEmpty())
-                        <div class="fs-xs fw-semibold text-muted text-uppercase ls-wide mb-1">Latest <i class="ph-duotone ph-thumbs-down" aria-hidden="true"></i> answers</div>
+                        <div class="fs-xs fw-semibold text-muted mb-1">Latest <i class="ph-duotone ph-thumbs-down" aria-hidden="true"></i> answers</div>
                         <ul class="list-unstyled mb-0 fs-sm">
                             @foreach($unhelpfulAnswers as $answer)
                                 <li class="text-truncate">

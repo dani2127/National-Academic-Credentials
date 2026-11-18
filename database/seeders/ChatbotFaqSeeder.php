@@ -53,14 +53,14 @@ class ChatbotFaqSeeder extends Seeder
                 'language' => 'en',
                 'keywords' => ['submit', 'submission', 'how to submit', 'registrar submit'],
                 'question' => 'How does a university submit graduate records?',
-                'answer'   => "University registrars log in to the **HEI Portal**, navigate to **Add Graduate**, and fill in personal + academic details. The record then goes through HEI Admin approval, followed by Ministry of Education approval. Only accredited institutions can submit.",
+                'answer'   => "University registrars log in to the **HEI Portal**, navigate to **Add Graduate**, and fill in personal + academic details. The record is then approved by the university's Dean and Vice President, and finally by the Ministry of Education. Only accredited institutions can submit.",
             ],
             [
                 'category' => 'process',
                 'language' => 'en',
                 'keywords' => ['status', 'pending', 'my status', 'check status'],
                 'question' => 'How do I check my credential status?',
-                'answer'   => "Log in to your **Graduate Portal** at the NACVS website. Your dashboard shows your current credential status:\n• **Pending** – Waiting for HEI review\n• **HEI Approved** – Waiting for Ministry review\n• **Verified** – Fully approved and publicly verifiable\n• **Rejected** – See the reason and contact your registrar",
+                'answer'   => "Log in to your **Graduate Portal** at the NACVS website. Your dashboard shows your current credential status:\n• **Pending** – Waiting for the Dean\n• **Dean Approved** – Waiting for the Vice President\n• **VP Approved** – Waiting for the Ministry of Education\n• **Verified** – Fully approved and publicly verifiable\n• **Rejected** – See the reason and contact your registrar",
             ],
 
             // ── Institutions ──
