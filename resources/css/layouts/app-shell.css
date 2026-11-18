@@ -519,6 +519,63 @@ body { margin: 0; }
     border: 2px solid var(--nacvs-chrome);
 }
 
+/* ── MINISTRY ANALYTICS ──────────────────── */
+.analytics-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; }
+.analytics-sub { font-size: var(--nacvs-fs-xs); font-weight: 500; color: var(--nacvs-text-muted); }
+.analytics-empty { color: var(--nacvs-text-muted); text-align: center; padding: 32px 0; margin: 0; }
+.analytics-table summary { font-size: var(--nacvs-fs-sm); color: var(--nacvs-text-muted); cursor: pointer; }
+.analytics-table table { max-width: 320px; margin-top: 8px; }
+
+/* Approval pipeline and university list: a label, a thin bar and the number */
+.pipeline-row,
+.uni-list li {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 12rem) minmax(48px, 1fr) minmax(3rem, max-content);
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+}
+.pipeline-bar.uni-bar > span { background: var(--nacvs-tone-primary-bg); }
+[data-bs-theme="dark"] .pipeline-bar.uni-bar > span { background: rgba(96, 165, 250, .28); }
+.uni-bar-done { display: block; height: 100%; width: var(--v); border-radius: 4px; background: var(--nacvs-chart-1); }
+.uni-key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 4px 0 10px; vertical-align: -1px; background: var(--nacvs-tone-primary-bg); }
+.uni-key--done { margin-left: 0; background: var(--nacvs-chart-1); }
+[data-bs-theme="dark"] .uni-key:not(.uni-key--done) { background: rgba(96, 165, 250, .28); }
+.uni-list li { grid-template-columns: 28px minmax(0, 9rem) minmax(48px, 1fr) minmax(6rem, max-content); }
+.pipeline-step,
+.uni-rank {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: var(--nacvs-fs-xs); font-weight: 700;
+    background: var(--nacvs-surface-muted);
+    color: var(--nacvs-text-muted);
+}
+.pipeline-label,
+.uni-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pipeline-bar { height: 8px; border-radius: 4px; background: var(--nacvs-surface-muted); overflow: hidden; }
+.pipeline-bar > span { display: block; height: 100%; width: var(--w); border-radius: 4px; background: var(--nacvs-chart-1); }
+.pipeline-count,
+.uni-count { text-align: right; font-variant-numeric: tabular-nums; line-height: 1.25; }
+.uni-count strong { display: block; font-weight: 700; white-space: nowrap; }
+.uni-count small { display: block; font-size: var(--nacvs-fs-xs); color: var(--nacvs-text-muted); white-space: nowrap; }
+.pipeline-row--waiting .pipeline-step { background: var(--nacvs-tone-warning-bg); color: var(--nacvs-tone-warning-fg); }
+.pipeline-row--waiting .pipeline-bar > span { background: var(--nacvs-chart-3); }
+.pipeline-row--ministry .pipeline-step { background: var(--nacvs-tone-primary-bg); color: var(--nacvs-tone-primary-fg); }
+.pipeline-row--done .pipeline-step { background: var(--nacvs-tone-success-bg); color: var(--nacvs-tone-success-fg); }
+.pipeline-row--done .pipeline-bar > span { background: var(--nacvs-chart-2); }
+.pipeline--stopped { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--nacvs-border); }
+.pipeline-row--stopped .pipeline-step { background: var(--nacvs-tone-danger-bg); color: var(--nacvs-tone-danger-fg); }
+.pipeline-row--stopped .pipeline-bar > span { background: var(--nacvs-chart-4); }
+.pipeline-row--stopped .pipeline-label { color: var(--nacvs-text-muted); }
+@media (max-width: 575.98px) {
+    .pipeline-row,
+    .uni-list li { grid-template-columns: 24px minmax(0, 1fr) auto; row-gap: 6px; }
+    .pipeline-count,
+    .uni-count { grid-column: 3; grid-row: 1; }
+    .pipeline-bar { grid-column: 2 / -1; grid-row: 2; }
+}
+
 /* ── PAGE PATTERNS ───────────────────────── */
 
 /* Brand banner card (HEI dashboard institution header, employer "Why NACVS?") */

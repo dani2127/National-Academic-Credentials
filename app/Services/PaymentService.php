@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\WorkflowException;
 use App\Models\SubscriptionPayment;
 use App\Models\EmployerSubscription;
+use App\Support\LocalDay;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -172,9 +173,14 @@ class PaymentService
     public function getPaymentStatistics(int $days = 30): array
     {
         // Aggregated in the database (a few grouped rows) instead of loading every
-        // payment in the period into memory
-        $recent = fn () => SubscriptionPayment::where('created_at', '>=', now()->subDays($days));
+        // payment in the period into memory. The period is whole Ethiopian days ending today.
+        $from = LocalDay::utc(LocalDay::today()->subDays($days - 1));
+        $recent = fn () => SubscriptionPayment::where('created_at', '>=', $from);
         $completed = SubscriptionPayment::STATUS_COMPLETED;
+
+        // Money counts when it was paid, not when the payment was started: a payment started
+        // 40 days ago and paid yesterday is yesterday's revenue
+        $paid = fn () => SubscriptionPayment::where('status', $completed)->whereNotNull('paid_at')->where('paid_at', '>=', $from);
 
         $byStatus = $recent()
             ->selectRaw('status, COUNT(*) as payments, COALESCE(SUM(amount), 0) as total')
@@ -186,9 +192,9 @@ class PaymentService
         $sum   = fn (string $status) => (float) ($byStatus[$status]->total ?? 0);
 
         return [
-            'total_revenue'   => $sum($completed),
+            'total_revenue'   => (float) $paid()->sum('amount'),
             'pending_revenue' => $sum(SubscriptionPayment::STATUS_PENDING),
-            'completed_count' => $count($completed),
+            'completed_count' => $paid()->count(),
             'pending_count'   => $count(SubscriptionPayment::STATUS_PENDING),
             'failed_count'    => $count(SubscriptionPayment::STATUS_FAILED),
             'refunded_amount' => $sum(SubscriptionPayment::STATUS_REFUNDED),
@@ -197,10 +203,8 @@ class PaymentService
                 ->groupBy('payment_method')
                 ->get()
                 ->mapWithKeys(fn ($row) => [$row->payment_method => ['count' => (int) $row->payments, 'amount' => (float) $row->revenue]]),
-            'daily_revenue' => $recent()
-                ->where('status', $completed)
-                ->whereNotNull('paid_at')
-                ->selectRaw('DATE(paid_at) as day, SUM(amount) as revenue')
+            'daily_revenue' => $paid()
+                ->selectRaw(LocalDay::dateSql('paid_at') . ' as day, SUM(amount) as revenue')
                 ->groupBy('day')
                 ->pluck('revenue', 'day')
                 ->map(fn ($revenue) => (float) $revenue),

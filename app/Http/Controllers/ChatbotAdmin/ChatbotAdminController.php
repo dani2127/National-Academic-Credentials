@@ -26,7 +26,7 @@ class ChatbotAdminController extends Controller
 
         $stats = [
             'total_conversations' => ChatbotConversation::count(),
-            'today_conversations' => ChatbotConversation::whereDate('created_at', today())->count(),
+            'today_conversations' => ChatbotConversation::where('created_at', '>=', \App\Support\LocalDay::range(\App\Support\LocalDay::today())[0])->count(),
             'open_escalations'    => ChatbotEscalation::where('status', 'open')->count(),
             'total_tokens_used'   => ChatbotConversation::sum('tokens_used'),
             'ai_answered'         => ChatbotMessage::where('layer', 'ai')->where('sender', 'bot')->count(),
