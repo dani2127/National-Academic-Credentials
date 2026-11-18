@@ -45,7 +45,7 @@
                             <th>Graduate</th>
                             <th>Institution</th>
                             <th>Degree</th>
-                            <th>HEI Approved</th>
+                            <th>University Approved</th>
                             <th>Action</th>
                         </tr>
                     </thead>
@@ -58,7 +58,8 @@
                             </td>
                             <td data-label="Institution"><span class="badge bg-light text-dark">{{ $g->institution?->short_name }}</span></td>
                             <td data-label="Degree">{{ $g->degree_type }} · {{ Str::limit($g->program_name, 20) }}</td>
-                            <td data-label="HEI Approved">{{ $g->hei_approved_at?->diffForHumans() }}</td>
+                            {{-- The university's last approval is the VP's (the HEI Admin no longer signs off) --}}
+                            <td data-label="University Approved">{{ $g->vp_approved_at?->diffForHumans() ?? '—' }}</td>
                             <td data-label="Action">
                                 <a href="{{ route('ministry.credentials.show', $g) }}" class="btn btn-xs btn-outline-primary btn-sm">
                                     Review <i class="ph-duotone ph-arrow-right" aria-hidden="true"></i>

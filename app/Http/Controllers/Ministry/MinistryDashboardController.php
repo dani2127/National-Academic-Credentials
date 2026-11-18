@@ -24,7 +24,8 @@ class MinistryDashboardController extends Controller
             'open_fraud'     => FraudFlag::open()->count(),
             'institutions'   => HigherEducationInstitution::count(),
         ];
-        $pendingQueue = Graduate::with('institution', 'submittedBy')->vpApproved()->latest('vp_approved_at')->take(10)->get();
+        // Oldest first: the record that has waited longest is the next to decide
+        $pendingQueue = Graduate::with('institution', 'submittedBy')->vpApproved()->oldest('vp_approved_at')->take(10)->get();
         $recentFraud  = FraudFlag::with('graduate.institution')->open()->latest()->take(5)->get();
         return view('ministry.dashboard', compact('stats', 'pendingQueue', 'recentFraud'));
     }

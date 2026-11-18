@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\PersonName;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -171,6 +173,33 @@ class Graduate extends Model
     }
 
     // --- Accessors ---
+
+    /**
+     * Name parts are capitalised when saved, and when read for records saved before that
+     * ("dagmawit" -> "Dagmawit", "ABEBE" -> "Abebe"); see App\Support\PersonName.
+     */
+    protected function firstName(): Attribute
+    {
+        return $this->personName();
+    }
+
+    protected function lastName(): Attribute
+    {
+        return $this->personName();
+    }
+
+    protected function grandfatherName(): Attribute
+    {
+        return $this->personName();
+    }
+
+    private function personName(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value) => PersonName::format($value, fixAllCaps: true),
+            set: fn (?string $value) => PersonName::format($value, fixAllCaps: true),
+        );
+    }
 
     public function getFullNameAttribute(): string
     {
