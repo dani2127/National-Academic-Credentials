@@ -27,7 +27,7 @@
             <div class="card-body">
                 <div class="row g-4">
                     <div class="col-md-6">
-                        <h6 class="text-muted text-uppercase fw-bold fs-2xs ls-wide">Personal</h6>
+                        <h6 class="text-muted fw-bold fs-2xs">Personal</h6>
                         <dl class="row small mb-0">
                             <dt class="col-5 text-muted">Full Name</dt><dd class="col-7 fw-semibold">{{ $graduate->full_name }}</dd>
                             <dt class="col-5 text-muted">Date of Birth</dt><dd class="col-7">{{ $graduate->date_of_birth?->format('d M Y') ?? '—' }}</dd>
@@ -37,7 +37,7 @@
                         </dl>
                     </div>
                     <div class="col-md-6">
-                        <h6 class="text-muted text-uppercase fw-bold fs-2xs ls-wide">Academic</h6>
+                        <h6 class="text-muted fw-bold fs-2xs">Academic</h6>
                         <dl class="row small mb-0">
                             <dt class="col-5 text-muted">Institution</dt><dd class="col-7"><strong>{{ $graduate->institution?->name }}</strong></dd>
                             <dt class="col-5 text-muted">Program</dt><dd class="col-7">{{ $graduate->program_name }}</dd>

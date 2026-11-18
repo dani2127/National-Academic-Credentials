@@ -33,7 +33,7 @@ class CredentialController extends Controller
 
     public function show(Graduate $graduate)
     {
-        $graduate->load('institution', 'submittedBy', 'deanApprovedBy', 'vpApprovedBy', 'heiApprovedBy', 'documents', 'approvalWorkflows.actor');
+        $graduate->load('institution', 'submittedBy', 'deanApprovedBy', 'vpApprovedBy', 'documents', 'approvalWorkflows.actor');
         return view('ministry.show', compact('graduate'));
     }
 

@@ -67,10 +67,8 @@ body { margin: 0; }
 }
 
 .nacvs-nav-label {
-    font-size: var(--nacvs-fs-2xs);
+    font-size: var(--nacvs-fs-xs);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
     color: var(--nacvs-chrome-muted);
     padding: 16px 20px 5px;
 }
@@ -362,8 +360,6 @@ body { margin: 0; }
     color: var(--nacvs-text-muted);
     font-size: var(--nacvs-fs-2xs);
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .5px;
     border-bottom: 1px solid var(--nacvs-border);
     padding: 11px 14px;
     white-space: nowrap;
@@ -404,8 +400,6 @@ body { margin: 0; }
         line-height: 1.9;
         font-size: var(--nacvs-fs-2xs);
         font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: .5px;
         color: var(--nacvs-text-muted);
         text-align: left;
     }
@@ -429,8 +423,6 @@ body { margin: 0; }
     .table-pairs th {
         font-size: var(--nacvs-fs-2xs);
         font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: .5px;
         color: var(--nacvs-text-muted);
     }
     .table-pairs td { overflow-wrap: anywhere; }
