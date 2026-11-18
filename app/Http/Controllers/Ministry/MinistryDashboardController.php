@@ -29,9 +29,57 @@ class MinistryDashboardController extends Controller
         return view('ministry.dashboard', compact('stats', 'pendingQueue', 'recentFraud'));
     }
 
+    /**
+     * National analytics. The figures are worked out here and drawn straight away, so the
+     * page never shows empty boxes while data loads. Every day and month in a range is
+     * listed, zero included, and nothing after today is drawn.
+     */
     public function analytics()
     {
-        return view('ministry.analytics');
+        $today = today();
+
+        // Verification lookups per day, last 30 days (today last)
+        $perDay = Verification::where('created_at', '>=', $today->copy()->subDays(29))
+            ->pluck('created_at')->countBy(fn ($at) => $at->toDateString());
+        $daily = collect(range(29, 0))->map(fn ($back) => $today->copy()->subDays($back))
+            ->map(fn ($day) => ['date' => $day->toDateString(), 'label' => $day->format('j M'), 'count' => $perDay[$day->toDateString()] ?? 0]);
+
+        // Records sent in by the universities per month, last 12 months (this month last)
+        $firstMonth = $today->copy()->startOfMonth()->subMonths(11);
+        $perMonth = Graduate::where('created_at', '>=', $firstMonth)
+            ->pluck('created_at')->countBy(fn ($at) => $at->format('Y-m'));
+        $monthly = collect(range(11, 0))->map(fn ($back) => $today->copy()->startOfMonth()->subMonths($back))
+            ->map(fn ($month) => ['label' => $month->format('M'), 'title' => $month->format('F Y'), 'count' => $perMonth[$month->format('Y-m')] ?? 0]);
+
+        // Where every credential is in the approval process, in order
+        $byStatus = Graduate::selectRaw('status, COUNT(*) as count')->groupBy('status')->pluck('count', 'status');
+        $pipeline = [
+            ['label' => __('Waiting for Dean'), 'count' => (int) ($byStatus[Graduate::STATUS_PENDING] ?? 0),       'tone' => 'waiting'],
+            ['label' => __('Waiting for VP'), 'count' => (int) ($byStatus[Graduate::STATUS_DEAN_APPROVED] ?? 0), 'tone' => 'waiting'],
+            ['label' => __('Waiting for Ministry'), 'count' => (int) ($byStatus[Graduate::STATUS_VP_APPROVED] ?? 0),   'tone' => 'ministry'],
+            ['label' => __('Verified'),                     'count' => (int) ($byStatus[Graduate::STATUS_MOE_APPROVED] ?? 0),  'tone' => 'done'],
+        ];
+        $stopped = [
+            ['label' => __('Rejected'), 'count' => (int) collect(Graduate::REJECTED_STATUSES)->sum(fn ($s) => $byStatus[$s] ?? 0)],
+            ['label' => __('Revoked'),  'count' => (int) ($byStatus[Graduate::STATUS_REVOKED] ?? 0)],
+        ];
+
+        // Universities with the most records, and how many of those are verified
+        $universities = HigherEducationInstitution::withCount([
+                'graduates',
+                'graduates as verified_count' => fn ($q) => $q->where('status', Graduate::STATUS_MOE_APPROVED),
+            ])
+            ->whereHas('graduates')   // works on MySQL and SQLite, unlike HAVING without GROUP BY
+            ->orderByDesc('graduates_count')->take(10)->get(['id', 'name', 'short_name']);
+
+        $stats = [
+            'in_register' => (int) ($byStatus[Graduate::STATUS_MOE_APPROVED] ?? 0),
+            'waiting'     => (int) ($byStatus[Graduate::STATUS_VP_APPROVED] ?? 0),
+            'lookups'     => $daily->sum('count'),
+            'universities' => HigherEducationInstitution::count(),
+        ];
+
+        return view('ministry.analytics', compact('stats', 'daily', 'monthly', 'pipeline', 'stopped', 'universities'));
     }
 
     public function analyticsData()
