@@ -67,12 +67,10 @@ body { margin: 0; }
 }
 
 .nacvs-nav-label {
-    font-size: var(--nacvs-fs-2xs);
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
+    font-size: var(--nacvs-fs-xs);
+    font-weight: 500;
     color: var(--nacvs-chrome-muted);
-    padding: 16px 20px 5px;
+    padding: 24px 20px 8px;
 }
 
 .nacvs-nav-link {
@@ -224,12 +222,7 @@ body { margin: 0; }
     box-shadow: var(--nacvs-shadow-sm);
     position: relative;
     overflow: hidden;
-    transition: transform var(--nacvs-transition), box-shadow var(--nacvs-transition);
     height: 100%;
-}
-.stat-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--nacvs-shadow-md);
 }
 .stat-card .stat-icon {
     width: 44px; height: 44px;
@@ -245,9 +238,10 @@ body { margin: 0; }
 }
 .stat-card .stat-value {
     font-size: var(--nacvs-fs-xl);
-    font-weight: 800;
-    color: var(--stat-fg);
+    font-weight: 600;
+    color: var(--nacvs-text);
     line-height: 1;
+    font-variant-numeric: tabular-nums;
 }
 .stat-card .stat-label {
     font-size: var(--nacvs-fs-xs);
@@ -341,8 +335,10 @@ body { margin: 0; }
     flex-wrap: wrap;
     gap: 8px;
 }
-.nacvs-table .table-header h6 {
-    font-weight: 700;
+.nacvs-table .table-header h6,
+.nacvs-table .table-header .h6 {
+    font-size: var(--nacvs-fs-md);
+    font-weight: 600;
     color: var(--nacvs-text);
     margin: 0;
     display: flex;
@@ -360,16 +356,14 @@ body { margin: 0; }
 .nacvs-table .table th {
     background: var(--nacvs-surface-muted);
     color: var(--nacvs-text-muted);
-    font-size: var(--nacvs-fs-2xs);
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .5px;
+    font-size: var(--nacvs-fs-xs);
+    font-weight: 500;
     border-bottom: 1px solid var(--nacvs-border);
-    padding: 11px 14px;
+    padding: 12px 16px;
     white-space: nowrap;
 }
 .nacvs-table .table td {
-    padding: 11px 14px;
+    padding: 12px 16px;
     vertical-align: middle;
     border-bottom: 1px solid var(--nacvs-border-subtle);
     font-size: var(--nacvs-fs-sm);
@@ -402,10 +396,8 @@ body { margin: 0; }
         float: left;
         margin-right: 12px;
         line-height: 1.9;
-        font-size: var(--nacvs-fs-2xs);
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: .5px;
+        font-size: var(--nacvs-fs-xs);
+        font-weight: 500;
         color: var(--nacvs-text-muted);
         text-align: left;
     }
@@ -427,10 +419,8 @@ body { margin: 0; }
     .table-pairs th,
     .table-pairs td { padding: 0; }
     .table-pairs th {
-        font-size: var(--nacvs-fs-2xs);
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: .5px;
+        font-size: var(--nacvs-fs-xs);
+        font-weight: 500;
         color: var(--nacvs-text-muted);
     }
     .table-pairs td { overflow-wrap: anywhere; }
@@ -526,6 +516,94 @@ body { margin: 0; }
     background: var(--bs-warning);
     border: 2px solid var(--nacvs-chrome);
 }
+
+/* ── MINISTRY DASHBOARD ──────────────────── */
+/* Four figures; the approval queue leads in navy, fraud turns red only when flags are open */
+.ministry-figures {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+.ministry-figures .figure {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 20px 24px;
+    background: var(--nacvs-surface);
+    border: 1px solid var(--nacvs-border-subtle);
+    border-radius: var(--nacvs-radius-lg);
+    color: var(--nacvs-text);
+    text-decoration: none;
+}
+a.figure { transition: border-color 150ms cubic-bezier(.22, 1, .36, 1), background-color 150ms cubic-bezier(.22, 1, .36, 1); }
+a.figure:hover { border-color: var(--nacvs-border); background: var(--nacvs-surface-muted); }
+a.figure:focus-visible { outline: 3px solid var(--bs-primary); outline-offset: 2px; }
+.figure-label { font-size: var(--nacvs-fs-sm); color: var(--nacvs-text-muted); }
+.figure-value { font-size: 2rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.figure-note  { font-size: var(--nacvs-fs-xs); color: var(--nacvs-text-muted); }
+.ministry-figures { --lead: var(--nacvs-chrome); --lead-hover: var(--nacvs-primary-light, var(--nacvs-chrome)); }
+[data-bs-theme="dark"] .ministry-figures { --lead: var(--nacvs-primary); --lead-hover: var(--nacvs-primary-hover); }
+.ministry-figures .figure--lead { background: var(--lead); border-color: var(--lead); color: #fff; }
+.ministry-figures .figure--lead .figure-label,
+.ministry-figures .figure--lead .figure-note { color: rgba(255, 255, 255, .78); }
+.ministry-figures .figure--lead:hover { background: var(--lead-hover); border-color: var(--nacvs-gold); }
+.ministry-figures .figure--alert { border-color: var(--bs-danger-border-subtle); background: var(--bs-danger-bg-subtle); }
+.ministry-figures .figure--alert .figure-value { color: var(--bs-danger-text-emphasis); }
+@media (max-width: 991.98px) { .ministry-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 575.98px) {
+    .ministry-figures { gap: 12px; }
+    .ministry-figures .figure { padding: 16px; }
+    .figure-value { font-size: 1.5rem; }
+}
+
+/* Count next to a panel title: quiet text, not a pill */
+.nacvs-table .table-header .count {
+    font-weight: 400;
+    color: var(--nacvs-text-muted);
+    font-variant-numeric: tabular-nums;
+    margin-inline-start: 4px;
+}
+.font-tabular { font-variant-numeric: tabular-nums; }
+.fw-medium { font-weight: 500 !important; }
+
+/* Fraud flags as a short list */
+.flag-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    border-top: 1px solid var(--nacvs-border-subtle);
+}
+.flag-list li:first-child { border-top: none; }
+
+/* Approvals per day, last 7 days; today in navy, the other days neutral */
+.week-bars {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+    align-items: end;
+    height: 132px;
+}
+.week-bars li {
+    display: grid;
+    grid-template-rows: 1fr auto auto;
+    justify-items: center;
+    height: 100%;
+    gap: 4px;
+    font-size: var(--nacvs-fs-xs);
+    color: var(--nacvs-text-muted);
+}
+.week-bars .bar {
+    align-self: end;
+    width: 100%;
+    max-width: 28px;
+    height: max(var(--h), 3px);
+    background: var(--nacvs-border);
+    border-radius: 4px 4px 2px 2px;
+}
+.week-bars .is-today .bar { background: var(--bs-primary); }
+.week-bars .is-today { color: var(--nacvs-text); font-weight: 500; }
 
 /* ── PAGE PATTERNS ───────────────────────── */
 

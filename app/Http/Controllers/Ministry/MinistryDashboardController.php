@@ -19,14 +19,22 @@ class MinistryDashboardController extends Controller
         $stats = [
             'pending_moe'    => Graduate::vpApproved()->count(),
             'approved_today' => Graduate::moeApproved()->whereDate('moe_approved_at', today())->count(),
-            'approved_month' => Graduate::moeApproved()->whereMonth('moe_approved_at', now()->month)->count(),
+            'approved_month' => Graduate::moeApproved()->whereYear('moe_approved_at', now()->year)->whereMonth('moe_approved_at', now()->month)->count(),
             'total_approved' => Graduate::moeApproved()->count(),
             'open_fraud'     => FraudFlag::open()->count(),
             'institutions'   => HigherEducationInstitution::count(),
         ];
-        $pendingQueue = Graduate::with('institution', 'submittedBy')->vpApproved()->latest('vp_approved_at')->take(10)->get();
+        // Oldest first: the record that has waited longest is the next to decide
+        $pendingQueue = Graduate::with('institution')->vpApproved()->oldest('vp_approved_at')->take(10)->get();
         $recentFraud  = FraudFlag::with('graduate.institution')->open()->latest()->take(5)->get();
-        return view('ministry.dashboard', compact('stats', 'pendingQueue', 'recentFraud'));
+
+        // Credentials approved by the Ministry on each of the last 7 days (today last)
+        $perDay = Graduate::moeApproved()->where('moe_approved_at', '>=', today()->subDays(6))
+            ->pluck('moe_approved_at')->countBy(fn ($at) => $at->toDateString());
+        $week = collect(range(6, 0))->map(fn ($back) => today()->subDays($back))
+            ->map(fn ($day) => ['day' => $day, 'count' => $perDay[$day->toDateString()] ?? 0]);
+
+        return view('ministry.dashboard', compact('stats', 'pendingQueue', 'recentFraud', 'week'));
     }
 
     public function analytics()
