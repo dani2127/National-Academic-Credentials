@@ -7,6 +7,10 @@ return [
     |----------------------------------------------------------------------
     */
 
+    // The day dashboards count in ("today", "this month", daily bars). Times are stored in
+    // UTC (APP_TIMEZONE); this only decides where a day starts: midnight in Addis Ababa.
+    'timezone' => env('NACVS_TIMEZONE', 'Africa/Addis_Ababa'),
+
     // Certificate number prefix (ETH-YEAR-HEI-000001)
     'cert_prefix' => env('NACVS_CERT_PREFIX', 'ETH'),
 

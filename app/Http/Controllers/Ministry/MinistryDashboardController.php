@@ -7,6 +7,7 @@ use App\Models\FraudFlag;
 use App\Models\Graduate;
 use App\Models\HigherEducationInstitution;
 use App\Models\Verification;
+use App\Support\LocalDay;
 
 /**
  * Ministry dashboard and analytics. Credential decisions live in CredentialController,
@@ -16,10 +17,14 @@ class MinistryDashboardController extends Controller
 {
     public function index()
     {
+        // "Today" and "this month" are Ethiopian days (LocalDay), and the month is this year's
+        $today = LocalDay::today();
         $stats = [
             'pending_moe'    => Graduate::vpApproved()->count(),
-            'approved_today' => Graduate::moeApproved()->whereDate('moe_approved_at', today())->count(),
-            'approved_month' => Graduate::moeApproved()->whereMonth('moe_approved_at', now()->month)->count(),
+            'approved_today' => Graduate::moeApproved()->where('moe_approved_at', '>=', LocalDay::range($today)[0])
+                ->where('moe_approved_at', '<', LocalDay::range($today)[1])->count(),
+            'approved_month' => Graduate::moeApproved()->where('moe_approved_at', '>=', LocalDay::monthRange($today)[0])
+                ->where('moe_approved_at', '<', LocalDay::monthRange($today)[1])->count(),
             'total_approved' => Graduate::moeApproved()->count(),
             'open_fraud'     => FraudFlag::open()->count(),
             'institutions'   => HigherEducationInstitution::count(),
@@ -36,26 +41,28 @@ class MinistryDashboardController extends Controller
      */
     public function analytics()
     {
-        $today = today();
+        // Days and months are Ethiopian ones (LocalDay): a lookup at 01:00 in Addis Ababa is
+        // today's, even though it is still yesterday in UTC
+        $today = LocalDay::today();
 
-        // Counted by the database, one row per day, so millions of lookups or records cost
-        // the same as a few (DATE() works on MySQL/TiDB and SQLite)
-        $countPerDay = fn ($query, $from) => $query->where('created_at', '>=', $from)
-            ->toBase()->selectRaw('DATE(created_at) as day, COUNT(*) as total')->groupBy('day')
+        // Counted by the database, one row per local day, so millions of lookups or records
+        // cost the same as a few
+        $countPerDay = fn ($query, $from) => $query->where('created_at', '>=', LocalDay::utc($from))
+            ->toBase()->selectRaw(LocalDay::dateSql('created_at') . ' as day, COUNT(*) as total')->groupBy('day')
             ->pluck('total', 'day')->map(fn ($n) => (int) $n);
 
         // Verification lookups per day, last 30 days (today last)
-        $perDay = $countPerDay(Verification::query(), $today->copy()->subDays(29));
-        $daily = collect(range(29, 0))->map(fn ($back) => $today->copy()->subDays($back))
+        $perDay = $countPerDay(Verification::query(), $today->subDays(29));
+        $daily = collect(range(29, 0))->map(fn ($back) => $today->subDays($back))
             ->map(fn ($day) => ['date' => $day->toDateString(), 'label' => $day->format('j M'), 'count' => $perDay[$day->toDateString()] ?? 0]);
 
         // Records sent in by the universities per month, last 12 months (this month last);
         // at most ~365 daily rows come back and are added up per month here
-        $firstMonth = $today->copy()->startOfMonth()->subMonths(11);
+        $firstMonth = $today->startOfMonth()->subMonths(11);
         $perMonth = $countPerDay(Graduate::query(), $firstMonth)
             ->groupBy(fn ($total, $day) => substr($day, 0, 7), preserveKeys: true)
             ->map(fn ($days) => $days->sum());
-        $monthly = collect(range(11, 0))->map(fn ($back) => $today->copy()->startOfMonth()->subMonths($back))
+        $monthly = collect(range(11, 0))->map(fn ($back) => $today->startOfMonth()->subMonths($back))
             ->map(fn ($month) => ['label' => $month->format('M'), 'title' => $month->format('F Y'), 'count' => $perMonth[$month->format('Y-m')] ?? 0]);
 
         // Where every credential is in the approval process, in order

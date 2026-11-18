@@ -22,8 +22,9 @@
     $dailyLabels = [];
     $dailyValues = [];
     for ($i = 29; $i >= 0; $i--) {
-        $day = now()->subDays($i)->format('Y-m-d');
-        $dailyLabels[] = now()->subDays($i)->format('M d');
+        $date = \App\Support\LocalDay::today()->subDays($i);   // Ethiopian days, like the totals
+        $day = $date->format('Y-m-d');
+        $dailyLabels[] = $date->format('M d');
         $dailyValues[] = (float) ($statistics30['daily_revenue'][$day] ?? 0);
     }
 @endphp
