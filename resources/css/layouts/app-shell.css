@@ -538,12 +538,12 @@ body { margin: 0; }
 .pipeline-row,
 .uni-list li {
     display: grid;
-    grid-template-columns: 28px minmax(0, 12rem) minmax(0, 1fr) 4.5rem;
+    grid-template-columns: 28px minmax(0, 12rem) minmax(48px, 1fr) minmax(3rem, max-content);
     align-items: center;
     gap: 12px;
     padding: 8px 0;
 }
-.uni-list li { grid-template-columns: 28px minmax(0, 12rem) minmax(0, 1fr) 6.5rem; }
+.uni-list li { grid-template-columns: 28px minmax(0, 9rem) minmax(48px, 1fr) minmax(6rem, max-content); }
 .pipeline-step,
 .uni-rank {
     width: 24px; height: 24px;

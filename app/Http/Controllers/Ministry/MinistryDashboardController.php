@@ -38,16 +38,23 @@ class MinistryDashboardController extends Controller
     {
         $today = today();
 
+        // Counted by the database, one row per day, so millions of lookups or records cost
+        // the same as a few (DATE() works on MySQL/TiDB and SQLite)
+        $countPerDay = fn ($query, $from) => $query->where('created_at', '>=', $from)
+            ->toBase()->selectRaw('DATE(created_at) as day, COUNT(*) as total')->groupBy('day')
+            ->pluck('total', 'day')->map(fn ($n) => (int) $n);
+
         // Verification lookups per day, last 30 days (today last)
-        $perDay = Verification::where('created_at', '>=', $today->copy()->subDays(29))
-            ->pluck('created_at')->countBy(fn ($at) => $at->toDateString());
+        $perDay = $countPerDay(Verification::query(), $today->copy()->subDays(29));
         $daily = collect(range(29, 0))->map(fn ($back) => $today->copy()->subDays($back))
             ->map(fn ($day) => ['date' => $day->toDateString(), 'label' => $day->format('j M'), 'count' => $perDay[$day->toDateString()] ?? 0]);
 
-        // Records sent in by the universities per month, last 12 months (this month last)
+        // Records sent in by the universities per month, last 12 months (this month last);
+        // at most ~365 daily rows come back and are added up per month here
         $firstMonth = $today->copy()->startOfMonth()->subMonths(11);
-        $perMonth = Graduate::where('created_at', '>=', $firstMonth)
-            ->pluck('created_at')->countBy(fn ($at) => $at->format('Y-m'));
+        $perMonth = $countPerDay(Graduate::query(), $firstMonth)
+            ->groupBy(fn ($total, $day) => substr($day, 0, 7), preserveKeys: true)
+            ->map(fn ($days) => $days->sum());
         $monthly = collect(range(11, 0))->map(fn ($back) => $today->copy()->startOfMonth()->subMonths($back))
             ->map(fn ($month) => ['label' => $month->format('M'), 'title' => $month->format('F Y'), 'count' => $perMonth[$month->format('Y-m')] ?? 0]);
 
