@@ -39,7 +39,7 @@
 
 .qr-dialog-status {
     margin: 0;
-    padding: 14px 16px 18px;
+    padding: 14px 16px 10px;
     font-size: .925rem;
     text-align: center;
     color: var(--nacvs-text-muted);
@@ -48,3 +48,7 @@
 .qr-dialog-status[data-tone="msgBlocked"],
 .qr-dialog-status[data-tone="msgNoCamera"] { color: var(--bs-danger-text-emphasis); font-weight: 600; }
 .qr-dialog-status[data-tone="msgOpening"] { color: var(--bs-success-text-emphasis); font-weight: 600; }
+.qr-dialog-status[data-tone="msgReadingPhoto"] { color: var(--nacvs-text); font-weight: 600; }
+.qr-dialog-status[data-tone="msgPhotoUnreadable"] { color: var(--bs-danger-text-emphasis); font-weight: 600; }
+
+.qr-dialog-photo { padding: 0 16px 16px; }

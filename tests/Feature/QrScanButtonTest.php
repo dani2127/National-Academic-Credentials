@@ -18,7 +18,15 @@ class QrScanButtonTest extends TestCase
                 ->assertSeeInOrder(['data-qr-scan=', 'hidden>'], false)
                 ->assertSee('<dialog id=', false)
                 ->assertSee('data-verify-base="' . url('/verify') . '"', false)
-                ->assertSee('This QR code is not from NACVS', false);
+                ->assertSee('This QR code is not from NACVS', false)
+                ->assertSee('capture="environment"', false)          // "Take a photo instead": the phone's camera app
+                ->assertSee('Take a photo instead');
         }
+    }
+
+    public function test_the_site_may_use_the_camera_but_other_sites_may_not(): void
+    {
+        // camera=() made phones block the scanner without even asking the visitor
+        $this->get(route('home'))->assertHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
     }
 }

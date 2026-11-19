@@ -19,7 +19,9 @@ class SecurityHeaders
         $response->headers->set('X-Frame-Options', 'DENY');                       // no clickjacking via iframes
         $response->headers->set('X-Content-Type-Options', 'nosniff');            // don't guess file types
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+        // Camera for this site only: the phone "Scan the QR code" button. Embedded pages from
+        // other sites still get none; the phone asks the visitor before it is used.
+        $response->headers->set('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
 
         if (app()->isProduction() && $request->isSecure()) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
