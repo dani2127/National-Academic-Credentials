@@ -71,7 +71,10 @@
                             </div>
                         </div>
                     </div>
-                    <p class="hero-form-hint mt-2 mb-0 text-center">Or scan a certificate QR code to verify instantly</p>
+                    <div class="hero-scan mt-3">
+                        @include('partials.qr-scan', ['id' => 'hero-qr-scanner', 'class' => 'btn btn-scan w-100'])
+                    </div>
+                    <p class="hero-form-hint mt-2 mb-0 text-center">{{ __('Or scan the QR code on the certificate with your phone camera') }}</p>
                 </form>
             </div>
         </div>

@@ -8,6 +8,7 @@ import Alpine from 'alpinejs';
 import { initTheme } from './theme';
 import { initLayout } from './layout';
 import { initChatWidget } from './components/chat-widget';
+import { initQrScan } from './components/qr-scan';
 
 // Page scripts use Bootstrap's JS API (modals, alerts), and Alpine for small
 // interactions such as the graduate's "Copy verification link" button.
@@ -18,3 +19,4 @@ Alpine.start();
 initTheme();
 initLayout();
 initChatWidget();
+initQrScan();

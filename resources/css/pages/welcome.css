@@ -143,6 +143,17 @@ body { margin: 0; overflow-x: hidden; }
 .hero-form .form-select option { color: #1a202c; background: #fff; }
 .hero-form-hint { font-size: var(--nacvs-fs-sm); color: rgba(255, 255, 255, .7); }
 
+/* Phone-only "Scan the QR code" button in the hero (partials/qr-scan) */
+.btn-scan {
+    padding: 12px 20px;
+    border-radius: var(--nacvs-radius);
+    border: 1px solid rgba(255, 255, 255, .45);
+    background: rgba(255, 255, 255, .08);
+    color: #fff;
+    font-weight: 600;
+}
+.btn-scan:hover, .btn-scan:focus-visible, .btn-scan:active { background: rgba(255, 255, 255, .16); color: #fff; border-color: rgba(255, 255, 255, .7); }
+
 .btn-verify {
     padding: 12px 28px;
     border-radius: var(--nacvs-radius);
