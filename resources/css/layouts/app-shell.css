@@ -705,3 +705,23 @@ body { margin: 0; }
 
 /* Fraud page: notes box beside the decision buttons */
 .signal-notes { width: auto; min-width: 140px; flex: 1 1 140px; }
+
+/* My QR code page (graduate/qr.blade.php) */
+[x-cloak] { display: none !important; }
+.qr-page-code {
+    width: min(100%, 280px);
+    margin-inline: auto;
+    padding: 12px;
+    border: 1px solid var(--nacvs-border);
+    border-radius: var(--nacvs-radius-lg);
+    background: #fff;           /* a QR code needs white around it, in dark mode too */
+}
+.qr-page-code svg { display: block; width: 100%; height: auto; }
+.qr-page .cert-number { white-space: nowrap; }
+.qr-page-actions .btn { padding-block: 10px; }
+
+/* Printing: just the code and the number, on a clean page */
+@media print {
+    .nacvs-sidebar, .nacvs-header, .nacvs-overlay, .qr-page-actions, .qr-page-note, .breadcrumb, .mobile-tabbar, .chat-widget { display: none !important; }
+    .qr-page.nacvs-card { border: 0; box-shadow: none; }
+}
