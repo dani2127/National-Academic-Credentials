@@ -45,4 +45,14 @@ class VerificationResultPageTest extends TestCase
         $this->search('ETH-2025-TU-000001')->assertSee('Credential verified')->assertDontSee('Report a suspected fake');
         $this->search('ETH-2025-TU-000002')->assertSee('Not approved yet')->assertSee('Revoked');
     }
+
+    public function test_search_form_is_simple_for_the_public_and_shows_quota_errors(): void
+    {
+        $this->get(route('public.verify'))->assertOk()
+            ->assertSee('<input type="hidden" name="search_type" value="certificate_number">', false)  // no one-option dropdown
+            ->assertDontSee('id="type-fayda"', false)
+            ->assertSee('Printed on the certificate');
+
+        $this->withSession(['error' => 'No verifications left'])->get(route('public.verify'))->assertSee('No verifications left');
+    }
 }
