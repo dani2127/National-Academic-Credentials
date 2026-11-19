@@ -40,15 +40,84 @@ body { margin: 0; }
     box-shadow: var(--nacvs-shadow-md);
 }
 
+/* Verify form */
+.verify-card .form-label { margin-bottom: 6px; }
+.verify-input {
+    font-family: var(--bs-font-monospace);
+    letter-spacing: .02em;
+}
+.verify-input::placeholder { color: var(--nacvs-text-soft); opacity: 1; }
+.verify-card .form-text { color: var(--nacvs-text-muted); }
+
+/* Certificate / Fayda switch (signed-in employers only) */
+.verify-type {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    border-radius: var(--nacvs-radius-lg, 12px);
+    background: var(--nacvs-surface-muted);
+    border: 1px solid var(--nacvs-border);
+}
+.verify-type label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 12px;
+    border-radius: calc(var(--nacvs-radius-lg, 12px) - 4px);
+    font-weight: 600;
+    color: var(--nacvs-text-muted);
+    cursor: pointer;
+    transition: background-color .15s, color .15s;
+}
+.verify-type .btn-check:checked + label {
+    background: var(--nacvs-surface);
+    color: var(--nacvs-primary-text);
+    box-shadow: var(--nacvs-shadow-sm, 0 1px 2px rgba(15, 23, 42, .08));
+}
+.verify-type .btn-check:focus-visible + label { outline: 2px solid var(--nacvs-primary); outline-offset: 2px; }
+
+/* How it works, under the form */
+.verify-steps {
+    list-style: none;
+    padding: 0;
+    margin: 32px 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+.verify-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: .875rem;
+    color: var(--nacvs-text-muted);
+}
+.verify-steps strong { display: block; color: var(--nacvs-text); font-weight: 600; }
+.verify-steps-icon {
+    flex: none;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    background: var(--nacvs-primary-subtle);
+    color: var(--nacvs-primary-text);
+}
+@media (max-width: 767.98px) {
+    .verify-steps { grid-template-columns: 1fr; gap: 12px; }
+}
+
 /* Result page */
 .result-stamp {
-    width: 96px; height: 96px;
+    width: 80px; height: 80px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 2.75rem;
-    margin: 0 auto 20px;
+    font-size: 2.25rem;
+    margin: 0 auto 16px;
 }
 .result-stamp--success { background: var(--nacvs-tone-success-bg); color: var(--nacvs-tone-success-fg); }
 .result-stamp--warning { background: var(--nacvs-tone-warning-bg); color: var(--nacvs-tone-warning-fg); }
@@ -84,10 +153,34 @@ body { margin: 0; }
 .qr-box img { width: 100%; max-width: 140px; }
 .qr-box .text-muted { color: #556070 !important; }
 
+/* One thin coloured edge per result: green verified, amber not approved, red not found */
+.result-card { border-top: 4px solid var(--result-tone, var(--nacvs-border)); }
+.result-card--success { --result-tone: var(--bs-success); }
+.result-card--warning { --result-tone: var(--bs-warning); }
+.result-card--danger  { --result-tone: var(--bs-danger); }
+.result-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; }
+
 .result-note {
+    padding: 12px 16px;
+    border-radius: var(--nacvs-radius);
+    font-size: var(--nacvs-fs-sm);
+    color: var(--bs-success-text-emphasis);
     background: var(--bs-success-bg-subtle);
     border: 1px solid var(--bs-success-border-subtle);
 }
+
+/* Not found: what to check, search again, then (quietly) report */
+.result-help {
+    padding: 16px 20px;
+    border-radius: var(--nacvs-radius);
+    background: var(--nacvs-surface-muted);
+    border: 1px solid var(--nacvs-border-subtle);
+}
+.result-help ul { padding-left: 1.2rem; }
+.result-help li { margin-bottom: 4px; }
+.result-help code, .result-card .cert-code { white-space: nowrap; }
+.result-retry .form-control { font-family: var(--bs-font-monospace); }
+.result-report { padding-top: 16px; border-top: 1px dashed var(--nacvs-border); text-align: center; }
 
 @media (max-width: 575.98px) {
     .public-card { padding: 24px 18px; }
