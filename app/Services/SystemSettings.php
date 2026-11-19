@@ -18,6 +18,12 @@ class SystemSettings
         'cert_prefix'            => 'nacvs.cert_prefix',
         'fraud_lookup_threshold' => 'nacvs.fraud_lookup_threshold',
         'max_bulk_records'       => 'nacvs.max_bulk_records',
+        'public_checks_per_minute' => 'nacvs.public_checks_per_minute',
+        'public_checks_per_hour'   => 'nacvs.public_checks_per_hour',
+        'public_checks_per_day'    => 'nacvs.public_checks_per_day',
+        'public_miss_limit'        => 'nacvs.public_miss_limit',
+        'public_miss_wait_minutes' => 'nacvs.public_miss_wait_minutes',
+        'fraud_reports_per_day'    => 'nacvs.fraud_reports_per_day',
     ];
 
     private const CACHE_KEY = 'nacvs.system_settings';

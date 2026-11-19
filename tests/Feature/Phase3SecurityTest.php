@@ -107,6 +107,11 @@ class Phase3SecurityTest extends TestCase
 
     public function test_public_lookups_are_rate_limited(): void
     {
+        // The route limit is the backstop behind the public check limits (PublicLookupGuard)
+        app(\App\Services\SystemSettings::class)->save([
+            'public_checks_per_minute' => 60, 'public_checks_per_hour' => 1000, 'public_checks_per_day' => 1000, 'public_miss_limit' => 50,
+        ]);
+
         for ($i = 0; $i < 30; $i++) {
             $this->get(route('public.verify.show', 'ETH-2025-TU-' . str_pad($i, 6, '0', STR_PAD_LEFT)))->assertOk();
         }

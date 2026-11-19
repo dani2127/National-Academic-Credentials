@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ChatbotEscalation extends Model
 {
     protected $fillable = [
-        'conversation_id', 'user_question', 'escalation_type',
+        'conversation_id', 'user_question', 'reported_certificate', 'report_count', 'escalation_type',
         'institution_id', 'assigned_to', 'status', 'staff_response',
         'resolved_by', 'resolved_at',
     ];

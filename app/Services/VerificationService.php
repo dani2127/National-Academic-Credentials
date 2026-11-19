@@ -44,8 +44,9 @@ class VerificationService
             'was_valid'    => $graduate?->isVerified() ?? false,
         ]);
 
-        if ($graduate) {
-            $this->fraud->checkAfterVerification($query, $context['verifier_ip'] ?? '0.0.0.0');
+        // Bulk lists are an employer's own hiring list, not a pattern of public checks
+        if ($logType !== 'bulk') {
+            $this->fraud->checkAfterVerification($graduate, $query, $context['verifier_ip'] ?? null);
         }
 
         return new VerificationResult($graduate, $log);

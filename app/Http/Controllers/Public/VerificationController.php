@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Models\Graduate;
 use App\Services\PdfService;
+use App\Services\PublicLookupGuard;
 use App\Services\SubscriptionService;
 use App\Services\VerificationService;
 use Illuminate\Http\Request;
@@ -13,7 +14,8 @@ class VerificationController extends Controller
 {
     public function __construct(
         private VerificationService $verifier,
-        private SubscriptionService $subscriptionService
+        private SubscriptionService $subscriptionService,
+        private PublicLookupGuard $guard,
     ) {}
 
     public function index()
@@ -36,6 +38,10 @@ class VerificationController extends Controller
         ], [
             'search_type.in' => __('Searching by Fayda National ID is only available to signed-in employers. Please use the certificate number.'),
         ]);
+        if ($wait = $this->guard->waitSeconds($request->ip(), $user)) {
+            return $this->limited($wait);
+        }
+
         $subscription = null;
 
         // Employers verify against their subscription quota (taken atomically up front)
@@ -69,11 +75,22 @@ class VerificationController extends Controller
 
     public function show(string $certificate)
     {
+        if ($wait = $this->guard->waitSeconds(request()->ip(), auth()->user())) {
+            return $this->limited($wait);
+        }
+
         $result = $this->verifier->verify(VerificationService::TYPE_CERTIFICATE, $certificate, 'qr_code', [
             'verifier_ip' => request()->ip(),
         ]);
 
         return view('public.result', ['graduate' => $result->graduate, 'certificate' => $certificate]);
+    }
+
+    /** Friendly "please wait" page (HTTP 429) when a visitor reached the public limits. */
+    private function limited(int $seconds)
+    {
+        return response()->view('public.limited', ['minutes' => PublicLookupGuard::minutes($seconds)], 429)
+            ->header('Retry-After', (string) $seconds);
     }
 
     public function downloadCertificate(Graduate $graduate, PdfService $pdf)

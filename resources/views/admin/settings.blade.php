@@ -23,15 +23,48 @@
                             <div class="form-text">Prefix for generated certificate numbers (e.g. ETH → ETH-2024-AAU-000001)</div>
                         </div>
                         <div class="col-md-6">
-                            <label for="field-fraud-threshold" class="form-label fw-semibold">Fraud Detection Threshold</label>
+                            <label for="field-fraud-threshold" class="form-label fw-semibold">Suspicious Activity Threshold</label>
                             <input id="field-fraud-threshold" type="number" name="fraud_threshold" class="form-control" min="1" max="100"
                                 value="{{ $settings['fraud_threshold'] ?? 5 }}">
-                            <div class="form-text">Number of lookups per certificate per hour to trigger a fraud flag</div>
+                            <div class="form-text">Checks of one number within an hour before the Ministry sees a suspicious-activity lead</div>
                         </div>
                         <div class="col-md-6">
                             <label for="field-max-bulk" class="form-label fw-semibold">Max Bulk Verification Records</label>
                             <input id="field-max-bulk" type="number" name="max_bulk" class="form-control" min="10" max="5000"
                                 value="{{ $settings['max_bulk'] ?? 500 }}">
+                        </div>
+                        <div class="col-12"><h3 class="h6 fw-bold mt-2 mb-0">Public checks (visitors without an employer account)</h3></div>
+                        <div class="col-md-6">
+                            <label for="field-public-checks-per-minute" class="form-label fw-semibold">Public checks per minute</label>
+                            <input id="field-public-checks-per-minute" type="number" name="public_checks_per_minute" class="form-control" min="1" max="60" required
+                                value="{{ $settings['public_checks_per_minute'] }}" aria-describedby="field-public-checks-per-minute-hint">
+                            <div id="field-public-checks-per-minute-hint" class="form-text">Per address, for visitors without an employer account</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="field-public-checks-per-hour" class="form-label fw-semibold">Public checks per hour</label>
+                            <input id="field-public-checks-per-hour" type="number" name="public_checks_per_hour" class="form-control" min="1" max="1000" required
+                                value="{{ $settings['public_checks_per_hour'] }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="field-public-checks-per-day" class="form-label fw-semibold">Public checks per day</label>
+                            <input id="field-public-checks-per-day" type="number" name="public_checks_per_day" class="form-control" min="1" max="10000" required
+                                value="{{ $settings['public_checks_per_day'] }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="field-public-miss-limit" class="form-label fw-semibold">“Not found” results before a wait</label>
+                            <input id="field-public-miss-limit" type="number" name="public_miss_limit" class="form-control" min="1" max="50" required
+                                value="{{ $settings['public_miss_limit'] }}" aria-describedby="field-public-miss-limit-hint">
+                            <div id="field-public-miss-limit-hint" class="form-text">Counted within 10 minutes</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="field-public-miss-wait-minutes" class="form-label fw-semibold">Wait after too many “Not found” (minutes)</label>
+                            <input id="field-public-miss-wait-minutes" type="number" name="public_miss_wait_minutes" class="form-control" min="1" max="1440" required
+                                value="{{ $settings['public_miss_wait_minutes'] }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="field-fraud-reports-per-day" class="form-label fw-semibold">Fraud reports per visitor per day</label>
+                            <input id="field-fraud-reports-per-day" type="number" name="fraud_reports_per_day" class="form-control" min="1" max="100" required
+                                value="{{ $settings['fraud_reports_per_day'] }}">
                         </div>
                         <div class="col-md-6">
                             <label for="system-email" class="form-label fw-semibold">System Email (From)</label>

@@ -9,6 +9,8 @@
     // A real certificate number goes straight to the assistant, which checks it and offers
     // to send a fraud report to the Ministry; anything else starts the fraud conversation.
     $looksLikeCertificate = (bool) preg_match('/^[A-Z]{2,5}-\d{4}-[A-Z0-9]+-\d+$/i', trim($searched));
+    // Employers with a plan see the full record; the free public answer is shorter
+    $fullDetails = \App\Services\PublicLookupGuard::hasEmployerPlan(auth()->user());
 @endphp
 
 @section('content')
@@ -55,13 +57,15 @@
                             <dt class="detail-label">{{ __('Approved by') }}</dt>
                             <dd class="text-success-emphasis fw-semibold"><i class="ph-duotone ph-bank me-1" aria-hidden="true"></i>{{ __('Ministry of Education, Ethiopia') }}</dd>
                         </div>
+                        @if($fullDetails)
                         <div class="detail-row">
                             <dt class="detail-label">{{ __('Approved on') }}</dt>
                             <dd>{{ $graduate->moe_approved_at?->format('d F Y') }}</dd>
                         </div>
+                        @endif
                     </dl>
                 </div>
-                @if($qr = app(\App\Services\QrCodeService::class)->getBase64($graduate))
+                @if($fullDetails && ($qr = app(\App\Services\QrCodeService::class)->getBase64($graduate)))
                 <div class="col-md-4 text-center">
                     <div class="qr-box">
                         <img src="{{ $qr }}" alt="{{ __('Verification QR code') }}">
@@ -71,9 +75,17 @@
                 @endif
             </div>
 
-            <p class="result-note mt-4 mb-0">
+            @unless($fullDetails)
+            <p class="result-upsell mt-4 mb-0">
+                <i class="ph-duotone ph-buildings me-1" aria-hidden="true"></i>
+                {{ __('Employer accounts also see the approval date and QR code, check many certificates at once and keep a record of every check.') }}
+                <a href="{{ route('register') }}">{{ __('Sign up as an employer') }}</a>
+            </p>
+            @endunless
+
+            <p class="result-note mt-3 mb-0">
                 <i class="ph-duotone ph-lock-key me-1" aria-hidden="true"></i>
-                {{ __('Checked on :time. Every check is recorded for the Ministry\'s security audit.', ['time' => now()->format('d M Y, H:i')]) }}
+                {{ __('Checked on :time. Every check is recorded for the Ministry\'s security audit.', ['time' => now()->timezone(config('nacvs.timezone'))->format('d M Y, H:i')]) }}
             </p>
         </div>
 

@@ -13,6 +13,7 @@ use App\Services\Chatbot\GeminiClient;
 use App\Services\Chatbot\GroqClient;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
 /**
@@ -69,6 +70,7 @@ class ChatbotService
         private FaqMatcher $faqs,
         private GroqClient $groq,
         private GeminiClient $gemini,
+        private PublicLookupGuard $guard,
     ) {}
 
     public function conversationFor(string $sessionId, ?int $userId = null, string $lang = 'en'): ChatbotConversation
@@ -206,15 +208,26 @@ class ChatbotService
     {
         $checked = array_slice($certNumbers, 0, self::MAX_CERTS);
         $results = [];
-        foreach ($checked as $certNo) {
+        $wait = 0;
+        foreach ($checked as $i => $certNo) {
+            // Same limits as the Verify page: the chat is not a way around them
+            if ($wait = $this->guard->waitSeconds(request()?->ip(), auth()->user())) {
+                $checked = array_slice($checked, 0, $i);
+                break;
+            }
             $results[$certNo] = $this->verifier->verify(VerificationService::TYPE_CERTIFICATE, $certNo, 'chatbot', [
                 'verifier_ip' => request()?->ip(),
                 'verified_by' => auth()->id(),
             ]);
         }
 
+        $limitedNote = $wait ? __('chatbot.limited', ['minutes' => PublicLookupGuard::minutes($wait)], $lang) : null;
+        if (!$checked) {
+            return ['text' => $limitedNote, 'type' => 'database'];
+        }
+
         // One number: the full answer
-        if (count($checked) === 1) {
+        if (count($checked) === 1 && !$limitedNote) {
             $certNo = $checked[0];
             $result = $results[$certNo];
 
@@ -250,7 +263,10 @@ class ChatbotService
                 $lines[] = __('chatbot.line_not_verified', ['cert' => $certNo], $lang);
             }
         }
-        if (count($certNumbers) > self::MAX_CERTS) {
+        if ($limitedNote) {
+            $lines[] = '';
+            $lines[] = $limitedNote;
+        } elseif (count($certNumbers) > self::MAX_CERTS) {
             $lines[] = '';
             $lines[] = __('chatbot.too_many', ['max' => self::MAX_CERTS], $lang);
         }
@@ -513,11 +529,35 @@ class ChatbotService
     /** "Yes, report it": a ticket for the Ministry's Fraud page. Returns the reply text. */
     public function fileFraudReport(ChatbotConversation $conversation, string $certNumber, ?string $details, string $lang): string
     {
-        $this->escalate(
-            conversationId: $conversation->id,
-            userQuestion:   "Suspected fraudulent certificate: {$certNumber}." . (filled($details) ? " Details: {$details}" : ''),
-            type:           'fraud_officer',
-        );
+        $certNumber = strtoupper(trim($certNumber));
+
+        // A few reports per visitor per day (Admin → Settings): each one is work for the Ministry
+        $key = 'fraud-reports-day:' . (request()?->ip() ?: $conversation->session_id);
+        if (RateLimiter::tooManyAttempts($key, max(app(SystemSettings::class)->int('fraud_reports_per_day'), 1))) {
+            return __('chatbot.fraud_report_limit', [], $lang);
+        }
+        RateLimiter::hit($key, 86400);
+
+        $line = "Suspected fraudulent certificate: {$certNumber}." . (filled($details) ? ' Details: ' . Str::limit($details, 500) : '');
+
+        // One open report per number: more reports raise its count instead of adding rows
+        $open = ChatbotEscalation::fraudReports()->open()->where('reported_certificate', $certNumber)->first();
+        if ($open) {
+            if ($open->conversation_id !== $conversation->id) {      // the same visitor repeating counts once
+                $open->increment('report_count');
+            }
+            if (filled($details)) {
+                $open->update(['user_question' => Str::limit($open->user_question . "\n\n" . $line, 5000, '')]);
+            }
+        } else {
+            ChatbotEscalation::create([
+                'conversation_id'      => $conversation->id,
+                'user_question'        => $line,
+                'reported_certificate' => $certNumber,
+                'escalation_type'      => 'fraud_officer',
+                'status'               => 'open',
+            ]);
+        }
 
         return __('chatbot.fraud_filed', ['cert' => $certNumber], $lang);
     }

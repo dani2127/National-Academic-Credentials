@@ -186,3 +186,13 @@ body { margin: 0; }
     .public-card { padding: 24px 18px; }
     .detail-row dd { text-align: left; }
 }
+
+/* Free answer: what an employer account adds */
+.result-upsell {
+    padding: 12px 16px;
+    border-radius: var(--nacvs-radius-lg);
+    background: var(--nacvs-primary-subtle);
+    color: var(--nacvs-text);
+    font-size: .875rem;
+}
+.result-upsell a { font-weight: 600; white-space: nowrap; }
