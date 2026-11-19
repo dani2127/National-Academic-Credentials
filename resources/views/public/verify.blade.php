@@ -63,6 +63,9 @@
                 <button type="submit" class="btn btn-primary btn-lg w-100">
                     <i class="ph-duotone ph-magnifying-glass me-2" aria-hidden="true"></i>{{ __('Check credential') }}
                 </button>
+                <div class="mt-2">
+                    @include('partials.qr-scan', ['class' => 'btn btn-outline-primary btn-lg w-100'])
+                </div>
             </form>
         </div>
 
