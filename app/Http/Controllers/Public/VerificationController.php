@@ -61,8 +61,9 @@ class VerificationController extends Controller
         }
 
         return view('public.result', [
-            'graduate' => $result->graduate,
-            'query'    => $result->log->search_query,
+            'graduate'   => $result->graduate,
+            'query'      => $result->log->search_query,
+            'searchType' => $request->search_type,   // to search again the same way from the result page
         ]);
     }
 

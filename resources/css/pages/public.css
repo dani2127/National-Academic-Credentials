@@ -42,13 +42,13 @@ body { margin: 0; }
 
 /* Result page */
 .result-stamp {
-    width: 96px; height: 96px;
+    width: 80px; height: 80px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 2.75rem;
-    margin: 0 auto 20px;
+    font-size: 2.25rem;
+    margin: 0 auto 16px;
 }
 .result-stamp--success { background: var(--nacvs-tone-success-bg); color: var(--nacvs-tone-success-fg); }
 .result-stamp--warning { background: var(--nacvs-tone-warning-bg); color: var(--nacvs-tone-warning-fg); }
@@ -84,10 +84,34 @@ body { margin: 0; }
 .qr-box img { width: 100%; max-width: 140px; }
 .qr-box .text-muted { color: #556070 !important; }
 
+/* One thin coloured edge per result: green verified, amber not approved, red not found */
+.result-card { border-top: 4px solid var(--result-tone, var(--nacvs-border)); }
+.result-card--success { --result-tone: var(--bs-success); }
+.result-card--warning { --result-tone: var(--bs-warning); }
+.result-card--danger  { --result-tone: var(--bs-danger); }
+.result-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; }
+
 .result-note {
+    padding: 12px 16px;
+    border-radius: var(--nacvs-radius);
+    font-size: var(--nacvs-fs-sm);
+    color: var(--bs-success-text-emphasis);
     background: var(--bs-success-bg-subtle);
     border: 1px solid var(--bs-success-border-subtle);
 }
+
+/* Not found: what to check, search again, then (quietly) report */
+.result-help {
+    padding: 16px 20px;
+    border-radius: var(--nacvs-radius);
+    background: var(--nacvs-surface-muted);
+    border: 1px solid var(--nacvs-border-subtle);
+}
+.result-help ul { padding-left: 1.2rem; }
+.result-help li { margin-bottom: 4px; }
+.result-help code, .result-card .cert-code { white-space: nowrap; }
+.result-retry .form-control { font-family: var(--bs-font-monospace); }
+.result-report { padding-top: 16px; border-top: 1px dashed var(--nacvs-border); text-align: center; }
 
 @media (max-width: 575.98px) {
     .public-card { padding: 24px 18px; }

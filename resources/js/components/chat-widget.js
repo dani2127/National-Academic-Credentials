@@ -287,6 +287,17 @@ export function initChatWidget() {
         }
     });
 
+    // Buttons elsewhere on the page can open the assistant with a question, e.g. the
+    // "Report a suspected fake" button on a not-found result sends the certificate number,
+    // and the assistant checks it and offers to report it to the Ministry
+    document.addEventListener('click', (e) => {
+        const trigger = e.target.closest('[data-chat-ask]');
+        if (!trigger) return;
+        e.preventDefault();
+        setOpen(true);
+        send(trigger.dataset.chatAsk);
+    });
+
     renderLanguage();
 
     // Restore the conversation (only for visitors who chatted recently); badge if staff

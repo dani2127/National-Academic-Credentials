@@ -3,24 +3,32 @@
 @section('heading', __('Verification Result'))
 @section('subheading', 'National Academic Credentials Verification System')
 
+@php
+    $searched = $query ?? ($certificate ?? '');
+    $type = $searchType ?? 'certificate_number';
+    // A real certificate number goes straight to the assistant, which checks it and offers
+    // to send a fraud report to the Ministry; anything else starts the fraud conversation.
+    $looksLikeCertificate = (bool) preg_match('/^[A-Z]{2,5}-\d{4}-[A-Z0-9]+-\d+$/i', trim($searched));
+@endphp
+
 @section('content')
 <div class="row justify-content-center">
     <div class="col-lg-8">
 
         @if($graduate && $graduate->isVerified())
         {{-- VERIFIED --}}
-        <div class="public-card border-start border-5 border-success">
+        <div class="public-card result-card result-card--success">
             <div class="text-center mb-4">
                 <div class="result-stamp result-stamp--success" aria-hidden="true"><i class="ph-duotone ph-seal-check"></i></div>
-                <h2 class="h3 fw-extrabold text-success">{{ __('CREDENTIAL VERIFIED') }}</h2>
-                <p class="text-muted">{{ __('This credential is authentic and registered in the national database.') }}</p>
+                <h2 class="result-title text-success-emphasis">{{ __('Credential verified') }}</h2>
+                <p class="text-muted mb-0">{{ __('This credential is genuine and registered in the national register of the Ministry of Education.') }}</p>
             </div>
 
             <div class="row g-4">
                 <div class="col-md-8">
                     <dl class="mb-0">
                         <div class="detail-row">
-                            <dt class="detail-label">{{ __('Full Name') }}</dt>
+                            <dt class="detail-label">{{ __('Full name') }}</dt>
                             <dd class="fw-bold">{{ $graduate->full_name }}</dd>
                         </div>
                         <div class="detail-row">
@@ -36,19 +44,19 @@
                             <dd><span class="badge bg-primary px-3 py-2">{{ $graduate->degree_type }}</span></dd>
                         </div>
                         <div class="detail-row">
-                            <dt class="detail-label">{{ __('Graduation Year') }}</dt>
+                            <dt class="detail-label">{{ __('Graduation year') }}</dt>
                             <dd>{{ $graduate->graduation_year }}</dd>
                         </div>
                         <div class="detail-row">
-                            <dt class="detail-label">{{ __('Certificate Number') }}</dt>
+                            <dt class="detail-label">{{ __('Certificate number') }}</dt>
                             <dd><code class="cert-code">{{ $graduate->certificate_number }}</code></dd>
                         </div>
                         <div class="detail-row">
-                            <dt class="detail-label">{{ __('Verified By') }}</dt>
-                            <dd class="text-success fw-semibold"><i class="ph-duotone ph-bank me-1" aria-hidden="true"></i>{{ __('Ministry of Education, Ethiopia') }}</dd>
+                            <dt class="detail-label">{{ __('Approved by') }}</dt>
+                            <dd class="text-success-emphasis fw-semibold"><i class="ph-duotone ph-bank me-1" aria-hidden="true"></i>{{ __('Ministry of Education, Ethiopia') }}</dd>
                         </div>
                         <div class="detail-row">
-                            <dt class="detail-label">{{ __('Verified On') }}</dt>
+                            <dt class="detail-label">{{ __('Approved on') }}</dt>
                             <dd>{{ $graduate->moe_approved_at?->format('d F Y') }}</dd>
                         </div>
                     </dl>
@@ -57,56 +65,83 @@
                 <div class="col-md-4 text-center">
                     <div class="qr-box">
                         <img src="{{ $qr }}" alt="{{ __('Verification QR code') }}">
-                        <div class="text-muted mt-2 fs-2xs">{{ __('Scan to re-verify') }}</div>
+                        <div class="text-muted mt-2 fs-2xs">{{ __('Scan to check again') }}</div>
                     </div>
                 </div>
                 @endif
             </div>
 
-            <div class="result-note mt-4 p-3 rounded-3">
-                <small class="text-success"><i class="ph-duotone ph-lock-key me-1" aria-hidden="true"></i>
-                    {{ __('Verified at') }} {{ now()->format('d M Y, H:i') }} · {{ __('Search logged for security audit.') }}
-                </small>
-            </div>
+            <p class="result-note mt-4 mb-0">
+                <i class="ph-duotone ph-lock-key me-1" aria-hidden="true"></i>
+                {{ __('Checked on :time. Every check is recorded for the Ministry\'s security audit.', ['time' => now()->format('d M Y, H:i')]) }}
+            </p>
         </div>
 
         @elseif($graduate && !$graduate->isVerified())
-        {{-- FOUND BUT NOT VERIFIED --}}
-        <div class="public-card border-start border-5 border-warning">
+        {{-- FOUND BUT NOT APPROVED (in progress, rejected or revoked) --}}
+        <div class="public-card result-card result-card--warning">
             <div class="text-center mb-4">
-                <div class="result-stamp result-stamp--warning" aria-hidden="true"><i class="ph-duotone ph-warning"></i></div>
-                <h2 class="h3 fw-extrabold text-warning">{{ __('CREDENTIAL NOT FULLY VERIFIED') }}</h2>
-                <p class="text-muted">A matching record was found, but it has <strong>not yet received Ministry of Education approval</strong>.</p>
+                <div class="result-stamp result-stamp--warning" aria-hidden="true"><i class="ph-duotone ph-hourglass-medium"></i></div>
+                <h2 class="result-title text-warning-emphasis">{{ __('Not approved yet') }}</h2>
+                <p class="text-muted mb-0">{{ __('A matching record exists, but the Ministry of Education has not approved it. Do not accept it as a verified credential.') }}</p>
             </div>
-            <div class="alert alert-warning mb-0">
-                <strong>{{ __('Current Status') }}:</strong> {{ $graduate->status_label }}<br>
-                {{ __('This credential may still be in the approval process. Do not accept it as verified.') }}
-            </div>
+            <dl class="mb-0">
+                <div class="detail-row">
+                    <dt class="detail-label">{{ __('Searched for') }}</dt>
+                    <dd><code class="cert-code">{{ $searched }}</code></dd>
+                </div>
+                <div class="detail-row">
+                    <dt class="detail-label">{{ __('Current status') }}</dt>
+                    <dd class="fw-semibold">{{ $graduate->status_label }}</dd>
+                </div>
+            </dl>
         </div>
 
         @else
-        {{-- NOT FOUND --}}
-        <div class="public-card border-start border-5 border-danger">
+        {{-- NOT FOUND: usually a typing mistake, sometimes a fake --}}
+        <div class="public-card result-card result-card--danger">
             <div class="text-center mb-4">
-                <div class="result-stamp result-stamp--danger" aria-hidden="true"><i class="ph-duotone ph-prohibit"></i></div>
-                <h2 class="h3 fw-extrabold text-danger">{{ __('CREDENTIAL NOT FOUND') }}</h2>
-                <p class="text-muted">We could not find <strong>"{{ $query ?? ($certificate ?? '') }}"</strong> in the national database.</p>
+                <div class="result-stamp result-stamp--danger" aria-hidden="true"><i class="ph-duotone ph-magnifying-glass"></i></div>
+                <h2 class="result-title text-danger-emphasis">{{ __('Not found in the national register') }}</h2>
+                <p class="text-muted mb-0">
+                    {{ __('No credential matches') }} <code class="cert-code">{{ $searched }}</code>
+                </p>
             </div>
-            <div class="alert alert-danger">
-                <i class="ph-duotone ph-warning me-2" aria-hidden="true"></i>
-                <strong>{{ __('Warning') }}:</strong> If someone presented this credential as genuine, it may be fraudulent.
-                Please report suspected fraud to the Ministry of Education.
+
+            <div class="result-help">
+                <h3 class="h6 fw-bold mb-2">{{ __('Before you decide, check:') }}</h3>
+                <ul class="mb-0">
+                    <li>{{ __('The number is typed exactly as on the certificate, for example') }} <code>ETH-2024-AAU-000001</code></li>
+                    <li>{{ __('It is the certificate number, not a student ID') }}</li>
+                    <li>{{ __('Very new certificates may not be approved yet. The university\'s registrar can confirm.') }}</li>
+                </ul>
             </div>
-            <div class="d-flex justify-content-center flex-wrap gap-3 mt-3">
-                <a href="{{ route('public.verify') }}" class="btn btn-outline-secondary">{{ __('Try Again') }}</a>
-                <a href="mailto:fraud@nacvs.gov.et" class="btn btn-danger">{{ __('Report Fraud') }}</a>
+
+            {{-- Search again without going back --}}
+            <form method="POST" action="{{ route('public.verify.search') }}" class="result-retry mt-4">
+                @csrf
+                <input type="hidden" name="search_type" value="{{ $type === 'fayda_id' && auth()->user()?->canLookupByFayda() ? 'fayda_id' : 'certificate_number' }}">
+                <label for="retry-query" class="form-label fw-semibold">{{ __('Check the number again') }}</label>
+                <div class="input-group">
+                    <input id="retry-query" type="text" name="search_query" value="{{ $searched }}" class="form-control" required minlength="3" maxlength="100"
+                           autocapitalize="characters" autocorrect="off" spellcheck="false">
+                    <button type="submit" class="btn btn-primary"><i class="ph-duotone ph-magnifying-glass me-1" aria-hidden="true"></i>{{ __('Check') }}</button>
+                </div>
+            </form>
+
+            <div class="result-report mt-4">
+                <p class="mb-2 text-muted small">{{ __('If someone gave you this number as a genuine certificate and it is still not found, tell the Ministry.') }}</p>
+                <button type="button" class="btn btn-outline-danger btn-sm"
+                        data-chat-ask="{{ $looksLikeCertificate ? strtoupper(trim($searched)) : __('I want to report a fake certificate') }}">
+                    <i class="ph-duotone ph-flag me-1" aria-hidden="true"></i>{{ __('Report a suspected fake') }}
+                </button>
             </div>
         </div>
         @endif
 
         <div class="d-flex justify-content-center flex-wrap gap-2 mt-4">
             <a href="{{ route('public.verify') }}" class="btn btn-outline-primary">
-                <i class="ph-duotone ph-arrow-left me-1" aria-hidden="true"></i>{{ __('Verify Another') }}
+                <i class="ph-duotone ph-arrow-left me-1" aria-hidden="true"></i>{{ __('Check another') }}
             </a>
             <a href="{{ route('home') }}" class="btn btn-outline-secondary">{{ __('Home') }}</a>
         </div>
