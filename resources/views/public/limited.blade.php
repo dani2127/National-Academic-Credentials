@@ -11,7 +11,7 @@
                 <div class="result-stamp result-stamp--warning" aria-hidden="true"><i class="ph-duotone ph-clock-countdown"></i></div>
                 <h2 class="result-title text-warning-emphasis">{{ __('Please wait a little') }}</h2>
                 <p class="text-muted mb-0">
-                    {{ trans_choice('You have made many checks in a short time. You can check again in :count minute.|You have made many checks in a short time. You can check again in :count minutes.', $minutes, ['count' => $minutes]) }}
+                    {{ __('You have made many checks in a short time. You can check again in :wait.', ['wait' => $wait]) }}
                 </p>
             </div>
 

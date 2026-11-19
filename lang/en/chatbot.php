@@ -12,7 +12,7 @@ return [
     'not_found' => "⚠️ **Certificate not found:** `:cert`\n\nThis certificate number does not exist in the NACVS database. This may indicate a fraudulent document.\n\n**What to do:**\n- Double-check the certificate number for typos\n- If you received this from a job applicant, consider reporting it\n\nWould you like to **report this as suspicious**? Reply **yes** to send a report to the Ministry of Education.",
     'several_checked' => 'I checked :count certificate numbers:',
     'too_many' => 'I check up to :max certificate numbers per message. Send the others in another message.',
-    'limited' => 'You have made many checks in a short time. Please try again in :minutes minute(s). Organisations that check often can sign up as an employer.',
+    'limited' => 'You have made many checks in a short time. Please try again in :wait. Organisations that check often can sign up as an employer.',
     'incomplete_cert' => "`:text` doesn't look like a complete certificate number. NACVS certificate numbers have 4 parts, for example `ETH-2024-AAU-000001` (prefix, year, institution, number). Please check the number on the certificate and try again.",
     'fayda_sign_in' => '🔒 Looking up a credential by **Fayda National ID** is only available to signed-in employers. Anyone can verify a credential with its **certificate number** (for example `ETH-2024-AAU-000001`).',
     'fayda_verified' => "✅ **VERIFIED** — Fayda ID `:id` is linked to an approved credential.\n\n**Name:** :name\n**Institution:** :institution\n**Degree:** :degree in :program",

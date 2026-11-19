@@ -78,6 +78,53 @@ class PublicLookupProtectionTest extends TestCase
         $this->check('ETH-2025-TU-000001')->assertOk()->assertSee('Credential verified');
     }
 
+    /** Four numbers that don't exist, two minutes apart, then the time until the wait ends. */
+    private function guessFour(string $ip, string $prefix): void
+    {
+        foreach (range(1, 4) as $i) {
+            $this->lookup("ETH-2025-TU-{$prefix}{$i}", $ip);
+            $this->travel(2)->minutes();
+        }
+    }
+
+    public function test_guessing_again_makes_the_wait_longer_one_six_then_twenty_four_hours(): void
+    {
+        $guard = app(PublicLookupGuard::class);
+
+        $this->guessFour('10.0.3.1', '9100');                  // 1st time: 1 hour from the 4th miss
+        $this->assertSame(58 * 60, $guard->waitSeconds('10.0.3.1'));
+        $this->travel(1)->hours();
+
+        $this->guessFour('10.0.3.1', '9200');                  // 2nd time: 6 hours
+        $this->assertSame(6 * 3600 - 120, $guard->waitSeconds('10.0.3.1'));
+        $this->check('ETH-2025-TU-000001', '10.0.3.1')->assertStatus(429)->assertSee('check again in 6 hours');
+        $this->travel(6)->hours();
+
+        $this->guessFour('10.0.3.1', '9300');                  // 3rd time and after: 24 hours
+        $this->assertSame(24 * 3600 - 120, $guard->waitSeconds('10.0.3.1'));
+        $this->travel(24)->hours();
+        $this->guessFour('10.0.3.1', '9400');
+        $this->assertSame(24 * 3600 - 120, $guard->waitSeconds('10.0.3.1'));
+
+        // Trying again while waiting changes nothing
+        foreach (range(1, 5) as $i) {
+            $this->check('ETH-2025-TU-000001', '10.0.3.1')->assertStatus(429);
+        }
+        $this->assertSame(24 * 3600 - 120, $guard->waitSeconds('10.0.3.1'));
+    }
+
+    public function test_two_quiet_days_start_the_wait_again_at_one_hour(): void
+    {
+        $guard = app(PublicLookupGuard::class);
+        $this->guessFour('10.0.3.2', '9100');
+        $this->travel(1)->hours();
+        $this->guessFour('10.0.3.2', '9200');                  // 6 hours
+
+        $this->travel(PublicLookupGuard::REPEAT_MEMORY_HOURS + 1)->hours();
+        $this->guessFour('10.0.3.2', '9300');
+        $this->assertSame(58 * 60, $guard->waitSeconds('10.0.3.2'));
+    }
+
     public function test_hourly_and_daily_limits(): void
     {
         foreach (range(1, 15) as $i) {

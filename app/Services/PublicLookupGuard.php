@@ -18,6 +18,12 @@ class PublicLookupGuard
     /** Misses (numbers that don't exist) count towards the wait when this close together. */
     public const MISS_WINDOW_MINUTES = 10;
 
+    /** Each wait for guessing again is this many times `public_miss_wait_minutes`: 1 h, 6 h, then 24 h. */
+    public const STEPS = [1, 6, 24];
+
+    /** Earlier waits count for this long; after two quiet days an address starts again at 1 hour. */
+    public const REPEAT_MEMORY_HOURS = 48;
+
     public function __construct(private SystemSettings $settings) {}
 
     /** Everyone except employers with an active plan (signing up is free, so the plan is what counts). */
@@ -54,28 +60,67 @@ class PublicLookupGuard
             }
         }
 
-        // Too many numbers that don't exist close together: a longer wait, counted from the last one
-        $missLimit = max($this->settings->int('public_miss_limit'), 1);
-        $missWait  = $this->settings->int('public_miss_wait_minutes');
-        // Far enough back to see the whole group of misses behind a wait that is still running
-        $misses = $this->checks($ip)->whereNull('graduate_id')
-            ->where('created_at', '>=', $now->copy()->subMinutes($missWait + self::MISS_WINDOW_MINUTES))
-            ->orderByDesc('created_at')->limit($missLimit)->pluck('created_at')
-            ->map(fn ($at) => Carbon::parse($at));
-
-        if ($misses->count() === $missLimit
-            && $misses->last()->diffInMinutes($misses->first(), true) <= self::MISS_WINDOW_MINUTES) {
-            $until = $misses->first()->copy()->addMinutes($missWait);
+        // Too many numbers that don't exist close together: a wait that grows each time it happens again
+        if ($until = $this->guessingWaitEndsAt($ip, $now)) {
             $wait = max($wait, $this->secondsUntil($until, $now));
         }
 
         return $wait;
     }
 
+    /**
+     * When the current wait for guessing ends, or null when there is none.
+     *
+     * Replays this address's misses from the last REPEAT_MEMORY_HOURS: every time
+     * `public_miss_limit` of them fall within MISS_WINDOW_MINUTES, the address waits, and
+     * each new wait is longer (STEPS × `public_miss_wait_minutes`: 1 h, 6 h, 24 h by default).
+     * Blocked tries are never logged, so retrying while waiting changes nothing.
+     */
+    private function guessingWaitEndsAt(string $ip, Carbon $now): ?Carbon
+    {
+        $missLimit = max($this->settings->int('public_miss_limit'), 1);
+        $baseWait  = max($this->settings->int('public_miss_wait_minutes'), 1);
+
+        $misses = $this->checks($ip)->whereNull('graduate_id')
+            ->where('created_at', '>=', $now->copy()->subHours(self::REPEAT_MEMORY_HOURS))
+            ->orderBy('created_at')->pluck('created_at')
+            ->map(fn ($at) => Carbon::parse($at));
+
+        $recent = [];      // misses since the last wait, within the window
+        $strikes = 0;
+        $until = null;
+        foreach ($misses as $at) {
+            if ($until && $at->lessThan($until)) {
+                continue;  // can't normally happen (blocked tries aren't logged), but never count twice
+            }
+            $recent = array_values(array_filter($recent, fn (Carbon $t) => $t->diffInMinutes($at, true) <= self::MISS_WINDOW_MINUTES));
+            $recent[] = $at;
+
+            if (count($recent) >= $missLimit) {
+                $step = self::STEPS[min($strikes, count(self::STEPS) - 1)];
+                $until = $at->copy()->addMinutes($baseWait * $step);
+                $strikes++;
+                $recent = [];
+            }
+        }
+
+        return $until && $until->greaterThan($now) ? $until : null;
+    }
+
     /** Minutes to show the visitor, never "0 minutes". */
     public static function minutes(int $seconds): int
     {
         return max(1, (int) ceil($seconds / 60));
+    }
+
+    /** The wait in words: "1 minute", "58 minutes", "6 hours". */
+    public static function humanWait(int $seconds, ?string $locale = null): string
+    {
+        $minutes = self::minutes($seconds);
+
+        return $minutes < 120
+            ? trans_choice(':count minute|:count minutes', $minutes, [], $locale)
+            : trans_choice(':count hour|:count hours', (int) ceil($minutes / 60), [], $locale);
     }
 
     /** Checks from this address that count towards the public limits (not employer or bulk ones). */

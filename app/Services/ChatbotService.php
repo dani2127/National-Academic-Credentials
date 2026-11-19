@@ -221,7 +221,7 @@ class ChatbotService
             ]);
         }
 
-        $limitedNote = $wait ? __('chatbot.limited', ['minutes' => PublicLookupGuard::minutes($wait)], $lang) : null;
+        $limitedNote = $wait ? __('chatbot.limited', ['wait' => PublicLookupGuard::humanWait($wait, $lang)], $lang) : null;
         if (!$checked) {
             return ['text' => $limitedNote, 'type' => 'database'];
         }
