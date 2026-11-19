@@ -263,7 +263,7 @@
                     @endif
 
                     @if($graduate->hasQrCode())
-                        <a href="{{ route('graduate.credential.qr') }}" target="_blank" class="btn btn-outline-secondary w-100 mb-2">
+                        <a href="{{ route('graduate.credential.qr') }}" class="btn btn-outline-secondary w-100 mb-2">
                             <i class="ph-duotone ph-qr-code me-2" aria-hidden="true"></i>{{ __('View QR Code') }}
                         </a>
                     @endif

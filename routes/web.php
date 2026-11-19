@@ -195,7 +195,8 @@ Route::middleware(['auth', 'role:graduate|super-admin'])
         Route::get('/dashboard', [GraduateDashboardController::class, 'index'])->name('dashboard');
         Route::get('/credential', [GraduateDashboardController::class, 'credential'])->name('credential');
         Route::get('/credential/pdf', [GraduateDashboardController::class, 'downloadPdf'])->name('credential.pdf');
-        Route::get('/credential/qr', [GraduateDashboardController::class, 'qrCode'])->name('credential.qr');
+        Route::get('/credential/qr', [GraduateDashboardController::class, 'qrPage'])->name('credential.qr');
+        Route::get('/credential/qr.svg', [GraduateDashboardController::class, 'qrCode'])->name('credential.qr.svg');
         Route::get('/errors/create', [GraduateDashboardController::class, 'createErrorReport'])->name('errors.create');
         Route::post('/errors', [GraduateDashboardController::class, 'storeErrorReport'])->name('errors.store');
     });

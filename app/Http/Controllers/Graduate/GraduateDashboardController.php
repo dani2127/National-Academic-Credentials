@@ -55,12 +55,29 @@ class GraduateDashboardController extends Controller
     /**
      * Return/display QR code image.
      */
+    /** The QR code page: the code large, what it is for, and download / print / copy. */
+    public function qrPage()
+    {
+        $graduate = $this->getMyGraduate();
+        abort_unless($graduate && $graduate->hasQrCode(), 404, 'QR code not yet available.');
+
+        return view('graduate.qr', [
+            'graduate' => $graduate,
+            'qrSvg'    => $this->qrCodeService->svg($graduate),
+            'link'     => route('public.verify.show', $graduate->certificate_number),
+        ]);
+    }
+
+    /** The QR code as an image file (the Download button). */
     public function qrCode()
     {
         $graduate = $this->getMyGraduate();
         abort_unless($graduate && $graduate->hasQrCode(), 404, 'QR code not yet available.');
 
-        return response($this->qrCodeService->svg($graduate), 200)->header('Content-Type', 'image/svg+xml');
+        return response($this->qrCodeService->svg($graduate), 200, [
+            'Content-Type'        => 'image/svg+xml',
+            'Content-Disposition' => 'attachment; filename="' . $graduate->certificate_number . '-qr.svg"',
+        ]);
     }
 
     /**
