@@ -433,5 +433,7 @@
     "Credit for your current plan": "ለአሁኑ እቅድዎ ክሬዲት",
     "You pay today": "ዛሬ የሚከፍሉት",
     "This plan costs less, so the switch is free. Unused credit is not refunded.": "ይህ እቅድ ዋጋው ያነሰ ስለሆነ ለውጡ ነፃ ነው። ያልተጠቀሙበት ክሬዲት አይመለስም።",
-    "Your plan has been changed. Nothing to pay: your credit covers it.": "እቅድዎ ተቀይሯል። የሚከፈል ነገር የለም፤ ክሬዲትዎ ይሸፍነዋል።"
+    "Your plan has been changed. Nothing to pay: your credit covers it.": "እቅድዎ ተቀይሯል። የሚከፈል ነገር የለም፤ ክሬዲትዎ ይሸፍነዋል።",
+    ":count minute|:count minutes": ":count ደቂቃ|:count ደቂቃ",
+    ":count hour|:count hours": ":count ሰዓት|:count ሰዓት"
 }

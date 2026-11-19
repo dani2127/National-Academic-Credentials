@@ -89,7 +89,7 @@ class VerificationController extends Controller
     /** Friendly "please wait" page (HTTP 429) when a visitor reached the public limits. */
     private function limited(int $seconds)
     {
-        return response()->view('public.limited', ['minutes' => PublicLookupGuard::minutes($seconds)], 429)
+        return response()->view('public.limited', ['wait' => PublicLookupGuard::humanWait($seconds)], 429)
             ->header('Retry-After', (string) $seconds);
     }
 
