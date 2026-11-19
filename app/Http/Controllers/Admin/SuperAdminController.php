@@ -142,12 +142,23 @@ class SuperAdminController extends Controller
     }
 
     // ── SETTINGS ───────────────────────────────────────────────
+    /** Public-check limits on the Settings page (PublicLookupGuard): setting key => highest allowed value */
+    private const PUBLIC_LIMITS = [
+        'public_checks_per_minute' => 60,
+        'public_checks_per_hour'   => 1000,
+        'public_checks_per_day'    => 10000,
+        'public_miss_limit'        => 50,
+        'public_miss_wait_minutes' => 1440,
+        'fraud_reports_per_day'    => 100,
+    ];
+
     public function settings(SystemSettings $systemSettings)
     {
         $settings = [
             'cert_prefix'      => $systemSettings->get('cert_prefix'),
             'fraud_threshold'  => $systemSettings->int('fraud_lookup_threshold'),
             'max_bulk'         => $systemSettings->int('max_bulk_records'),
+            ...collect(self::PUBLIC_LIMITS)->keys()->mapWithKeys(fn ($key) => [$key => $systemSettings->int($key)])->all(),
             'system_email'     => config('mail.from.address'),
             'maintenance_mode' => app()->isDownForMaintenance(),
         ];
@@ -160,12 +171,14 @@ class SuperAdminController extends Controller
             'cert_prefix'     => 'required|alpha|max:5',
             'fraud_threshold' => 'required|integer|min:1|max:100',
             'max_bulk'        => 'required|integer|min:10|max:5000',
+            ...collect(self::PUBLIC_LIMITS)->map(fn ($max) => "required|integer|min:1|max:{$max}")->all(),
         ]);
 
         $systemSettings->save([
             'cert_prefix'            => strtoupper($validated['cert_prefix']),
             'fraud_lookup_threshold' => $validated['fraud_threshold'],
             'max_bulk_records'       => $validated['max_bulk'],
+            ...collect(self::PUBLIC_LIMITS)->keys()->mapWithKeys(fn ($key) => [$key => $validated[$key]])->all(),
         ]);
 
         activity('settings')->causedBy(auth()->user())->withProperties($validated)->log('System settings updated');

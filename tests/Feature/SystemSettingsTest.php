@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\FraudFlag;
+use App\Models\FraudSignal;
 use App\Models\Graduate;
 use App\Services\CertificateNumberService;
 use App\Services\SystemSettings;
@@ -35,12 +36,15 @@ class SystemSettingsTest extends TestCase
                 'cert_prefix' => 'moe',
                 'fraud_threshold' => 2,
                 'max_bulk' => 100,
+                'public_checks_per_minute' => 5, 'public_checks_per_hour' => 20, 'public_checks_per_day' => 40,
+                'public_miss_limit' => 6, 'public_miss_wait_minutes' => 30, 'fraud_reports_per_day' => 3,
             ])->assertSessionHas('success');
 
         $settings = app(SystemSettings::class);
         $this->assertSame('MOE', $settings->get('cert_prefix'));
         $this->assertSame(2, $settings->int('fraud_lookup_threshold'));
         $this->assertSame(100, $settings->int('max_bulk_records'));
+        $this->assertSame(6, $settings->int('public_miss_limit'));
 
         $graduate = $this->makeGraduate($this->makeInstitution());
         $this->assertStringStartsWith('MOE-', app(CertificateNumberService::class)->generate($graduate->load('institution')));
@@ -63,9 +67,12 @@ class SystemSettingsTest extends TestCase
 
         $verifier = app(VerificationService::class);
         $verifier->verify(VerificationService::TYPE_CERTIFICATE, 'ETH-2025-TU-000009', 'certificate_number');
-        $this->assertSame(0, FraudFlag::count());
+        $this->assertSame(0, FraudSignal::count());
 
+        // A lead for the Ministry, not a fraud mark on the graduate
         $verifier->verify(VerificationService::TYPE_CERTIFICATE, 'ETH-2025-TU-000009', 'certificate_number');
-        $this->assertSame(1, FraudFlag::where('graduate_id', $graduate->id)->count());
+        $this->assertSame(1, FraudSignal::where('graduate_id', $graduate->id)->count());
+        $this->assertSame(0, FraudFlag::count());
+        $this->assertFalse($graduate->fresh()->is_flagged_for_fraud);
     }
 }

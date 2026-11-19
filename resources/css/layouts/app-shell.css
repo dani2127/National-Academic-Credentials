@@ -702,3 +702,6 @@ body { margin: 0; }
 
 /* Short instruction above a work queue (Ministry payments) */
 .queue-hint { margin: 0; padding: 10px 20px; font-size: var(--nacvs-fs-sm); color: var(--nacvs-text-muted); border-bottom: 1px solid var(--nacvs-border-subtle); }
+
+/* Fraud page: notes box beside the decision buttons */
+.signal-notes { width: auto; min-width: 140px; flex: 1 1 140px; }

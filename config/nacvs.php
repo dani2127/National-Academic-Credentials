@@ -14,8 +14,19 @@ return [
     // Certificate number prefix (ETH-YEAR-HEI-000001)
     'cert_prefix' => env('NACVS_CERT_PREFIX', 'ETH'),
 
-    // Fraud detection: max lookups per cert per hour before auto-flag
+    // Suspicious activity: checks of one number within an hour before the Ministry is shown a lead
     'fraud_lookup_threshold' => env('NACVS_FRAUD_THRESHOLD', 5),
+
+    // Checks without an employer account, per address (PublicLookupGuard). After
+    // `public_miss_limit` numbers that don't exist within 10 minutes the visitor waits.
+    'public_checks_per_minute' => env('NACVS_PUBLIC_CHECKS_PER_MINUTE', 3),
+    'public_checks_per_hour'   => env('NACVS_PUBLIC_CHECKS_PER_HOUR', 15),
+    'public_checks_per_day'    => env('NACVS_PUBLIC_CHECKS_PER_DAY', 30),
+    'public_miss_limit'        => env('NACVS_PUBLIC_MISS_LIMIT', 4),
+    'public_miss_wait_minutes' => env('NACVS_PUBLIC_MISS_WAIT_MINUTES', 60),
+
+    // Fraud reports one visitor may send per day
+    'fraud_reports_per_day' => env('NACVS_FRAUD_REPORTS_PER_DAY', 5),
 
     // Max records per bulk Excel verification upload
     'max_bulk_records' => env('NACVS_MAX_BULK', 500),

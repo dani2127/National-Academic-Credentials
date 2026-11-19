@@ -48,7 +48,15 @@ class CertificateFilesTest extends TestCase
     {
         $this->verifiedGraduate();
 
+        // The QR code is part of the employer answer; the free answer is shorter
         $this->get(route('public.verify.show', 'ETH-2025-TU-000001'))
+            ->assertOk()
+            ->assertDontSee('data:image/svg+xml;base64,', false);
+
+        $employer = $this->makeUser('employer');
+        $this->makeSubscription($employer);
+        $this->actingAs($employer)
+            ->get(route('public.verify.show', 'ETH-2025-TU-000001'))
             ->assertOk()
             ->assertSee('data:image/svg+xml;base64,', false);
     }
