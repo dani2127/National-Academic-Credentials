@@ -7,24 +7,23 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\View\View;
 
 /**
  * People who signed up as registrar, dean or vice president of a university and confirmed
- * their email. They sign official records, so their university's admin decides.
+ * their email, before the public sign-up form was closed to staff. Their university's admin
+ * still decides. The list itself is shown on the Staff page (StaffController).
  */
 class StaffRequestController extends Controller
 {
-    public function index(): View
+    /** The old Staff Requests page now lives on the Staff page. */
+    public function index(): RedirectResponse
     {
-        $requests = $this->pending()->with('institutions')->oldest('email_verified_at')->get();
-
-        return view('hei.staff-requests', compact('requests'));
+        return redirect()->route('hei.staff.index');
     }
 
     public function approve(User $user): RedirectResponse
     {
-        $user = $this->pending()->findOrFail($user->id);   // only requests for the admin's own university
+        $user = self::pendingFor(auth()->user())->findOrFail($user->id);   // only requests for the admin's own university
         $user->grantRequestedRole();
 
         activity('user')->causedBy(auth()->user())->performedOn($user)->log('Staff sign-up approved');
@@ -40,7 +39,7 @@ class StaffRequestController extends Controller
 
     public function reject(User $user): RedirectResponse
     {
-        $user = $this->pending()->findOrFail($user->id);
+        $user = self::pendingFor(auth()->user())->findOrFail($user->id);
 
         // The account stays switched off and is no longer linked to the university
         $user->institutions()->detach();
@@ -52,10 +51,8 @@ class StaffRequestController extends Controller
     }
 
     /** Confirmed, still switched-off staff sign-ups for the admin's university (all, for super admins). */
-    private function pending(): Builder
+    public static function pendingFor(User $admin): Builder
     {
-        $admin = auth()->user();
-
         return User::query()
             ->whereIn('requested_role', User::STAFF_SIGNUP_ROLES)
             ->whereNotNull('email_verified_at')

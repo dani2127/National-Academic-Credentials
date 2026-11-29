@@ -35,6 +35,15 @@ class User extends Authenticatable implements MustVerifyEmail
     public const STAFF_SIGNUP_ROLES = ['hei-registrar', 'hei-dean', 'hei-vp'];
 
     /**
+     * Staff roles a university's HEI Admin may create. Vice presidents and HEI Admins are
+     * created by the super admin, so nobody at a university can create someone above them.
+     */
+    public const STAFF_INVITE_ROLES = ['hei-registrar', 'hei-dean'];
+
+    /** How long an invitation link works. */
+    public const INVITATION_DAYS = 7;
+
+    /**
      * The attributes that are mass assignable.
      */
     protected $fillable = [
@@ -77,6 +86,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'invited_at' => 'datetime',
         ];
     }
 
@@ -248,6 +258,31 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         $this->assignRole($this->requested_role);
         $this->forceFill(['is_active' => true, 'requested_role' => null])->save();
+    }
+
+    /** Invited by their university and has not yet used the link to set a password. */
+    public function awaitsInvitation(): bool
+    {
+        return $this->invited_at !== null && $this->email_verified_at === null;
+    }
+
+    /**
+     * The link in the invitation email. It is signed, expires after INVITATION_DAYS, and
+     * carries a fingerprint of the current password, so it stops working once the person
+     * sets a password or the HEI Admin sends a new invitation.
+     */
+    public function invitationUrl(): string
+    {
+        return \Illuminate\Support\Facades\URL::temporarySignedRoute(
+            'staff-invitation.show',
+            now()->addDays(self::INVITATION_DAYS),
+            ['user' => $this->id, 'hash' => $this->invitationFingerprint()]
+        );
+    }
+
+    public function invitationFingerprint(): string
+    {
+        return sha1((string) $this->password);
     }
 
     public function isHeiStaff(): bool

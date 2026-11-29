@@ -137,7 +137,7 @@ class SelfSignupTest extends TestCase
         $this->tryLogin('dean@example.com')->assertSessionHasErrors(['email' => __('Your email is confirmed. Your university admin still needs to approve your account.')]);
 
         $admin = $this->makeUser('hei-admin', $university);
-        $this->actingAs($admin)->get(route('hei.staff-requests.index'))->assertOk()->assertSee('dean@example.com');
+        $this->actingAs($admin)->get(route('hei.staff.index'))->assertOk()->assertSee('dean@example.com');
         $this->actingAs($admin)->post(route('hei.staff-requests.approve', $user))->assertSessionHas('success');
 
         $user->refresh();
@@ -161,7 +161,7 @@ class SelfSignupTest extends TestCase
         $user = $this->waitingStaffRequest('hei-vp', $aau, 'vp@example.com');
 
         $otherAdmin = $this->makeUser('hei-admin', $this->makeInstitution('JU'));
-        $this->actingAs($otherAdmin)->get(route('hei.staff-requests.index'))->assertDontSee('vp@example.com');
+        $this->actingAs($otherAdmin)->get(route('hei.staff.index'))->assertDontSee('vp@example.com');
         $this->actingAs($otherAdmin)->post(route('hei.staff-requests.approve', $user))->assertNotFound();
 
         $this->assertFalse($user->fresh()->is_active);
