@@ -31,27 +31,10 @@
                 <option value="" disabled @selected(!old('role'))>{{ __('Choose…') }}</option>
                 <option value="graduate" @selected(old('role') === 'graduate')>{{ __('Graduate') }}</option>
                 <option value="employer" @selected(old('role') === 'employer')>{{ __('Employer') }}</option>
-                <option value="hei-registrar" @selected(old('role') === 'hei-registrar')>{{ __('University Registrar') }}</option>
-                <option value="hei-dean" @selected(old('role') === 'hei-dean')>{{ __('Dean') }}</option>
-                <option value="hei-vp" @selected(old('role') === 'hei-vp')>{{ __('Vice President') }}</option>
             </select>
         </div>
         @error('role')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
-    </div>
-
-    <div class="mb-3" id="institution-field" @if(!in_array(old('role'), \App\Models\User::STAFF_SIGNUP_ROLES, true)) hidden @endif>
-        <label for="institution_id" class="form-label">{{ __('Your university') }}</label>
-        <div class="input-icon">
-            <i class="ph-duotone ph-bank" aria-hidden="true"></i>
-            <select id="institution_id" name="institution_id" class="form-select @error('institution_id') is-invalid @enderror">
-                <option value="" disabled @selected(!old('institution_id'))>{{ __('Choose your university…') }}</option>
-                @foreach($institutions as $institution)
-                    <option value="{{ $institution->id }}" @selected((string) old('institution_id') === (string) $institution->id)>{{ $institution->name }}</option>
-                @endforeach
-            </select>
-        </div>
-        @error('institution_id')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
-        <div class="form-text">{{ __('Your university admin approves staff accounts after you confirm your email.') }}</div>
+        <div class="form-text">{{ __('University staff (registrars, deans and vice presidents) do not sign up here. Your university creates your account.') }}</div>
     </div>
 
     {{-- Employers: the Ministry checks the organisation before the account is switched on --}}
@@ -84,17 +67,11 @@
 </form>
 
 <script>
-    // Staff roles need a university; employers need their organisation's details
+    // Employers need their organisation's details
     (() => {
         const role = document.getElementById('role');
-        const field = document.getElementById('institution-field');
         const employer = document.getElementById('employer-fields');
-        const staffRoles = @json(\App\Models\User::STAFF_SIGNUP_ROLES);
         const sync = () => {
-            const isStaff = staffRoles.includes(role.value);
-            field.hidden = !isStaff;
-            document.getElementById('institution_id').required = isStaff;
-
             const isEmployer = role.value === 'employer';
             employer.hidden = employer.disabled = !isEmployer;
             employer.querySelectorAll('input, select').forEach((el) => { el.required = isEmployer; });

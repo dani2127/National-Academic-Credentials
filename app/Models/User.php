@@ -21,10 +21,17 @@ class User extends Authenticatable implements MustVerifyEmail
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable, HasRoles, LogsActivity;
 
-    /** Roles a person can ask for on the sign-up form. */
-    public const SELF_SIGNUP_ROLES = ['graduate', 'employer', 'hei-registrar', 'hei-dean', 'hei-vp'];
+    /**
+     * Roles a person can ask for on the public sign-up form. University staff are not here:
+     * registrars, deans and vice presidents hold sensitive roles, so their accounts come from
+     * their university, never from a public form.
+     */
+    public const SELF_SIGNUP_ROLES = ['graduate', 'employer'];
 
-    /** Self-chosen staff roles: they sign official records, so the university admin approves them. */
+    /**
+     * Staff roles that could be requested on the sign-up form before it was closed to staff.
+     * Requests already waiting can still be approved or rejected on the Staff Requests page.
+     */
     public const STAFF_SIGNUP_ROLES = ['hei-registrar', 'hei-dean', 'hei-vp'];
 
     /**
