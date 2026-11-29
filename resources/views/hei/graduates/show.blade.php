@@ -81,6 +81,13 @@
             </div>
         </div>
 
+        @if($heiBlocked)
+        <div class="alert alert-info mb-4">
+            <i class="ph-duotone ph-users-three me-1" aria-hidden="true"></i>
+            {{ $heiBlocked }}
+        </div>
+        @endif
+
         {{-- Approve / Reject: shown only to whoever's turn it is (CredentialWorkflowService::heiStepFor) --}}
         @if($heiStep)
         @php

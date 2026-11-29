@@ -34,6 +34,10 @@ return [
     // Number of days a certificate email download link remains valid
     'certificate_download_expiry_days' => env('NACVS_CERTIFICATE_DOWNLOAD_EXPIRY_DAYS', 7),
 
+    // Hours a newly invited staff account must wait, after setting its password, before it can
+    // approve records (CredentialWorkflowService). 0 switches the wait off.
+    'new_staff_wait_hours' => (int) env('NACVS_NEW_STAFF_WAIT_HOURS', 48),
+
     // Where employers send manual (non-Chapa) payments. Shown on the payment
     // instructions page — set the real values in .env before going live.
     'payment_accounts' => [

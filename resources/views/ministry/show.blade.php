@@ -75,8 +75,15 @@
             </div>
         </div>
 
+        @if($ministryBlocked)
+        <div class="alert alert-info">
+            <i class="ph-duotone ph-users-three me-1" aria-hidden="true"></i>
+            {{ $ministryBlocked }}
+        </div>
+        @endif
+
         {{-- MoE Decision Panel --}}
-        @if($graduate->status === \App\Models\Graduate::STATUS_VP_APPROVED)
+        @if($graduate->status === \App\Models\Graduate::STATUS_VP_APPROVED && ! $ministryBlocked)
         <div class="nacvs-card nacvs-card--primary">
             <div class="card-header"><i class="ph-duotone ph-seal-check me-2 text-primary" aria-hidden="true"></i>Ministry Decision</div>
             <div class="card-body">

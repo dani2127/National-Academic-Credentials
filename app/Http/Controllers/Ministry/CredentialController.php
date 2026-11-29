@@ -34,7 +34,12 @@ class CredentialController extends Controller
     public function show(Graduate $graduate)
     {
         $graduate->load('institution', 'submittedBy', 'deanApprovedBy', 'vpApprovedBy', 'documents', 'approvalWorkflows.actor');
-        return view('ministry.show', compact('graduate'));
+        // Someone who took part in the university's steps cannot also decide for the Ministry
+        $ministryBlocked = $graduate->status === Graduate::STATUS_VP_APPROVED
+            ? $this->workflow->approvalBlockReason($graduate, auth()->user(), 'ministry')
+            : null;
+
+        return view('ministry.show', compact('graduate', 'ministryBlocked'));
     }
 
     public function approve(ApproveCredentialRequest $request, Graduate $graduate)
