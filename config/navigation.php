@@ -27,6 +27,7 @@ return [
             ['label' => 'Dashboard', 'icon' => 'gauge', 'route' => 'admin.dashboard', 'mobile' => 'Dashboard'],
             ['label' => 'Manage Users', 'icon' => 'users', 'route' => 'admin.users', 'mobile' => 'Users'],
             ['label' => 'Institutions', 'icon' => 'buildings', 'route' => 'admin.institutions', 'mobile' => 'Institutions'],
+            ['label' => 'Reports', 'icon' => 'file-text', 'route' => 'admin.reports.index', 'active' => 'admin.reports.*'],
             ['label' => 'Settings', 'icon' => 'gear-six', 'route' => 'admin.settings'],
         ],
     ],
@@ -43,6 +44,7 @@ return [
             ['label' => 'Staff Accounts', 'icon' => 'user-check', 'route' => 'ministry.staff.index', 'badge' => 'staff_checks'],
             ['label' => 'Payments', 'icon' => 'credit-card', 'route' => 'ministry.payments.index', 'active' => 'ministry.payments.*', 'badge' => 'pending_payments', 'mobile' => 'Payments'],
             ['label' => 'Analytics', 'icon' => 'trend-up', 'route' => 'ministry.analytics'],
+            ['label' => 'Reports', 'icon' => 'file-text', 'route' => 'ministry.reports.index', 'active' => 'ministry.reports.*'],
         ],
     ],
     [

@@ -26,6 +26,7 @@ use App\Http\Controllers\Ministry\MinistryDashboardController;
 use App\Http\Controllers\Ministry\PaymentController;
 use App\Http\Controllers\Ministry\StaffAccountController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\Public\VerificationController;
 use Illuminate\Support\Facades\Route;
 
@@ -79,6 +80,11 @@ Route::middleware(['auth', 'role:super-admin'])
         Route::get('/institutions', [SuperAdminController::class, 'institutions'])->name('institutions');
         Route::post('/institutions', [SuperAdminController::class, 'storeInstitution'])->name('institutions.store');
         Route::put('/institutions/{institution}/email-domain', [SuperAdminController::class, 'updateEmailDomain'])->name('institutions.email-domain');
+        // Summary reports (ReportController): numbers counted by NACVS, summary written by AI
+        Route::get('/reports', [ReportController::class, 'index'])->defaults('audience', 'super-admin')->name('reports.index');
+        Route::post('/reports', [ReportController::class, 'store'])->defaults('audience', 'super-admin')->middleware('throttle:6,1')->name('reports.store');
+        Route::get('/reports/{report}', [ReportController::class, 'show'])->defaults('audience', 'super-admin')->name('reports.show');
+        Route::get('/reports/{report}/pdf', [ReportController::class, 'pdf'])->defaults('audience', 'super-admin')->name('reports.pdf');
         Route::get('/settings', [SuperAdminController::class, 'settings'])->name('settings');
         Route::post('/settings', [SuperAdminController::class, 'updateSettings'])->name('settings.update');
         Route::post('/cache/clear', [SuperAdminController::class, 'clearCaches'])->name('cache.clear');
@@ -100,6 +106,12 @@ Route::middleware(['auth', 'role:ministry-admin|super-admin'])
         Route::get('/staff', [StaffAccountController::class, 'index'])->name('staff.index');
         Route::post('/staff/{user}/approve', [StaffAccountController::class, 'approve'])->name('staff.approve');
         Route::post('/staff/{user}/decline', [StaffAccountController::class, 'decline'])->name('staff.decline');
+
+        // Summary reports (ReportController): numbers counted by NACVS, summary written by AI
+        Route::get('/reports', [ReportController::class, 'index'])->defaults('audience', 'ministry')->name('reports.index');
+        Route::post('/reports', [ReportController::class, 'store'])->defaults('audience', 'ministry')->middleware('throttle:6,1')->name('reports.store');
+        Route::get('/reports/{report}', [ReportController::class, 'show'])->defaults('audience', 'ministry')->name('reports.show');
+        Route::get('/reports/{report}/pdf', [ReportController::class, 'pdf'])->defaults('audience', 'ministry')->name('reports.pdf');
 
         // Credential review
         Route::get('/credentials', [CredentialController::class, 'index'])->name('credentials');
