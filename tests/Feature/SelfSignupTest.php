@@ -12,8 +12,9 @@ use Tests\Concerns\CreatesNacvsData;
 use Tests\TestCase;
 
 /**
- * Sign-up: people choose their role, confirm their email, and staff roles also need
- * their university admin's approval.
+ * Sign-up: graduates and employers choose their role and confirm their email. University
+ * staff cannot sign up publicly; staff requests made before that change can still be
+ * approved or rejected by their university admin.
  */
 class SelfSignupTest extends TestCase
 {
@@ -82,14 +83,56 @@ class SelfSignupTest extends TestCase
         $this->assertSame($user->id, $graduate->fresh()->user_id);   // claimed by the confirmed email
     }
 
-    public function test_a_dean_needs_their_university_admin_after_confirming(): void
+    /**
+     * A staff request made before the sign-up form was closed to staff: confirmed email,
+     * switched off, linked to its university, waiting for the university admin.
+     */
+    private function waitingStaffRequest(string $role, $university, string $email): User
+    {
+        $user = User::factory()->create([
+            'email' => $email,
+            'is_active' => false,
+            'requested_role' => $role,
+            'password' => 'Str0ng!Passw0rd',
+        ]);
+        $user->institutions()->attach($university->id, ['role_in_hei' => $role]);
+
+        return $user;
+    }
+
+    public function test_staff_roles_are_not_offered_on_the_sign_up_page(): void
+    {
+        $page = $this->get(route('register'))->assertOk();
+
+        foreach (['hei-registrar', 'hei-dean', 'hei-vp'] as $role) {
+            $page->assertDontSee('value="'.$role.'"', false);
+        }
+        $page->assertDontSee('name="institution_id"', false);
+        $page->assertSee(__('University staff (registrars, deans and vice presidents) do not sign up here. Your university creates your account.'));
+    }
+
+    public function test_nobody_can_sign_up_for_a_staff_role(): void
     {
         $university = $this->makeInstitution('AAU');
-        $user = $this->signUp(['email' => 'dean@example.com', 'role' => 'hei-dean', 'institution_id' => $university->id]);
-        $this->get($this->confirmLink($user));
 
-        $user->refresh();
-        $this->assertFalse($user->is_active);
+        foreach (['hei-registrar', 'hei-dean', 'hei-vp', 'hei-admin'] as $role) {
+            $email = $role.'@example.com';
+            $this->post(route('register'), [
+                'name' => 'Pretend Staff', 'email' => $email, 'role' => $role, 'institution_id' => $university->id,
+                'password' => 'Str0ng!Passw0rd', 'password_confirmation' => 'Str0ng!Passw0rd',
+            ])->assertSessionHasErrors('role');
+
+            $this->assertDatabaseMissing('users', ['email' => $email]);
+        }
+        $this->assertDatabaseCount('user_institution', 0);
+    }
+
+    public function test_a_staff_request_already_waiting_can_still_be_approved(): void
+    {
+        $university = $this->makeInstitution('AAU');
+        $user = $this->waitingStaffRequest('hei-dean', $university, 'dean@example.com');
+
+        $this->assertFalse($user->hasRole('hei-dean'));
         $this->assertFalse($user->hasRole('hei-dean'));
         $this->tryLogin('dean@example.com')->assertSessionHasErrors(['email' => __('Your email is confirmed. Your university admin still needs to approve your account.')]);
 
@@ -100,14 +143,6 @@ class SelfSignupTest extends TestCase
         $user->refresh();
         $this->assertTrue($user->is_active);
         $this->assertTrue($user->hasRole('hei-dean'));
-    }
-
-    public function test_staff_must_choose_a_university(): void
-    {
-        $this->post(route('register'), [
-            'name' => 'No Uni', 'email' => 'nouni@example.com', 'role' => 'hei-vp',
-            'password' => 'Str0ng!Passw0rd', 'password_confirmation' => 'Str0ng!Passw0rd',
-        ])->assertSessionHasErrors('institution_id');
     }
 
     public function test_nobody_can_sign_up_as_an_admin(): void
@@ -123,8 +158,7 @@ class SelfSignupTest extends TestCase
     public function test_another_universitys_admin_cannot_approve(): void
     {
         $aau = $this->makeInstitution('AAU');
-        $user = $this->signUp(['email' => 'vp@example.com', 'role' => 'hei-vp', 'institution_id' => $aau->id]);
-        $this->get($this->confirmLink($user));
+        $user = $this->waitingStaffRequest('hei-vp', $aau, 'vp@example.com');
 
         $otherAdmin = $this->makeUser('hei-admin', $this->makeInstitution('JU'));
         $this->actingAs($otherAdmin)->get(route('hei.staff-requests.index'))->assertDontSee('vp@example.com');
@@ -136,8 +170,7 @@ class SelfSignupTest extends TestCase
     public function test_rejected_staff_stay_off_and_leave_the_university(): void
     {
         $university = $this->makeInstitution('AAU');
-        $user = $this->signUp(['email' => 'reg@example.com', 'role' => 'hei-registrar', 'institution_id' => $university->id]);
-        $this->get($this->confirmLink($user));
+        $user = $this->waitingStaffRequest('hei-registrar', $university, 'reg@example.com');
 
         $this->actingAs($this->makeUser('hei-admin', $university))
             ->post(route('hei.staff-requests.reject', $user))->assertSessionHas('success');

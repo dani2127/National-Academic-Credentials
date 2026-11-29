@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\EmployerProfile;
-use App\Models\HigherEducationInstitution;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -25,17 +24,16 @@ class RegisteredUserController extends Controller
      */
     public function create(): View
     {
-        return view('auth.register', [
-            'institutions' => HigherEducationInstitution::active()->orderBy('name')->get(['id', 'name']),
-        ]);
+        return view('auth.register');
     }
 
     /**
      * Handle an incoming registration request.
      *
-     * New accounts start switched off. Confirming the email switches on graduates;
-     * registrars, deans and vice presidents also need their university admin, and employers
-     * the Ministry, which checks the organisation's TIN and trade license.
+     * Only graduates and employers sign up here. New accounts start switched off: confirming
+     * the email switches on graduates, and employers also wait for the Ministry, which checks
+     * the organisation's TIN and trade license. University staff (registrar, dean, vice
+     * president) cannot sign up here; any staff role in the request is refused.
      *
      * @throws ValidationException
      */
@@ -45,15 +43,10 @@ class RegisteredUserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'role' => ['required', Rule::in(User::SELF_SIGNUP_ROLES)],
-            'institution_id' => [
-                Rule::requiredIf(in_array($request->input('role'), User::STAFF_SIGNUP_ROLES, true)),
-                'nullable',
-                Rule::exists('higher_education_institutions', 'id')->where('is_active', true),
-            ],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             ...$this->employerRules($request),
         ], [
-            'institution_id.required' => __('Choose the university you work at.'),
+            'role.in' => __('University staff accounts are created by their university. Choose Graduate or Employer.'),
             ...EmployerProfile::messages(),
         ]);
 
@@ -65,10 +58,6 @@ class RegisteredUserController extends Controller
                 'is_active' => false,
                 'requested_role' => $data['role'],
             ]);
-
-            if (in_array($data['role'], User::STAFF_SIGNUP_ROLES, true)) {
-                $user->institutions()->attach($data['institution_id'], ['role_in_hei' => $data['role']]);
-            }
 
             if ($data['role'] === 'employer') {
                 $user->employerProfile()->create(EmployerProfile::attributesFrom($data, $data['license']));
