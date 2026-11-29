@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Auth\StaffInvitationController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
@@ -58,4 +59,11 @@ Route::middleware('auth')->group(function () {
 
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
         ->name('logout');
+});
+
+// Staff invitation link: the person chooses their own password (StaffInvitationController).
+// Open to signed-in visitors too, so an HEI Admin testing on the same computer is not redirected.
+Route::middleware('throttle:10,1')->group(function () {
+    Route::get('invitation/{user}/{hash}', [StaffInvitationController::class, 'show'])->name('staff-invitation.show');
+    Route::post('invitation/{user}/{hash}', [StaffInvitationController::class, 'accept'])->name('staff-invitation.accept');
 });

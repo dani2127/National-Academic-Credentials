@@ -15,6 +15,7 @@ use App\Http\Controllers\HEI\ErrorReportController as HeiErrorReportController;
 use App\Http\Controllers\HEI\GraduateController;
 use App\Http\Controllers\HEI\HEIDashboardController;
 use App\Http\Controllers\HEI\ProgramController;
+use App\Http\Controllers\HEI\StaffController;
 use App\Http\Controllers\HEI\StaffRequestController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\Ministry\CredentialController;
@@ -173,7 +174,12 @@ Route::middleware(['auth', 'role:hei-admin|hei-dean|hei-vp|hei-registrar|super-a
             Route::post('/error-reports/{errorReport}/resolve', [ErrorReportStatusController::class, 'resolve'])->name('error-reports.resolve');
             Route::post('/error-reports/{errorReport}/dismiss', [ErrorReportStatusController::class, 'dismiss'])->name('error-reports.dismiss');
 
-            // Staff who signed up themselves (registrar, dean, vice president)
+            // The university's staff: the HEI Admin adds registrars and deans by invitation
+            Route::get('/staff', [StaffController::class, 'index'])->name('staff.index');
+            Route::post('/staff', [StaffController::class, 'store'])->name('staff.store');
+            Route::post('/staff/{user}/resend', [StaffController::class, 'resend'])->name('staff.resend');
+
+            // Staff who signed up themselves before the public form was closed to staff
             Route::get('/staff-requests', [StaffRequestController::class, 'index'])->name('staff-requests.index');
             Route::post('/staff-requests/{user}/approve', [StaffRequestController::class, 'approve'])->name('staff-requests.approve');
             Route::post('/staff-requests/{user}/reject', [StaffRequestController::class, 'reject'])->name('staff-requests.reject');
