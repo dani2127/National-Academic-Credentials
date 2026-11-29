@@ -221,7 +221,8 @@ class Phase3SecurityTest extends TestCase
         $this->assertSame(1, $stats['completed_count']);
         $this->assertSame(3, $stats['pending_count']);
         $this->assertSame(['count' => 1, 'amount' => 1500.0], $stats['by_method']['chapa']);
-        $this->assertEquals(1500, $stats['daily_revenue'][now()->toDateString()]);
+        // Days are counted in Ethiopian time (LocalDay), which runs 3 hours ahead of UTC
+        $this->assertEquals(1500, $stats['daily_revenue'][\App\Support\LocalDay::today()->toDateString()]);
     }
 
     private function graduateForm(array $overrides = []): array
