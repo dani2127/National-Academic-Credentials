@@ -28,6 +28,8 @@ class NavigationMenu
         'pending_payments'  => ['warning text-dark', [[SubscriptionPayment::class, 'awaitingVerification']]],
         // Matches the Employer Requests page
         'employer_requests' => ['warning text-dark', [[EmployerProfile::class, 'awaitingReview']]],
+        // Matches the Staff Accounts page: staff at universities without an official email domain
+        'staff_checks'      => ['warning text-dark', [[User::class, 'awaitingMinistryStaffCheck']]],
     ];
 
     /** Bottom bar size on phones (plus the "Menu" button). */

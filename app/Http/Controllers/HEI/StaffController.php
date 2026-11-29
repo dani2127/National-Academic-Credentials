@@ -70,7 +70,17 @@ class StaffController extends Controller
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'email' => [
+                'required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class,
+                // With an official domain, only university mailboxes are accepted
+                function (string $attribute, mixed $value, \Closure $fail) use ($institution) {
+                    if (! $institution->acceptsStaffEmail((string) $value)) {
+                        $fail(__('Use an official :university address ending in @:domain.', [
+                            'university' => $institution->name, 'domain' => $institution->email_domain,
+                        ]));
+                    }
+                },
+            ],
             'role' => ['required', Rule::in(User::STAFF_INVITE_ROLES)],
         ], [
             'email.unique' => __('An account with this email already exists.'),
@@ -86,7 +96,11 @@ class StaffController extends Controller
                 'is_active' => false,
                 'requested_role' => $data['role'],
             ]);
-            $staff->forceFill(['invited_by' => $admin->id])->save();
+            $staff->forceFill([
+                'invited_by' => $admin->id,
+                // No official domain: the Ministry also checks this person
+                'ministry_check_required' => ! $institution->email_domain,
+            ])->save();
             $staff->institutions()->attach($institution->id, ['role_in_hei' => $data['role']]);
 
             return $staff;
@@ -112,11 +126,18 @@ class StaffController extends Controller
         $next = $vps->isNotEmpty()
             ? __('The Vice President must confirm before the invitation is sent.')
             : __('Your university has no Vice President account yet, so the Ministry will confirm before the invitation is sent.');
+        if ($staff->ministry_check_required) {
+            $next .= ' '.__('Because your university has no official email domain, the Ministry will also check this person.');
+        }
 
         return back()->with('success', __(':name was added.', ['name' => $staff->name]).' '.$next);
     }
 
-    /** The Vice President (or the super admin) confirms: the invitation is sent now. */
+    /**
+     * The Vice President (or the super admin) confirms. The invitation is sent now, unless the
+     * university has no official email domain: then the Ministry must approve first.
+     * The Ministry is told about every confirmed staff member either way.
+     */
     public function confirm(User $user): RedirectResponse
     {
         $actor = auth()->user();
@@ -124,17 +145,48 @@ class StaffController extends Controller
         abort_unless($staff->awaitsVpConfirmation(), 404);
         abort_if($staff->invited_by === $actor->id, 403, __('Someone else must confirm a staff member you added.'));
 
+        $needsMinistry = $staff->ministry_check_required;
+
         $staff->forceFill([
             'staff_confirmed_at' => now(),
             'staff_confirmed_by' => $actor->id,
-            'invited_at' => now(),
+            'invited_at' => $needsMinistry ? null : now(),
         ])->save();
 
-        activity('user')->causedBy($actor)->performedOn($staff)->log('Staff member confirmed, invitation sent');
+        activity('user')->causedBy($actor)->performedOn($staff)
+            ->log($needsMinistry ? 'Staff member confirmed, waiting for the Ministry' : 'Staff member confirmed, invitation sent');
 
+        self::notifyMinistry($staff, $actor, $needsMinistry);
+
+        if ($needsMinistry) {
+            return back()->with('success', __(':name is confirmed. The Ministry will check this person before the invitation is sent.', ['name' => $staff->name]));
+        }
+
+        return $this->sendInvitation($staff, $staff->institutions->first(), __(':name is confirmed.', ['name' => $staff->name]));
+    }
+
+    /**
+     * Tell the Ministry's admins about a newly confirmed staff member: a notice, or a request
+     * to approve when the university has no official email domain.
+     */
+    public static function notifyMinistry(User $staff, User $confirmedBy, bool $needsApproval): void
+    {
         $institution = $staff->institutions->first();
+        $role = self::roleLabels()[$staff->requested_role] ?? $staff->requested_role;
+        $ministry = User::role('ministry-admin')->where('is_active', true)->get();
 
-        return $this->sendInvitation($staff, $institution, __(':name is confirmed.', ['name' => $staff->name]));
+        $text = __(':name (:email) was added as :role at :university and confirmed by :confirmer.', [
+            'name' => $staff->name, 'email' => $staff->email, 'role' => $role,
+            'university' => $institution?->name, 'confirmer' => $confirmedBy->name,
+        ]).' '.($needsApproval
+            ? __('The university has no official email domain, so the invitation waits for your approval: :url', ['url' => route('ministry.staff.index')])
+            : __('The invitation has been sent. All new staff accounts are listed here: :url', ['url' => route('ministry.staff.index')]));
+
+        foreach ($ministry as $admin) {
+            rescue(fn () => Mail::raw($text, fn ($message) => $message->to($admin->email)
+                ->subject($needsApproval ? __('NACVS: a new staff account needs Ministry approval') : __('NACVS: new staff account'))
+            ), report: true);
+        }
     }
 
     /** The Vice President (or the super admin) declines: the unused account is deleted. */
@@ -182,6 +234,16 @@ class StaffController extends Controller
 
     private function sendInvitation(User $staff, HigherEducationInstitution $institution, string $success): RedirectResponse
     {
+        if (! self::deliverInvitation($staff, $institution)) {
+            return back()->with('error', __('The account for :name is saved, but the invitation email could not be sent. Try "Send again" later.', ['name' => $staff->name]));
+        }
+
+        return back()->with('success', $success.' '.__('They will get an email to set their password.'));
+    }
+
+    /** Email the invitation link. False when the email could not be sent. */
+    public static function deliverInvitation(User $staff, HigherEducationInstitution $institution): bool
+    {
         $role = self::roleLabels()[$staff->requested_role] ?? $staff->requested_role;
 
         try {
@@ -189,10 +251,10 @@ class StaffController extends Controller
         } catch (Throwable $e) {
             report($e);
 
-            return back()->with('error', __('The account for :name is saved, but the invitation email could not be sent. Try "Send again" later.', ['name' => $staff->name]));
+            return false;
         }
 
-        return back()->with('success', $success.' '.__('They will get an email to set their password.'));
+        return true;
     }
 
     /** Staff of the admin's university (all universities for the super admin). */

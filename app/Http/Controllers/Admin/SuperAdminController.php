@@ -130,15 +130,48 @@ class SuperAdminController extends Controller
             'region'                  => 'required|string',
             'website'                 => 'nullable|url',
             'address'                 => 'nullable|string',
-        ]);
+            // Staff accounts must then use this domain (StaffController)
+            'email_domain'            => HigherEducationInstitution::emailDomainRules(),
+        ], $this->emailDomainMessages());
 
         // Registration with the Ministry is the accreditation; new institutions start active
         $data['is_active']  = true;
         $data['created_by'] = $request->user()->id;
+        $data['email_domain'] = isset($data['email_domain']) ? strtolower($data['email_domain']) : null;
 
         HigherEducationInstitution::create($data);
 
         return back()->with('success', "Institution '{$data['name']}' registered.");
+    }
+
+    /**
+     * Set or clear a university's official staff email domain. Without one, any email is
+     * allowed for staff but the Ministry must approve each new staff account.
+     */
+    public function updateEmailDomain(Request $request, HigherEducationInstitution $institution)
+    {
+        $data = $request->validate([
+            'email_domain' => HigherEducationInstitution::emailDomainRules(),
+        ], $this->emailDomainMessages());
+
+        $old = $institution->email_domain;
+        $institution->update(['email_domain' => isset($data['email_domain']) ? strtolower($data['email_domain']) : null]);
+
+        activity('admin')->causedBy($request->user())->performedOn($institution)
+            ->withProperties(['old' => $old, 'new' => $institution->email_domain])
+            ->log('Staff email domain changed');
+
+        return back()->with('success', $institution->email_domain
+            ? __('Staff of :name must now use @:domain addresses.', ['name' => $institution->name, 'domain' => $institution->email_domain])
+            : __(':name has no official email domain: the Ministry approves each new staff account.', ['name' => $institution->name]));
+    }
+
+    private function emailDomainMessages(): array
+    {
+        return [
+            'email_domain.regex' => __('Enter only the part after @, for example aau.edu.et.'),
+            'email_domain.not_in' => __('A free mailbox provider cannot be a university\'s official domain.'),
+        ];
     }
 
     // ── SETTINGS ───────────────────────────────────────────────
