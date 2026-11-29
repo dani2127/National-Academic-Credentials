@@ -80,6 +80,9 @@
                                 @if($person->awaitsVpConfirmation())
                                     <span class="badge bg-info text-dark">{{ __('Waiting for the Vice President') }}</span>
                                     <small class="text-muted d-block">{{ __('Added by :name, :time', ['name' => $person->inviter?->name ?? __('the HEI Admin'), 'time' => $person->created_at->diffForHumans()]) }}</small>
+                                @elseif($person->awaitsMinistryStaffCheck())
+                                    <span class="badge bg-info text-dark">{{ __('Waiting for the Ministry') }}</span>
+                                    <small class="text-muted d-block">{{ __('Confirmed by the Vice President; the Ministry checks staff without an official email.') }}</small>
                                 @elseif($person->awaitsInvitation())
                                     <span class="badge bg-warning text-dark">{{ __('Invited') }}</span>
                                     <small class="text-muted d-block">{{ __('Sent :time, password not set yet', ['time' => $person->invited_at->diffForHumans()]) }}</small>
@@ -133,8 +136,15 @@
                     @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
 
                     <label for="staff-email" class="form-label small mb-0">{{ __('Work email') }} <span class="text-danger">*</span></label>
-                    <input id="staff-email" type="email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" required maxlength="255" autocomplete="off">
+                    <input id="staff-email" type="email" name="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" required maxlength="255" autocomplete="off" @if($institution->email_domain) placeholder="{{ 'name@'.$institution->email_domain }}" @endif>
                     @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    <div class="form-text">
+                        @if($institution->email_domain)
+                            {{ __('Only official addresses ending in @:domain are accepted.', ['domain' => $institution->email_domain]) }}
+                        @else
+                            {{ __('Your university has no official email domain, so the Ministry also checks each new staff member.') }}
+                        @endif
+                    </div>
 
                     <label for="staff-role" class="form-label small mb-0">{{ __('Role') }} <span class="text-danger">*</span></label>
                     <select id="staff-role" name="role" class="form-select @error('role') is-invalid @enderror" required>

@@ -88,6 +88,8 @@ class User extends Authenticatable implements MustVerifyEmail
             'is_active' => 'boolean',
             'invited_at' => 'datetime',
             'staff_confirmed_at' => 'datetime',
+            'ministry_check_required' => 'boolean',
+            'ministry_approved_at' => 'datetime',
         ];
     }
 
@@ -273,7 +275,25 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function awaitsVpConfirmation(): bool
     {
-        return $this->invited_by !== null && $this->invited_at === null && $this->email_verified_at === null;
+        return $this->invited_by !== null && $this->staff_confirmed_at === null
+            && $this->invited_at === null && $this->email_verified_at === null;
+    }
+
+    /**
+     * Confirmed by the Vice President at a university without an official email domain, and
+     * waiting for the Ministry to approve before the invitation is sent.
+     */
+    public function awaitsMinistryStaffCheck(): bool
+    {
+        return $this->ministry_check_required && $this->staff_confirmed_at !== null
+            && $this->ministry_approved_at === null && $this->invited_at === null && $this->email_verified_at === null;
+    }
+
+    /** Same as awaitsMinistryStaffCheck(), as a query (Ministry menu counter). */
+    public function scopeAwaitingMinistryStaffCheck($query)
+    {
+        return $query->where('ministry_check_required', true)->whereNotNull('staff_confirmed_at')
+            ->whereNull('ministry_approved_at')->whereNull('invited_at')->whereNull('email_verified_at');
     }
 
     /** Invited by their university and has not yet used the link to set a password. */

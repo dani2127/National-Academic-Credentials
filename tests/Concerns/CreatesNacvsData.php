@@ -29,6 +29,8 @@ trait CreatesNacvsData
             'region' => 'Addis Ababa',
             'city' => 'Addis Ababa',
             'moe_registration_number' => "MOE-{$shortName}-001",
+            // Official staff email domain (StaffController); tests of universities without one clear it
+            'email_domain' => strtolower($shortName).'.edu.et',
             'is_active' => true,
         ]);
     }

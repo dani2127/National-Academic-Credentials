@@ -18,7 +18,7 @@
     <div class="table-responsive">
         <table class="table table-hover table-stack">
             <thead>
-                <tr><th>#</th><th>Name</th><th>Short</th><th>Type</th><th>City</th><th>Region</th><th>MoE Reg #</th><th>Graduates</th><th>Status</th></tr>
+                <tr><th>#</th><th>Name</th><th>Short</th><th>Type</th><th>City</th><th>Region</th><th>MoE Reg #</th><th>{{ __('Staff email domain') }}</th><th>Graduates</th><th>Status</th></tr>
             </thead>
             <tbody>
                 @forelse($institutions as $hei)
@@ -33,6 +33,23 @@
                     <td data-label="City">{{ $hei->city }}</td>
                     <td data-label="Region">{{ $hei->region }}</td>
                     <td data-label="MoE Reg #"><code class="fs-xs">{{ $hei->moe_registration_number }}</code></td>
+                    <td data-label="{{ __('Staff email domain') }}">
+                        @if($hei->email_domain)
+                            <code>{{ '@'.$hei->email_domain }}</code>
+                        @else
+                            <span class="badge bg-warning text-dark">{{ __('None: Ministry approves staff') }}</span>
+                        @endif
+                        <details class="mt-1">
+                            <summary class="small text-primary">{{ __('Change') }}</summary>
+                            <form method="POST" action="{{ route('admin.institutions.email-domain', $hei) }}" class="d-flex gap-1 mt-1">
+                                @csrf @method('PUT')
+                                <label for="domain-{{ $hei->id }}" class="visually-hidden">{{ __('Staff email domain') }}</label>
+                                <input id="domain-{{ $hei->id }}" name="email_domain" class="form-control form-control-sm" value="{{ $hei->email_domain }}" placeholder="aau.edu.et" maxlength="100">
+                                <button type="submit" class="btn btn-sm btn-primary">{{ __('Save') }}</button>
+                            </form>
+                            <div class="form-text">{{ __('Leave empty if the university has no official email.') }}</div>
+                        </details>
+                    </td>
                     <td data-label="Graduates">
                         <span class="badge bg-primary">{{ $hei->graduates_count ?? 0 }}</span>
                     </td>
@@ -43,7 +60,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="9" class="text-center py-5 text-muted">No institutions registered yet.</td></tr>
+                <tr><td colspan="10" class="text-center py-5 text-muted">No institutions registered yet.</td></tr>
                 @endforelse
             </tbody>
         </table>
@@ -114,6 +131,14 @@
                         <div class="col-12">
                             <label for="field-website" class="form-label fw-semibold">Website</label>
                             <input id="field-website" type="url" name="website" class="form-control" placeholder="https://...">
+                        </div>
+                        <div class="col-12">
+                            <label for="field-email-domain" class="form-label fw-semibold">{{ __('Official staff email domain') }}</label>
+                            <div class="input-group">
+                                <span class="input-group-text">@</span>
+                                <input id="field-email-domain" type="text" name="email_domain" class="form-control" placeholder="aau.edu.et" maxlength="100">
+                            </div>
+                            <div class="form-text">{{ __('Staff accounts must use this domain. Leave empty if the university has no official email; the Ministry then approves each staff account.') }}</div>
                         </div>
                         <div class="col-12">
                             <label for="field-address" class="form-label fw-semibold">Address</label>

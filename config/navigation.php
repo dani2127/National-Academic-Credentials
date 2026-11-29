@@ -40,6 +40,7 @@ return [
             ['label' => 'Fraud Flags', 'icon' => 'shield-warning', 'route' => 'ministry.fraud', 'badge' => 'open_fraud'],
             ['label' => 'Error Reports', 'icon' => 'flag', 'route' => 'ministry.error-reports.index', 'active' => 'ministry.error-reports.*'],
             ['label' => 'Employer Requests', 'icon' => 'buildings', 'route' => 'ministry.employer-requests.index', 'badge' => 'employer_requests'],
+            ['label' => 'Staff Accounts', 'icon' => 'user-check', 'route' => 'ministry.staff.index', 'badge' => 'staff_checks'],
             ['label' => 'Payments', 'icon' => 'credit-card', 'route' => 'ministry.payments.index', 'active' => 'ministry.payments.*', 'badge' => 'pending_payments', 'mobile' => 'Payments'],
             ['label' => 'Analytics', 'icon' => 'trend-up', 'route' => 'ministry.analytics'],
         ],

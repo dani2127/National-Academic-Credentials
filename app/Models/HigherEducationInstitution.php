@@ -11,9 +11,38 @@ class HigherEducationInstitution extends Model
 {
     protected $fillable = [
         'name', 'short_name', 'institution_type', 'established_year', 'region', 'city', 'address',
-        'phone', 'email', 'website', 'moe_registration_number',
+        'phone', 'email', 'email_domain', 'website', 'moe_registration_number',
         'logo_path', 'is_active', 'created_by',
     ];
+
+    /** Free mailbox providers: never accepted as a university's official email domain. */
+    public const PUBLIC_EMAIL_PROVIDERS = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'live.com', 'icloud.com', 'proton.me', 'protonmail.com', 'aol.com', 'mail.com', 'gmx.com', 'yandex.com'];
+
+    /** Validation rules for an official email domain such as aau.edu.et. */
+    public static function emailDomainRules(): array
+    {
+        return [
+            'nullable', 'string', 'max:100',
+            'regex:/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/i',
+            \Illuminate\Validation\Rule::notIn(self::PUBLIC_EMAIL_PROVIDERS),
+        ];
+    }
+
+    /**
+     * Whether an address belongs to the university's official domain (or one of its
+     * subdomains, e.g. staff.aau.edu.et). Always true when no domain is set.
+     */
+    public function acceptsStaffEmail(string $email): bool
+    {
+        if (! $this->email_domain) {
+            return true;
+        }
+
+        $host = strtolower(substr((string) strrchr($email, '@'), 1));
+        $domain = strtolower($this->email_domain);
+
+        return $host === $domain || str_ends_with($host, '.'.$domain);
+    }
 
     protected $casts = [
         'is_active' => 'boolean',

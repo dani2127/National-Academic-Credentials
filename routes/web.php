@@ -24,6 +24,7 @@ use App\Http\Controllers\Ministry\ErrorReportController as MinistryErrorReportCo
 use App\Http\Controllers\Ministry\FraudController;
 use App\Http\Controllers\Ministry\MinistryDashboardController;
 use App\Http\Controllers\Ministry\PaymentController;
+use App\Http\Controllers\Ministry\StaffAccountController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\VerificationController;
 use Illuminate\Support\Facades\Route;
@@ -77,6 +78,7 @@ Route::middleware(['auth', 'role:super-admin'])
         Route::post('/users/{user}/toggle', [SuperAdminController::class, 'toggleUser'])->name('users.toggle');
         Route::get('/institutions', [SuperAdminController::class, 'institutions'])->name('institutions');
         Route::post('/institutions', [SuperAdminController::class, 'storeInstitution'])->name('institutions.store');
+        Route::put('/institutions/{institution}/email-domain', [SuperAdminController::class, 'updateEmailDomain'])->name('institutions.email-domain');
         Route::get('/settings', [SuperAdminController::class, 'settings'])->name('settings');
         Route::post('/settings', [SuperAdminController::class, 'updateSettings'])->name('settings.update');
         Route::post('/cache/clear', [SuperAdminController::class, 'clearCaches'])->name('cache.clear');
@@ -92,6 +94,12 @@ Route::middleware(['auth', 'role:ministry-admin|super-admin'])
         Route::get('/dashboard', [MinistryDashboardController::class, 'index'])->name('dashboard');
         Route::get('/analytics', [MinistryDashboardController::class, 'analytics'])->name('analytics');
         Route::get('/analytics/data', [MinistryDashboardController::class, 'analyticsData'])->name('analytics.data');
+
+        // Staff accounts added by universities: notices, and approval where the university
+        // has no official email domain (StaffAccountController)
+        Route::get('/staff', [StaffAccountController::class, 'index'])->name('staff.index');
+        Route::post('/staff/{user}/approve', [StaffAccountController::class, 'approve'])->name('staff.approve');
+        Route::post('/staff/{user}/decline', [StaffAccountController::class, 'decline'])->name('staff.decline');
 
         // Credential review
         Route::get('/credentials', [CredentialController::class, 'index'])->name('credentials');
