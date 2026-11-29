@@ -17,23 +17,29 @@ use Illuminate\View\View;
 use Throwable;
 
 /**
- * The university's staff, managed by its HEI Admin.
+ * The university's staff.
  *
- * Registrars and deans cannot sign up on the public form. The HEI Admin creates their
- * account here; the person receives an invitation email and chooses their own password
- * (StaffInvitationController). The HEI Admin never sees or chooses a password.
+ * Registrars and deans cannot sign up on the public form. Two people create their account:
+ * 1. the HEI Admin adds the person (the account stays switched off, no email yet);
+ * 2. the university's Vice President confirms (or declines);
+ * 3. only then the person receives an invitation email and chooses their own password
+ *    (StaffInvitationController). Nobody else ever sees or chooses that password.
+ * The super admin can confirm when a university has no Vice President.
  */
 class StaffController extends Controller
 {
     public function index(): View
     {
         $admin = auth()->user();
-        $institution = $this->institutionOf($admin);
+        $institution = $this->institutionOf($admin) ?? ($admin->hasRole('hei-vp') ? $admin->institutions->first() : null);
 
         $staff = $this->staffQuery($admin)
-            ->with(['roles', 'institutions'])
+            ->with(['roles', 'institutions', 'inviter'])
             ->orderBy('name')
-            ->get();
+            ->get()
+            // People who need something done come first: waiting for the VP, then invited
+            ->sortBy(fn (User $u) => $u->awaitsVpConfirmation() ? 0 : ($u->awaitsInvitation() ? 1 : 2))
+            ->values();
 
         $requests = StaffRequestController::pendingFor($admin)
             ->with('institutions')
@@ -43,13 +49,19 @@ class StaffController extends Controller
         return view('hei.staff', [
             'institution' => $institution,
             'staff' => $staff,
-            'requests' => $requests,
+            'requests' => $admin->hasRole('hei-vp') ? collect() : $requests,
             'roleLabels' => self::roleLabels(),
             'inviteRoles' => User::STAFF_INVITE_ROLES,
+            'canAdd' => $this->institutionOf($admin) !== null,
+            'canConfirm' => $admin->hasAnyRole(['hei-vp', 'super-admin']),
+            'toConfirm' => $staff->filter->awaitsVpConfirmation()->count(),
         ]);
     }
 
-    /** Create a registrar or dean account and email the invitation. */
+    /**
+     * Add a registrar or dean. The account stays switched off and no email is sent until the
+     * Vice President confirms.
+     */
     public function store(Request $request): RedirectResponse
     {
         $admin = $request->user();
@@ -74,7 +86,7 @@ class StaffController extends Controller
                 'is_active' => false,
                 'requested_role' => $data['role'],
             ]);
-            $staff->forceFill(['invited_at' => now(), 'invited_by' => $admin->id])->save();
+            $staff->forceFill(['invited_by' => $admin->id])->save();
             $staff->institutions()->attach($institution->id, ['role_in_hei' => $data['role']]);
 
             return $staff;
@@ -82,9 +94,73 @@ class StaffController extends Controller
 
         activity('user')->causedBy($admin)->performedOn($staff)
             ->withProperties(['role' => $data['role'], 'institution_id' => $institution->id])
-            ->log('Staff member invited');
+            ->log('Staff member added, waiting for the Vice President');
 
-        return $this->sendInvitation($staff, $institution, __(':name was added.', ['name' => $staff->name]));
+        $vps = $this->vicePresidentsOf($institution);
+        $role = self::roleLabels()[$data['role']];
+        foreach ($vps as $vp) {
+            // A courtesy note; the request is on the Staff page either way
+            rescue(fn () => Mail::raw(
+                __(':admin added :name (:email) as :role at :university. Please confirm or decline on the Staff page: :url', [
+                    'admin' => $admin->name, 'name' => $staff->name, 'email' => $staff->email, 'role' => $role,
+                    'university' => $institution->name, 'url' => route('hei.staff.index'),
+                ]),
+                fn ($message) => $message->to($vp->email)->subject(__('NACVS: a new staff member needs your confirmation'))
+            ), report: true);
+        }
+
+        $next = $vps->isNotEmpty()
+            ? __('The Vice President must confirm before the invitation is sent.')
+            : __('Your university has no Vice President account yet, so the Ministry will confirm before the invitation is sent.');
+
+        return back()->with('success', __(':name was added.', ['name' => $staff->name]).' '.$next);
+    }
+
+    /** The Vice President (or the super admin) confirms: the invitation is sent now. */
+    public function confirm(User $user): RedirectResponse
+    {
+        $actor = auth()->user();
+        $staff = $this->staffQuery($actor)->findOrFail($user->id);
+        abort_unless($staff->awaitsVpConfirmation(), 404);
+        abort_if($staff->invited_by === $actor->id, 403, __('Someone else must confirm a staff member you added.'));
+
+        $staff->forceFill([
+            'staff_confirmed_at' => now(),
+            'staff_confirmed_by' => $actor->id,
+            'invited_at' => now(),
+        ])->save();
+
+        activity('user')->causedBy($actor)->performedOn($staff)->log('Staff member confirmed, invitation sent');
+
+        $institution = $staff->institutions->first();
+
+        return $this->sendInvitation($staff, $institution, __(':name is confirmed.', ['name' => $staff->name]));
+    }
+
+    /** The Vice President (or the super admin) declines: the unused account is deleted. */
+    public function decline(User $user): RedirectResponse
+    {
+        $actor = auth()->user();
+        $staff = $this->staffQuery($actor)->findOrFail($user->id);
+        abort_unless($staff->awaitsVpConfirmation(), 404);
+
+        activity('user')->causedBy($actor)
+            ->withProperties(['name' => $staff->name, 'email' => $staff->email, 'role' => $staff->requested_role,
+                'institution_id' => $staff->institutions->first()?->id, 'added_by' => $staff->invited_by])
+            ->log('Staff member declined by the Vice President');
+
+        // The account was never used: no password set, no records, no email sent
+        $staff->delete();
+
+        return back()->with('success', __(':name was declined and removed.', ['name' => $staff->name]));
+    }
+
+    /** Active Vice Presidents of a university. */
+    private function vicePresidentsOf(HigherEducationInstitution $institution)
+    {
+        return User::role('hei-vp')->where('is_active', true)
+            ->whereHas('institutions', fn ($i) => $i->where('higher_education_institutions.id', $institution->id))
+            ->get();
     }
 
     /** Send a new invitation; the previous link stops working. */
@@ -97,7 +173,7 @@ class StaffController extends Controller
         $institution = $staff->institutions->first() ?? $this->institutionOf($admin);
 
         // A new unknown password changes the link's fingerprint, so older links stop working
-        $staff->forceFill(['password' => Str::random(64), 'invited_at' => now(), 'invited_by' => $admin->id])->save();
+        $staff->forceFill(['password' => Str::random(64), 'invited_at' => now()])->save();
 
         activity('user')->causedBy($admin)->performedOn($staff)->log('Staff invitation sent again');
 
@@ -125,7 +201,7 @@ class StaffController extends Controller
         return User::query()
             ->where(fn ($q) => $q
                 ->whereHas('roles', fn ($r) => $r->whereIn('name', User::STAFF_SIGNUP_ROLES))
-                ->orWhereNotNull('invited_at'))
+                ->orWhereNotNull('invited_by'))
             ->when(! $admin->hasRole('super-admin'), fn ($q) => $q->whereHas('institutions',
                 fn ($i) => $i->whereIn('higher_education_institutions.id', $admin->institutions->pluck('id'))
             ));
