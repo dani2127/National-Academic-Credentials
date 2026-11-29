@@ -8,6 +8,12 @@
 @endsection
 
 @section('content')
+@if($canConfirm && $toConfirm > 0)
+<div class="alert alert-warning">
+    <i class="ph-duotone ph-user-check me-1" aria-hidden="true"></i>
+    {{ trans_choice(':count new staff member is waiting for your confirmation. Confirm only people you know work at your university.|:count new staff members are waiting for your confirmation. Confirm only people you know work at your university.', $toConfirm, ['count' => $toConfirm]) }}
+</div>
+@endif
 <div class="row g-4">
     <div class="col-xl-8">
         @if($requests->isNotEmpty())
@@ -63,6 +69,7 @@
                         @forelse($staff as $person)
                         @php
                             $role = $person->roles->pluck('name')->first(fn ($r) => isset($roleLabels[$r])) ?? $person->requested_role;
+                            $hasAction = ($canConfirm && $person->awaitsVpConfirmation()) || ($canAdd && $person->awaitsInvitation());
                         @endphp
                         <tr>
                             <td data-label="{{ __('Name') }}" class="fw-semibold">{{ $person->name }}</td>
@@ -70,7 +77,10 @@
                             <td data-label="{{ __('Role') }}">{{ $roleLabels[$role] ?? $role }}</td>
                             @unless($institution)<td data-label="{{ __('University') }}"><small>{{ $person->institutions->pluck('name')->join(', ') }}</small></td>@endunless
                             <td data-label="{{ __('Status') }}">
-                                @if($person->awaitsInvitation())
+                                @if($person->awaitsVpConfirmation())
+                                    <span class="badge bg-info text-dark">{{ __('Waiting for the Vice President') }}</span>
+                                    <small class="text-muted d-block">{{ __('Added by :name, :time', ['name' => $person->inviter?->name ?? __('the HEI Admin'), 'time' => $person->created_at->diffForHumans()]) }}</small>
+                                @elseif($person->awaitsInvitation())
                                     <span class="badge bg-warning text-dark">{{ __('Invited') }}</span>
                                     <small class="text-muted d-block">{{ __('Sent :time, password not set yet', ['time' => $person->invited_at->diffForHumans()]) }}</small>
                                 @elseif($person->is_active)
@@ -79,8 +89,19 @@
                                     <span class="badge bg-secondary">{{ __('Switched off') }}</span>
                                 @endif
                             </td>
-                            <td data-label="{{ __('Action') }}" class="text-end {{ $person->awaitsInvitation() ? '' : 'd-none d-md-table-cell' }}">
-                                @if($person->awaitsInvitation())
+                            <td data-label="{{ __('Action') }}" class="text-end {{ $hasAction ? '' : 'd-none d-md-table-cell' }}">
+                                @if($canConfirm && $person->awaitsVpConfirmation())
+                                    <div class="d-flex gap-2 justify-content-end">
+                                        <form method="POST" action="{{ route('hei.staff.confirm', $person) }}">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-success"><i class="ph-duotone ph-check me-1" aria-hidden="true"></i>{{ __('Confirm') }}</button>
+                                        </form>
+                                        <form method="POST" action="{{ route('hei.staff.decline', $person) }}" onsubmit="return confirm(@js(__('Decline :name? The account will be removed.', ['name' => $person->name])))">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="ph-duotone ph-x me-1" aria-hidden="true"></i>{{ __('Decline') }}</button>
+                                        </form>
+                                    </div>
+                                @elseif($canAdd && $person->awaitsInvitation())
                                     <form method="POST" action="{{ route('hei.staff.resend', $person) }}">
                                         @csrf
                                         <button type="submit" class="btn btn-sm btn-outline-primary"><i class="ph-duotone ph-paper-plane-tilt me-1" aria-hidden="true"></i>{{ __('Send again') }}</button>
@@ -101,7 +122,7 @@
     </div>
 
     <div class="col-xl-4">
-        @if($institution)
+        @if($canAdd)
         <div class="nacvs-card mb-4">
             <div class="card-header"><i class="ph-duotone ph-user-plus me-2" aria-hidden="true"></i>{{ __('Add a staff member') }}</div>
             <div class="card-body p-3">
@@ -134,8 +155,9 @@
             <div class="card-body p-3 small">
                 <h6 class="fw-bold"><i class="ph-duotone ph-shield-check me-1 text-primary" aria-hidden="true"></i>{{ __('How staff accounts work') }}</h6>
                 <ol class="ps-3 mb-0 d-flex flex-column gap-1">
-                    <li>{{ __('You add a registrar or dean you know works at your university.') }}</li>
-                    <li>{{ __('They get an email with a link to choose their own password. You never see it.') }}</li>
+                    <li>{{ __('The HEI Admin adds a registrar or dean who works at the university.') }}</li>
+                    <li>{{ __('The Vice President confirms or declines. Nothing is sent before that.') }}</li>
+                    <li>{{ __('The person gets an email with a link to choose their own password. Nobody else sees it.') }}</li>
                     <li>{{ __('The link works once, for :days days. "Send again" replaces it.', ['days' => \App\Models\User::INVITATION_DAYS]) }}</li>
                     <li>{{ __('Vice presidents are added by the Ministry.') }}</li>
                 </ol>

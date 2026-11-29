@@ -162,6 +162,15 @@ Route::middleware(['auth', 'role:hei-admin|hei-dean|hei-vp|hei-registrar|super-a
             Route::post('/graduates/{graduate}/reject', [GraduateController::class, 'heiReject'])->name('graduates.reject');
         });
 
+        // Staff: the HEI Admin adds registrars and deans, the Vice President confirms them
+        // (StaffController). The super admin can confirm when a university has no Vice President.
+        Route::middleware('role:hei-admin|hei-vp|super-admin')
+            ->get('/staff', [StaffController::class, 'index'])->name('staff.index');
+        Route::middleware('role:hei-vp|super-admin')->group(function () {
+            Route::post('/staff/{user}/confirm', [StaffController::class, 'confirm'])->name('staff.confirm');
+            Route::post('/staff/{user}/decline', [StaffController::class, 'decline'])->name('staff.decline');
+        });
+
         // HEI Admin only: delivery tracking and error reports for their own institution
         Route::middleware('role:hei-admin|super-admin')->group(function () {
             Route::post('/graduates/{graduate}/delivery/dispatch', [CertificateDeliveryController::class, 'markDispatched'])->name('graduates.delivery.dispatch');
@@ -175,7 +184,6 @@ Route::middleware(['auth', 'role:hei-admin|hei-dean|hei-vp|hei-registrar|super-a
             Route::post('/error-reports/{errorReport}/dismiss', [ErrorReportStatusController::class, 'dismiss'])->name('error-reports.dismiss');
 
             // The university's staff: the HEI Admin adds registrars and deans by invitation
-            Route::get('/staff', [StaffController::class, 'index'])->name('staff.index');
             Route::post('/staff', [StaffController::class, 'store'])->name('staff.store');
             Route::post('/staff/{user}/resend', [StaffController::class, 'resend'])->name('staff.resend');
 

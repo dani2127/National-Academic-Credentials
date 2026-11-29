@@ -87,6 +87,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
             'is_active' => 'boolean',
             'invited_at' => 'datetime',
+            'staff_confirmed_at' => 'datetime',
         ];
     }
 
@@ -258,6 +259,21 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         $this->assignRole($this->requested_role);
         $this->forceFill(['is_active' => true, 'requested_role' => null])->save();
+    }
+
+    /** The HEI Admin who added this staff member. */
+    public function inviter(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(User::class, 'invited_by');
+    }
+
+    /**
+     * Added by the HEI Admin and waiting for the Vice President to confirm. No invitation
+     * has been sent yet (invited_at is set when it is).
+     */
+    public function awaitsVpConfirmation(): bool
+    {
+        return $this->invited_by !== null && $this->invited_at === null && $this->email_verified_at === null;
     }
 
     /** Invited by their university and has not yet used the link to set a password. */
