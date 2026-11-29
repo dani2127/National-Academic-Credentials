@@ -27,6 +27,11 @@ use Throwable;
  *
  * Every step writes an ApprovalWorkflow entry. Steps that don't match the
  * user's role and the record's current status throw WorkflowException.
+ *
+ * Separation of duties (approvalBlockReason): whoever entered a record cannot approve it,
+ * the Dean and Vice President steps need two different people, a newly invited staff
+ * account waits a while before approving, and nobody who took part in the university's
+ * steps can give the Ministry approval.
  */
 class CredentialWorkflowService
 {
@@ -92,6 +97,10 @@ class CredentialWorkflowService
     {
         foreach (self::HEI_APPROVALS as $role => [$from, $to, [$byField, $atField], $action, $stage]) {
             if ($actor->hasRole($role) && $graduate->status === $from && !$graduate->{$byField}) {
+                if ($reason = $this->approvalBlockReason($graduate, $actor, $role)) {
+                    throw new WorkflowException($reason);
+                }
+
                 DB::transaction(function () use ($graduate, $actor, $remarks, $to, $byField, $atField, $action, $stage) {
                     $graduate->update([
                         'status'  => $to,
@@ -112,6 +121,10 @@ class CredentialWorkflowService
         }
 
         if ($actor->hasRole('super-admin') && in_array($graduate->status, [Graduate::STATUS_PENDING, Graduate::STATUS_DEAN_APPROVED], true)) {
+            if ($reason = $this->approvalBlockReason($graduate, $actor, 'super-admin')) {
+                throw new WorkflowException($reason);
+            }
+
             DB::transaction(function () use ($graduate, $actor, $remarks) {
                 $graduate->update([
                     'status'         => Graduate::STATUS_VP_APPROVED,
@@ -137,8 +150,81 @@ class CredentialWorkflowService
     {
         foreach (self::HEI_APPROVALS as $role => [$from, , [$byField]]) {
             if ($actor->hasRole($role)) {
-                return Graduate::where('status', $from)->whereNull($byField);
+                return Graduate::where('status', $from)->whereNull($byField)
+                    // Records this person entered, or already approved as Dean, are someone else's
+                    ->where(fn ($q) => $q->whereNull('submitted_by')->orWhere('submitted_by', '!=', $actor->id))
+                    ->where(fn ($q) => $q->whereNull('dean_approved_by')->orWhere('dean_approved_by', '!=', $actor->id));
             }
+        }
+
+        return null;
+    }
+
+    /**
+     * Why this person may not approve the record at this step, or null when they may.
+     * $role is the step: 'hei-dean', 'hei-vp', 'super-admin' (override) or 'ministry'.
+     */
+    public function approvalBlockReason(Graduate $graduate, User $actor, string $role): ?string
+    {
+        if (self::same($graduate->submitted_by, $actor->id)) {
+            return __('You entered this record, so someone else must approve it.');
+        }
+
+        if ($role === 'ministry') {
+            if (self::same($graduate->dean_approved_by, $actor->id) || self::same($graduate->vp_approved_by, $actor->id)) {
+                return __('You approved this record at the university, so another Ministry officer must give the final approval.');
+            }
+
+            return null;
+        }
+
+        if ($role !== 'hei-dean' && self::same($graduate->dean_approved_by, $actor->id)) {
+            return __('You approved this record as Dean, so a different person must approve it as Vice President.');
+        }
+
+        if ($until = $this->newStaffWaitUntil($actor)) {
+            return __('New staff accounts can approve records from :time.', ['time' => $until->timezone(config('nacvs.timezone'))->format('d M Y, H:i')]);
+        }
+
+        return null;
+    }
+
+    /** Two user ids (database values may come back as strings) refer to the same person. */
+    private static function same(mixed $userId, int $actorId): bool
+    {
+        return $userId !== null && (int) $userId === $actorId;
+    }
+
+    /**
+     * When a newly invited staff account may start approving, or null when it already may.
+     * Only accounts created by invitation wait; the clock starts when they set their password.
+     */
+    public function newStaffWaitUntil(User $actor): ?\Illuminate\Support\Carbon
+    {
+        $hours = (int) config('nacvs.new_staff_wait_hours');
+        if ($hours <= 0 || $actor->invited_by === null || $actor->email_verified_at === null) {
+            return null;
+        }
+
+        $until = $actor->email_verified_at->copy()->addHours($hours);
+
+        return $until->isFuture() ? $until : null;
+    }
+
+    /**
+     * When it is this user's turn on the record but a separation rule stops them: the reason,
+     * for the record page. Null otherwise.
+     */
+    public function heiStepBlockedReason(Graduate $graduate, User $actor): ?string
+    {
+        foreach (self::HEI_APPROVALS as $role => [$from, , [$byField]]) {
+            if ($actor->hasRole($role) && $graduate->status === $from && !$graduate->{$byField}) {
+                return $this->approvalBlockReason($graduate, $actor, $role);
+            }
+        }
+
+        if ($actor->hasRole('super-admin') && in_array($graduate->status, self::OVERRIDABLE, true)) {
+            return $this->approvalBlockReason($graduate, $actor, 'super-admin');
         }
 
         return null;
@@ -151,6 +237,10 @@ class CredentialWorkflowService
      */
     public function heiStepFor(Graduate $graduate, User $actor): ?string
     {
+        if ($this->heiStepBlockedReason($graduate, $actor)) {
+            return null;
+        }
+
         foreach (self::HEI_APPROVALS as $role => [$from, , [$byField]]) {
             if ($actor->hasRole($role) && $graduate->status === $from && !$graduate->{$byField}) {
                 return $role;
@@ -194,6 +284,10 @@ class CredentialWorkflowService
     {
         // Also stops a re-approval from issuing a new certificate number
         $this->requireStatus($graduate, Graduate::STATUS_VP_APPROVED, 'Only credentials approved by the institution can be approved by the Ministry.');
+
+        if ($reason = $this->approvalBlockReason($graduate, $actor, 'ministry')) {
+            throw new WorkflowException($reason);
+        }
 
         $createdFiles = [];
 

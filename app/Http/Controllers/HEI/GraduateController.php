@@ -77,8 +77,10 @@ class GraduateController extends Controller
         $graduate->load('institution', 'submittedBy', 'documents', 'approvalWorkflows.actor', 'errorReports');
         // Which approval step (if any) the signed-in user can take on this record now
         $heiStep = $this->workflow->heiStepFor($graduate, auth()->user());
+        // Their turn, but a separation rule stops them (e.g. they entered the record)
+        $heiBlocked = $this->workflow->heiStepBlockedReason($graduate, auth()->user());
 
-        return view('hei.graduates.show', compact('graduate', 'heiStep'));
+        return view('hei.graduates.show', compact('graduate', 'heiStep', 'heiBlocked'));
     }
 
     public function edit(Graduate $graduate)
