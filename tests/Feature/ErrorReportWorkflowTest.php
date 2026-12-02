@@ -28,6 +28,17 @@ class ErrorReportWorkflowTest extends TestCase
         ]);
     }
 
+    public function test_the_inbox_pages_explain_that_only_graduates_send_reports(): void
+    {
+        $institution = $this->makeInstitution();
+        $who = __('Who sends these?');
+
+        $this->actingAs($this->makeUser('hei-admin', $institution))->get(route('hei.error-reports.index'))
+            ->assertOk()->assertSee('Graduate Error Reports')->assertSee($who);
+        $this->actingAs($this->makeUser('ministry-admin'))->get(route('ministry.error-reports.index'))
+            ->assertOk()->assertSee('Graduate Error Reports')->assertSee($who);
+    }
+
     public function test_ministry_can_review_and_resolve(): void
     {
         $report = $this->reportFor($this->makeGraduate($this->makeInstitution()));

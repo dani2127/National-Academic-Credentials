@@ -5,7 +5,7 @@
 @section('page-icon', 'warning')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('hei.dashboard') }}">{{ __('HEI') }}</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('hei.error-reports.index') }}">{{ __('Error Reports') }}</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('hei.error-reports.index') }}">{{ __('Graduate Error Reports') }}</a></li>
     <li class="breadcrumb-item active">{{ __('Report') }} #{{ $errorReport->id }}</li>
 @endsection
 

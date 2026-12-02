@@ -1,18 +1,27 @@
 @extends('layouts.nacvs')
 
-@section('title', __('Error Reports'))
-@section('page-title', __('Error Reports') . ' — ' . __('All Institutions'))
+@section('title', __('Graduate Error Reports'))
+@section('page-title', __('Graduate Error Reports') . ' — ' . __('All Institutions'))
 @section('page-icon', 'bank')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('ministry.dashboard') }}">{{ __('Ministry') }}</a></li>
-    <li class="breadcrumb-item active">{{ __('Error Reports') }}</li>
+    <li class="breadcrumb-item active">{{ __('Graduate Error Reports') }}</li>
 @endsection
 
 @section('content')
 
+<div class="alert alert-info d-flex gap-2 align-items-start" role="note">
+    <i class="ph-duotone ph-info fs-5 flex-shrink-0" aria-hidden="true"></i>
+    <div>
+        <strong>{{ __('Who sends these?') }}</strong>
+        {{ __("Only graduates. When a graduate finds a mistake on their own credential (for example a misspelled name or a wrong CGPA), they report it from their portal. Each report goes to their university's HEI Admin, and every university's reports are listed here.") }}
+        <div class="small mt-1">{{ __('Usually the university fixes and closes the report. The Ministry can step in and mark it Resolved or Dismissed when needed.') }}</div>
+    </div>
+</div>
+
 <div class="nacvs-table">
     <div class="table-header">
-        <h6><i class="ph-duotone ph-warning me-2" aria-hidden="true"></i>{{ __('Error Reports') }} — {{ __('All Institutions') }}</h6>
+        <h6><i class="ph-duotone ph-warning me-2" aria-hidden="true"></i>{{ __('Graduate Error Reports') }} — {{ __('All Institutions') }}</h6>
         <span class="badge bg-warning text-dark">{{ $reports->total() }} {{ __('total') }}</span>
     </div>
     <div class="table-responsive">

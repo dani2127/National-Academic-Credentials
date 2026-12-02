@@ -15,7 +15,8 @@
             <div class="card-body p-4">
                 <div class="alert alert-info mb-4">
                     <i class="ph-duotone ph-info me-2" aria-hidden="true"></i>
-                    Use this form to report incorrect information on your credential (e.g. wrong name spelling, wrong CGPA, wrong graduation date).
+                    {{ __('Use this form to report incorrect information on your credential (e.g. wrong name spelling, wrong CGPA, wrong graduation date).') }}
+                    <div class="small mt-1">{{ __("Your report goes to your university's HEI Admin, who checks it against their records and corrects it. The Ministry can see it too. You can follow its status on your dashboard.") }}</div>
                 </div>
                 <form method="POST" action="{{ route('graduate.errors.store') }}">
                     @csrf
