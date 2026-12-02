@@ -5,7 +5,7 @@
 @section('page-icon', 'bank')
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('ministry.dashboard') }}">{{ __('Ministry') }}</a></li>
-    <li class="breadcrumb-item"><a href="{{ route('ministry.error-reports.index') }}">{{ __('Error Reports') }}</a></li>
+    <li class="breadcrumb-item"><a href="{{ route('ministry.error-reports.index') }}">{{ __('Graduate Error Reports') }}</a></li>
     <li class="breadcrumb-item active">{{ __('Report') }} #{{ $errorReport->id }}</li>
 @endsection
 
