@@ -106,6 +106,12 @@ class LoginRequest extends FormRequest
             return __('Your email is confirmed. Your university admin still needs to approve your account.');
         }
 
+        if ($user->isSwitchedOff()) {
+            return __("Your university switched off this account on :date. If this is a mistake, contact your university's Vice President.", [
+                'date' => $user->switched_off_at->timezone(config('nacvs.timezone'))->format('d M Y'),
+            ]);
+        }
+
         return __('Your account is not active. Please contact an administrator.');
     }
 

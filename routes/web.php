@@ -191,7 +191,12 @@ Route::middleware(['auth', 'role:hei-admin|hei-dean|hei-vp|hei-registrar|super-a
         Route::middleware('role:hei-vp|super-admin')->group(function () {
             Route::post('/staff/{user}/confirm', [StaffController::class, 'confirm'])->name('staff.confirm');
             Route::post('/staff/{user}/decline', [StaffController::class, 'decline'])->name('staff.decline');
+            // Switching an account back on gives access again, so only the VP can
+            Route::post('/staff/{user}/switch-on', [StaffController::class, 'switchOn'])->name('staff.switch-on');
         });
+        // Switching off only takes access away: the HEI Admin or the VP (e.g. someone left)
+        Route::middleware(['role:hei-admin|hei-vp|super-admin', 'throttle:20,1'])
+            ->post('/staff/{user}/switch-off', [StaffController::class, 'switchOff'])->name('staff.switch-off');
 
         // HEI Admin only: delivery tracking and error reports for their own institution
         Route::middleware('role:hei-admin|super-admin')->group(function () {

@@ -40,6 +40,9 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public const STAFF_INVITE_ROLES = ['hei-registrar', 'hei-dean'];
 
+    /** Why a staff account was switched off (Hei\StaffController::switchOff). */
+    public const SWITCH_OFF_REASONS = ['left', 'role_changed', 'misuse', 'other'];
+
     /** How long an invitation link works. */
     public const INVITATION_DAYS = 7;
 
@@ -90,6 +93,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'staff_confirmed_at' => 'datetime',
             'ministry_check_required' => 'boolean',
             'ministry_approved_at' => 'datetime',
+            'switched_off_at' => 'datetime',
         ];
     }
 
@@ -270,6 +274,28 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         $this->assignRole($this->requested_role);
         $this->forceFill(['is_active' => true, 'requested_role' => null])->save();
+    }
+
+    /** Who switched this staff account off (null while it is on). */
+    public function switchedOffBy(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(User::class, 'switched_off_by');
+    }
+
+    /** Switched off by the university (as opposed to never switched on yet). */
+    public function isSwitchedOff(): bool
+    {
+        return ! $this->is_active && $this->switched_off_at !== null;
+    }
+
+    public static function switchOffReasonLabels(): array
+    {
+        return [
+            'left' => __('Left the university'),
+            'role_changed' => __('Moved to another role'),
+            'misuse' => __('Account may be misused'),
+            'other' => __('Other'),
+        ];
     }
 
     /** The HEI Admin who added this staff member. */
