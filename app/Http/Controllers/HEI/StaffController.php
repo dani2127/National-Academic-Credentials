@@ -34,7 +34,7 @@ class StaffController extends Controller
         $institution = $this->institutionOf($admin) ?? ($admin->hasRole('hei-vp') ? $admin->institutions->first() : null);
 
         $staff = $this->staffQuery($admin)
-            ->with(['roles', 'institutions', 'inviter'])
+            ->with(['roles', 'institutions', 'inviter', 'switchedOffBy'])
             ->orderBy('name')
             ->get()
             // People who need something done come first: waiting for the VP, then invited
@@ -55,6 +55,7 @@ class StaffController extends Controller
             'canAdd' => $this->institutionOf($admin) !== null,
             'canConfirm' => $admin->hasAnyRole(['hei-vp', 'super-admin']),
             'toConfirm' => $staff->filter->awaitsVpConfirmation()->count(),
+            'reasonLabels' => User::switchOffReasonLabels(),
         ]);
     }
 
@@ -205,6 +206,94 @@ class StaffController extends Controller
         $staff->delete();
 
         return back()->with('success', __(':name was declined and removed.', ['name' => $staff->name]));
+    }
+
+    /**
+     * Switch off a registrar or dean, for example when they leave the university. The HEI
+     * Admin or the Vice President can do it; it takes effect at once (EnsureUserIsActive
+     * ends any open session on the next click). The super admin can also switch off a VP.
+     */
+    public function switchOff(Request $request, User $user): RedirectResponse
+    {
+        $actor = $request->user();
+        $staff = $this->staffQuery($actor)->findOrFail($user->id);
+        abort_if($staff->id === $actor->id, 403, __('You cannot switch off your own account.'));
+        abort_unless($staff->is_active && $this->canSwitch($actor, $staff), 404);
+
+        $data = $request->validate(['reason' => ['required', Rule::in(User::SWITCH_OFF_REASONS)]], [
+            'reason.required' => __('Choose why this account is being switched off.'),
+        ]);
+
+        DB::transaction(function () use ($staff, $actor, $data) {
+            $staff->forceFill([
+                'is_active' => false,
+                'switched_off_at' => now(),
+                'switched_off_by' => $actor->id,
+                'switched_off_reason' => $data['reason'],
+                // "Remember me" cookies stop working too
+                'remember_token' => Str::random(60),
+            ])->save();
+
+            // Close sessions on other devices now rather than on their next click
+            if (config('session.driver') === 'database') {
+                DB::table(config('session.table', 'sessions'))->where('user_id', $staff->id)->delete();
+            }
+        });
+
+        activity('user')->causedBy($actor)->performedOn($staff)
+            ->withProperties(['reason' => $data['reason']])
+            ->log('Staff account switched off');
+
+        $reason = User::switchOffReasonLabels()[$data['reason']];
+        $this->tellManagers($staff, $actor, __(':actor switched off the NACVS account of :name (:email). Reason: :reason. They can no longer sign in. Staff page: :url', [
+            'actor' => $actor->name, 'name' => $staff->name, 'email' => $staff->email, 'reason' => $reason, 'url' => route('hei.staff.index'),
+        ]), __('NACVS: a staff account was switched off'));
+
+        return back()->with('success', __(':name is switched off and can no longer sign in.', ['name' => $staff->name]));
+    }
+
+    /**
+     * Switch a staff account back on. Only the Vice President (or the super admin) can, because
+     * it gives access again; the other managers are told.
+     */
+    public function switchOn(Request $request, User $user): RedirectResponse
+    {
+        $actor = $request->user();
+        $staff = $this->staffQuery($actor)->findOrFail($user->id);
+        abort_unless($staff->isSwitchedOff() && $this->canSwitch($actor, $staff), 404);
+
+        $staff->forceFill(['is_active' => true, 'switched_off_at' => null, 'switched_off_by' => null, 'switched_off_reason' => null])->save();
+
+        activity('user')->causedBy($actor)->performedOn($staff)->log('Staff account switched back on');
+
+        $this->tellManagers($staff, $actor, __(':actor switched the NACVS account of :name (:email) back on. They can sign in again. Staff page: :url', [
+            'actor' => $actor->name, 'name' => $staff->name, 'email' => $staff->email, 'url' => route('hei.staff.index'),
+        ]), __('NACVS: a staff account was switched back on'));
+
+        return back()->with('success', __(':name is switched back on.', ['name' => $staff->name]));
+    }
+
+    /** Registrars and deans can be switched by their university; a VP only by the super admin. */
+    public static function canSwitch(User $actor, User $staff): bool
+    {
+        if ($actor->hasRole('super-admin')) {
+            return $staff->hasAnyRole(User::STAFF_SIGNUP_ROLES);
+        }
+
+        return $staff->hasAnyRole(User::STAFF_INVITE_ROLES);
+    }
+
+    /** Email the university's HEI Admins and Vice Presidents (not the person who acted). */
+    private function tellManagers(User $staff, User $actor, string $text, string $subject): void
+    {
+        $institutionIds = $staff->institutions->pluck('id');
+        $managers = User::role(['hei-admin', 'hei-vp'])->where('is_active', true)->where('id', '!=', $actor->id)
+            ->whereHas('institutions', fn ($i) => $i->whereIn('higher_education_institutions.id', $institutionIds))
+            ->get();
+
+        foreach ($managers as $manager) {
+            rescue(fn () => Mail::raw($text, fn ($message) => $message->to($manager->email)->subject($subject)), report: true);
+        }
     }
 
     /** Active Vice Presidents of a university. */

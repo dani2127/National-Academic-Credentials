@@ -69,7 +69,10 @@
                         @forelse($staff as $person)
                         @php
                             $role = $person->roles->pluck('name')->first(fn ($r) => isset($roleLabels[$r])) ?? $person->requested_role;
-                            $hasAction = ($canConfirm && $person->awaitsVpConfirmation()) || ($canAdd && $person->awaitsInvitation());
+                            $canSwitchThis = $person->id !== auth()->id() && \App\Http\Controllers\HEI\StaffController::canSwitch(auth()->user(), $person);
+                            $switchOff = $canSwitchThis && $person->is_active;
+                            $switchOn = $canSwitchThis && $canConfirm && $person->isSwitchedOff();
+                            $hasAction = ($canConfirm && $person->awaitsVpConfirmation()) || ($canAdd && $person->awaitsInvitation()) || $switchOff || $switchOn;
                         @endphp
                         <tr>
                             <td data-label="{{ __('Name') }}" class="fw-semibold">{{ $person->name }}</td>
@@ -90,6 +93,13 @@
                                     <span class="badge bg-success">{{ __('Active') }}</span>
                                 @else
                                     <span class="badge bg-secondary">{{ __('Switched off') }}</span>
+                                    @if($person->isSwitchedOff())
+                                        <small class="text-muted d-block">{{ __(':reason · by :name, :date', [
+                                            'reason' => $reasonLabels[$person->switched_off_reason] ?? $person->switched_off_reason,
+                                            'name' => $person->switchedOffBy?->name ?? '-',
+                                            'date' => $person->switched_off_at->timezone(config('nacvs.timezone'))->format('d M Y'),
+                                        ]) }}</small>
+                                    @endif
                                 @endif
                             </td>
                             <td data-label="{{ __('Action') }}" class="text-end {{ $hasAction ? '' : 'd-none d-md-table-cell' }}">
@@ -108,6 +118,29 @@
                                     <form method="POST" action="{{ route('hei.staff.resend', $person) }}">
                                         @csrf
                                         <button type="submit" class="btn btn-sm btn-outline-primary"><i class="ph-duotone ph-paper-plane-tilt me-1" aria-hidden="true"></i>{{ __('Send again') }}</button>
+                                    </form>
+                                @elseif($switchOff)
+                                    {{-- Someone left or the account may be misused: access ends at once --}}
+                                    <details class="staff-switch d-inline-block text-start">
+                                        <summary class="btn btn-sm btn-outline-danger"><i class="ph-duotone ph-power me-1" aria-hidden="true"></i>{{ __('Switch off') }}</summary>
+                                        <form method="POST" action="{{ route('hei.staff.switch-off', $person) }}" class="d-flex flex-column gap-2 mt-2"
+                                              onsubmit="return confirm(@js(__('Switch off :name? They will be signed out and cannot sign in again until the Vice President switches them back on.', ['name' => $person->name])))">
+                                            @csrf
+                                            <label for="reason-{{ $person->id }}" class="form-label small mb-0">{{ __('Why?') }}</label>
+                                            <select id="reason-{{ $person->id }}" name="reason" class="form-select form-select-sm" required>
+                                                <option value="" disabled selected>{{ __('Choose…') }}</option>
+                                                @foreach($reasonLabels as $value => $label)
+                                                    <option value="{{ $value }}">{{ $label }}</option>
+                                                @endforeach
+                                            </select>
+                                            <button type="submit" class="btn btn-sm btn-danger">{{ __('Switch off now') }}</button>
+                                        </form>
+                                    </details>
+                                @elseif($switchOn)
+                                    <form method="POST" action="{{ route('hei.staff.switch-on', $person) }}"
+                                          onsubmit="return confirm(@js(__('Switch :name back on? They will be able to sign in again.', ['name' => $person->name])))">
+                                        @csrf
+                                        <button type="submit" class="btn btn-sm btn-outline-success"><i class="ph-duotone ph-power me-1" aria-hidden="true"></i>{{ __('Switch back on') }}</button>
                                     </form>
                                 @endif
                             </td>
@@ -170,6 +203,7 @@
                     <li>{{ __('The person gets an email with a link to choose their own password. Nobody else sees it.') }}</li>
                     <li>{{ __('The link works once, for :days days. "Send again" replaces it.', ['days' => \App\Models\User::INVITATION_DAYS]) }}</li>
                     <li>{{ __('Vice presidents are added by the Ministry.') }}</li>
+                    <li>{{ __('When someone leaves, the HEI Admin or the Vice President switches their account off. It works at once. Only the Vice President can switch it back on.') }}</li>
                 </ol>
             </div>
         </div>

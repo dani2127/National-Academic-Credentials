@@ -725,3 +725,9 @@ body { margin: 0; }
     .nacvs-sidebar, .nacvs-header, .nacvs-overlay, .qr-page-actions, .qr-page-note, .breadcrumb, .mobile-tabbar, .chat-widget { display: none !important; }
     .qr-page.nacvs-card { border: 0; box-shadow: none; }
 }
+
+/* Staff page: "Switch off" opens a small reason form in place */
+.staff-switch > summary { list-style: none; }
+.staff-switch > summary::-webkit-details-marker { display: none; }
+.staff-switch[open] > summary { margin-bottom: 0; }
+.staff-switch form { min-width: 12rem; }
