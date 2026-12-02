@@ -227,6 +227,15 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasRole('employer') && (bool) $this->employerProfile?->isApproved();
     }
 
+    /**
+     * May search graduates who chose to be listed: an approved employer whose active plan
+     * includes "Find verified graduates" (Premium and Enterprise).
+     */
+    public function canSearchTalent(): bool
+    {
+        return $this->isApprovedEmployer() && (bool) $this->activeSubscription()?->plan?->talent_search;
+    }
+
     /** The organisation behind a self-registered employer account. */
     public function employerProfile(): HasOne
     {

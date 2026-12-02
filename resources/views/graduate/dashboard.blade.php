@@ -152,6 +152,7 @@
                 <a href="{{ route('graduate.credential.qr') }}" class="btn btn-outline-secondary"><i class="ph-duotone ph-qr-code me-2" aria-hidden="true"></i>View QR Code</a>
                 @endif
                 <a href="{{ route('graduate.errors.create') }}" class="btn btn-outline-danger"><i class="ph-duotone ph-flag me-2" aria-hidden="true"></i>Report Data Error</a>
+                <a href="{{ route('graduate.talent') }}" class="btn btn-outline-success"><i class="ph-duotone ph-briefcase me-2" aria-hidden="true"></i>{{ __('Let employers find me') }}</a>
                 <a href="{{ route('public.verify') }}" class="btn btn-outline-primary"><i class="ph-duotone ph-magnifying-glass me-2" aria-hidden="true"></i>Public Verify My Credential</a>
             </div>
         </div>

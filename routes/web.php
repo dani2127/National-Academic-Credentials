@@ -10,7 +10,9 @@ use App\Http\Controllers\Credential\ErrorReportStatusController;
 use App\Http\Controllers\Employer\EmployerController;
 use App\Http\Controllers\Employer\OrganisationController;
 use App\Http\Controllers\Employer\SubscriptionController;
+use App\Http\Controllers\Employer\TalentSearchController;
 use App\Http\Controllers\Graduate\GraduateDashboardController;
+use App\Http\Controllers\Graduate\TalentProfileController;
 use App\Http\Controllers\HEI\ErrorReportController as HeiErrorReportController;
 use App\Http\Controllers\HEI\GraduateController;
 use App\Http\Controllers\HEI\HEIDashboardController;
@@ -233,6 +235,10 @@ Route::middleware(['auth', 'role:graduate|super-admin'])
         Route::get('/credential/qr.svg', [GraduateDashboardController::class, 'qrCode'])->name('credential.qr.svg');
         Route::get('/errors/create', [GraduateDashboardController::class, 'createErrorReport'])->name('errors.create');
         Route::post('/errors', [GraduateDashboardController::class, 'storeErrorReport'])->name('errors.store');
+        // "Let employers find me": the graduate's own opt-in (TalentProfileController)
+        Route::get('/employers', [TalentProfileController::class, 'show'])->name('talent');
+        Route::post('/employers/requests/{talentRequest}', [TalentProfileController::class, 'respond'])->middleware('throttle:20,1')->name('talent.respond');
+        Route::post('/employers', [TalentProfileController::class, 'update'])->middleware('throttle:20,1')->name('talent.update');
     });
 
 // ── EMPLOYER ───────────────────────────────────────────────
@@ -254,6 +260,13 @@ Route::middleware(['auth', 'role:employer|super-admin', 'employer.approved'])
         Route::post('/verify/bulk', [EmployerController::class, 'bulkUpload'])->name('verify.bulk');
         Route::get('/bulk-history', [EmployerController::class, 'history'])->name('verify.history');
         Route::get('/bulk-history/{bulkVerification}/download', [EmployerController::class, 'download'])->name('verify.download');
+
+        // Find verified graduates (plans with talent_search): only graduates who chose to be listed
+        Route::get('/graduates', [TalentSearchController::class, 'index'])->name('talent.index');
+        Route::post('/graduates/ask', [TalentSearchController::class, 'ask'])->middleware('throttle:10,1')->name('talent.ask');
+        Route::get('/graduates/requests', [TalentSearchController::class, 'requests'])->name('talent.requests');
+        Route::get('/graduates/{profile}', [TalentSearchController::class, 'show'])->whereNumber('profile')->name('talent.show');
+        Route::post('/graduates/{profile}/contact', [TalentSearchController::class, 'contact'])->whereNumber('profile')->middleware('throttle:10,1')->name('talent.contact');
 
         Route::prefix('subscriptions')->name('subscriptions.')->group(function () {
             Route::get('/', [SubscriptionController::class, 'index'])->name('index');
