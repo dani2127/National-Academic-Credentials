@@ -21,6 +21,7 @@ class SubscriptionPlan extends Model
         'priority_support',
         'detailed_reports',
         'fraud_alerts',
+        'talent_search',
         'is_active',
         'sort_order',
     ];
@@ -34,6 +35,7 @@ class SubscriptionPlan extends Model
         'priority_support' => 'boolean',
         'detailed_reports' => 'boolean',
         'fraud_alerts' => 'boolean',
+        'talent_search' => 'boolean',
         'is_active' => 'boolean',
         'sort_order' => 'integer',
     ];
@@ -120,6 +122,10 @@ class SubscriptionPlan extends Model
 
         if ($this->fraud_alerts) {
             $features[] = 'Fraud alerts';
+        }
+
+        if ($this->talent_search) {
+            $features[] = 'Find verified graduates';
         }
 
         return $features;

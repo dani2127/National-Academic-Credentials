@@ -67,6 +67,7 @@ return [
             ['label' => 'Dashboard', 'icon' => 'house', 'route' => 'graduate.dashboard', 'mobile' => 'Home'],
             ['label' => 'My Credential', 'icon' => 'medal', 'route' => 'graduate.credential', 'mobile' => 'Credential'],
             ['label' => 'Report Error', 'icon' => 'flag', 'route' => 'graduate.errors.create', 'mobile' => 'Report'],
+            ['label' => 'Let employers find me', 'icon' => 'briefcase', 'route' => 'graduate.talent'],
         ],
     ],
     [
@@ -76,6 +77,7 @@ return [
             ['label' => 'Dashboard', 'icon' => 'gauge', 'route' => 'employer.dashboard', 'mobile' => 'Home'],
             ['label' => 'Verify Credentials', 'icon' => 'magnifying-glass', 'route' => 'employer.verify', 'mobile' => 'Verify'],
             ['label' => 'Bulk History', 'icon' => 'clock-counter-clockwise', 'route' => 'employer.verify.history', 'mobile' => 'History'],
+            ['label' => 'Find Graduates', 'icon' => 'users-three', 'route' => 'employer.talent.index', 'active' => 'employer.talent.*'],
             ['label' => 'Subscription', 'icon' => 'credit-card', 'route' => 'employer.subscriptions.index', 'active' => 'employer.subscriptions.*', 'mobile' => 'Plan'],
             ['label' => 'Organisation', 'icon' => 'buildings', 'route' => 'employer.organisation'],
         ],
