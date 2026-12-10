@@ -34,6 +34,7 @@ class Graduate extends Model
         // Legacy fields for backward compatibility
         'hei_approved_by', 'hei_approved_at',
         'remarks',
+        'corrected_at',
     ];
 
     protected $casts = [
@@ -49,6 +50,7 @@ class Graduate extends Model
         'certificate_returned_at' => 'datetime',
         'is_flagged_for_fraud' => 'boolean',
         'cgpa'                 => 'float',
+        'corrected_at'         => 'datetime',
     ];
 
     // Spatie Activity Log — track status changes
@@ -141,6 +143,11 @@ class Graduate extends Model
     public function approvalWorkflows(): HasMany
     {
         return $this->hasMany(ApprovalWorkflow::class)->latest();
+    }
+
+    public function corrections(): HasMany
+    {
+        return $this->hasMany(GraduateCorrection::class);
     }
 
     public function errorReports(): HasMany

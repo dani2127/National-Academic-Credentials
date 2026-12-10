@@ -80,6 +80,28 @@ class ErrorReport extends Model
     }
 
     public function scopeOpen($query) { return $query->where('status', self::STATUS_OPEN); }
+
+    /** The correction made from this report, if any (CorrectionService). */
+    public function correction(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(GraduateCorrection::class)->latestOfMany();
+    }
+
+    /**
+     * Reports nobody has acted on yet (menu badge): still open or under review, with no
+     * correction on its way. Limited to the user's university unless they are Ministry.
+     */
+    public function scopeNeedsAction($query, ?User $user = null)
+    {
+        $query->whereNotIn('status', self::CLOSED_STATUSES)
+            ->whereDoesntHave('correction', fn ($c) => $c->whereIn('status', GraduateCorrection::PENDING));
+
+        if ($user && ! $user->hasAnyRole(['ministry-admin', 'super-admin'])) {
+            $query->whereHas('graduate', fn ($g) => $g->whereIn('institution_id', $user->institutions->pluck('id')));
+        }
+
+        return $query;
+    }
     public function scopeForHei($query, int $institutionId)
     {
         return $query->whereHas('graduate', fn($q) => $q->where('institution_id', $institutionId));

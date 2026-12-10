@@ -15,7 +15,7 @@
     <div>
         <strong>{{ __('Who sends these?') }}</strong>
         {{ __("Only graduates. When a graduate finds a mistake on their own credential (for example a misspelled name or a wrong CGPA), they report it from their portal. Each report goes to their university's HEI Admin, and every university's reports are listed here.") }}
-        <div class="small mt-1">{{ __('Usually the university fixes and closes the report. The Ministry can step in and mark it Resolved or Dismissed when needed.') }}</div>
+        <div class="small mt-1">{{ __('The university checks each report and corrects the record or dismisses it. When the credential is already issued, the correction comes to the Ministry for the last approval under Corrections.') }}</div>
     </div>
 </div>
 

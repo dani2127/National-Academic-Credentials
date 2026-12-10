@@ -63,6 +63,13 @@
                             <dd>{{ $graduate->moe_approved_at?->format('d F Y') }}</dd>
                         </div>
                         @endif
+                        @if($graduate->corrected_at)
+                        {{-- Anyone checking should know the data changed after issue (CorrectionService) --}}
+                        <div class="detail-row">
+                            <dt class="detail-label">{{ __('Corrected on') }}</dt>
+                            <dd>{{ $graduate->corrected_at->format('d F Y') }} <small class="text-muted">({{ __('approved by the university and the Ministry') }})</small></dd>
+                        </div>
+                        @endif
                     </dl>
                 </div>
                 @if($fullDetails && ($qr = app(\App\Services\QrCodeService::class)->getBase64($graduate)))

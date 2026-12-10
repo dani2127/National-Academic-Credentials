@@ -53,11 +53,11 @@
                         </tr>
                         @if($errorReport->resolved_by)
                             <tr>
-                                <th scope="row">{{ __('Resolved By') }}:</th>
+                                <th scope="row">{{ $errorReport->status === \App\Models\ErrorReport::STATUS_DISMISSED ? __('Dismissed By') : __('Resolved By') }}:</th>
                                 <td>{{ $errorReport->resolvedBy->name ?? __('Unknown') }}</td>
                             </tr>
                             <tr>
-                                <th scope="row">{{ __('Resolved At') }}:</th>
+                                <th scope="row">{{ __('Closed At') }}:</th>
                                 <td>{{ $errorReport->resolved_at?->format('F d, Y H:i') }}</td>
                             </tr>
                             <tr>
@@ -68,44 +68,86 @@
                     </tbody>
                 </table>
 
-                {{-- Action Forms --}}
-                @if(!$errorReport->isClosed())
+                {{-- What happens next --}}
+                @php($correction = $errorReport->correction)
+                @if($correction && $correction->isPending())
+                    <div class="alert alert-info mt-4 mb-0">
+                        <i class="ph-duotone ph-hourglass-medium me-1" aria-hidden="true"></i>
+                        <strong>{{ __('Correction waiting for approval') }}:</strong>
+                        {{ $correction->field_label }}: "{{ $correction->old_value ?? '-' }}" → "{{ $correction->new_value }}".
+                        <span class="badge bg-warning text-dark ms-1">{{ $correction->status_label }}</span>
+                        <div class="small mt-1">{{ __('The credential is already issued, so the Dean, the Vice President and the Ministry approve the change. The report closes on its own when they decide.') }}
+                            <a href="{{ route('hei.corrections.index') }}">{{ __('See corrections') }}</a></div>
+                    </div>
+                @elseif(!$errorReport->isClosed())
                     <div class="mt-4 p-3 bg-light rounded">
-                        <h6 class="mb-3">{{ __('Resolution Actions') }}</h6>
-
+                        <h6 class="mb-1">{{ __('Check the report against your records, then choose:') }}</h6>
                         @if($errorReport->status === \App\Models\ErrorReport::STATUS_OPEN)
                             <form method="POST" action="{{ route('hei.error-reports.under-review', $errorReport) }}" class="mb-3">
                                 @csrf
-                                <button type="submit" class="btn btn-info" onclick="return confirm('{{ __('Mark this report as under review?') }}')">
-                                    <i class="ph-duotone ph-eye me-2" aria-hidden="true"></i>{{ __('Mark Under Review') }}
-                                </button>
+                                <button type="submit" class="btn btn-sm btn-outline-info"><i class="ph-duotone ph-eye me-1" aria-hidden="true"></i>{{ __('Mark as under review') }}</button>
+                                <span class="small text-muted ms-1">{{ __('so others know you are checking it') }}</span>
                             </form>
                         @endif
 
-                        <form method="POST" action="{{ route('hei.error-reports.resolve', $errorReport) }}" class="mb-3">
-                            @csrf
-                            <div class="mb-3">
-                                <label for="field-resolution-note" class="form-label fw-bold">{{ __('Resolution Note') }} <span class="text-danger">*</span></label>
-                                <textarea id="field-resolution-note" name="resolution_note" class="form-control" rows="4" required minlength="1" maxlength="1000" placeholder="{{ __('Provide details about the resolution...') }}"></textarea>
-                                <div class="form-text">{{ __('Minimum 1 character, maximum 1000 characters') }}</div>
-                            </div>
-                            <button type="submit" class="btn btn-success">
-                                <i class="ph-duotone ph-check-circle me-2" aria-hidden="true"></i>{{ __('Resolve') }}
-                            </button>
-                        </form>
+                        <div class="row g-3">
+                            {{-- The report is right --}}
+                            <div class="col-lg-7">
+                                <form method="POST" action="{{ route('hei.error-reports.correct', $errorReport) }}" class="border rounded p-3 bg-body h-100 d-flex flex-column gap-2">
+                                    @csrf
+                                    <div class="fw-semibold text-success"><i class="ph-duotone ph-check-circle me-1" aria-hidden="true"></i>{{ __('The report is right: correct the record') }}</div>
+                                    @php($defaultField = old('field', isset($fields[$errorReport->field_in_error]) ? $errorReport->field_in_error : ''))
+                                    <label for="correct-field" class="form-label small mb-0">{{ __('Field to correct') }}</label>
+                                    <select id="correct-field" name="field" class="form-select form-select-sm @error('field') is-invalid @enderror" required>
+                                        <option value="" disabled @selected(!$defaultField)>{{ __('Choose…') }}</option>
+                                        @foreach($fields as $value => $label)
+                                            <option value="{{ $value }}" data-current="{{ $currentValue($value) }}" @selected($defaultField === $value)>{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('field')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                    <div class="small text-muted">{{ __('Now on the record:') }} <strong id="correct-current">{{ $defaultField ? ($currentValue($defaultField) ?? '-') : '-' }}</strong></div>
 
-                        <form method="POST" action="{{ route('hei.error-reports.dismiss', $errorReport) }}">
-                            @csrf
-                            <div class="mb-3">
-                                <label for="field-resolution-note-2" class="form-label fw-bold">{{ __('Dismissal Note') }} <span class="text-danger">*</span></label>
-                                <textarea id="field-resolution-note-2" name="resolution_note" class="form-control" rows="4" required minlength="1" maxlength="1000" placeholder="{{ __('Provide reason for dismissal...') }}"></textarea>
-                                <div class="form-text">{{ __('Minimum 1 character, maximum 1000 characters') }}</div>
+                                    <label for="correct-value" class="form-label small mb-0">{{ __('Correct value') }}</label>
+                                    <input id="correct-value" name="new_value" class="form-control form-control-sm @error('new_value') is-invalid @enderror" value="{{ old('new_value', $errorReport->expected_value) }}" required maxlength="200">
+                                    @error('new_value')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                    <div class="form-text mt-0">{{ __('Dates as YYYY-MM-DD, CGPA as a number like 3.45.') }}</div>
+
+                                    <label for="correct-reason" class="form-label small mb-0">{{ __('How you checked it') }}</label>
+                                    <textarea id="correct-reason" name="reason" rows="2" maxlength="500" required class="form-control form-control-sm @error('reason') is-invalid @enderror" placeholder="{{ __('e.g. Checked the student file and the final grade sheet.') }}">{{ old('reason') }}</textarea>
+                                    @error('reason')<div class="invalid-feedback">{{ $message }}</div>@enderror
+
+                                    <button type="submit" class="btn btn-success btn-sm mt-1 align-self-start"><i class="ph-duotone ph-pencil-simple-line me-1" aria-hidden="true"></i>{{ __('Accept and correct') }}</button>
+                                    <div class="form-text mt-0">
+                                        @if($errorReport->graduate->status === \App\Models\Graduate::STATUS_MOE_APPROVED)
+                                            {{ __('This credential is issued: the Dean, the Vice President and the Ministry must approve the correction. Then the certificate is made again with the same number.') }}
+                                        @elseif(in_array($errorReport->graduate->status, [\App\Models\Graduate::STATUS_DEAN_APPROVED, \App\Models\Graduate::STATUS_VP_APPROVED], true))
+                                            {{ __('The record is fixed now and goes back to the Dean, because the Dean and VP must check the changed data again.') }}
+                                        @else
+                                            {{ __('The record is fixed now and continues through the normal approval steps.') }}
+                                        @endif
+                                    </div>
+                                </form>
                             </div>
-                            <button type="submit" class="btn btn-secondary">
-                                <i class="ph-duotone ph-x-circle me-2" aria-hidden="true"></i>{{ __('Dismiss') }}
-                            </button>
-                        </form>
+
+                            {{-- The record was already right --}}
+                            <div class="col-lg-5">
+                                <form method="POST" action="{{ route('hei.error-reports.dismiss', $errorReport) }}" class="border rounded p-3 bg-body h-100 d-flex flex-column gap-2">
+                                    @csrf
+                                    <div class="fw-semibold text-secondary"><i class="ph-duotone ph-x-circle me-1" aria-hidden="true"></i>{{ __('The record is already right: dismiss') }}</div>
+                                    <label for="dismiss-note" class="form-label small mb-0">{{ __('Reason (the graduate gets this by email)') }}</label>
+                                    <textarea id="dismiss-note" name="resolution_note" rows="4" maxlength="1000" required class="form-control form-control-sm @error('resolution_note') is-invalid @enderror" placeholder="{{ __('e.g. Our records show 3.45; the grade sheet confirms it.') }}">{{ old('resolution_note') }}</textarea>
+                                    @error('resolution_note')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm mt-auto align-self-start">{{ __('Dismiss report') }}</button>
+                                </form>
+                            </div>
+                        </div>
                     </div>
+                    <script>
+                        // Show what the record says now for the chosen field
+                        document.getElementById('correct-field')?.addEventListener('change', (e) => {
+                            document.getElementById('correct-current').textContent = e.target.selectedOptions[0]?.dataset.current || '-';
+                        });
+                    </script>
                 @endif
             </div>
         </div>

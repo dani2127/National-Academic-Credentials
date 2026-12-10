@@ -4,6 +4,8 @@ namespace App\Support;
 
 use App\Models\ChatbotEscalation;
 use App\Models\EmployerProfile;
+use App\Models\ErrorReport;
+use App\Models\GraduateCorrection;
 use App\Models\FraudFlag;
 use App\Models\Graduate;
 use App\Models\SubscriptionPayment;
@@ -30,6 +32,10 @@ class NavigationMenu
         'employer_requests' => ['warning text-dark', [[EmployerProfile::class, 'awaitingReview']]],
         // Matches the Staff Accounts page: staff at universities without an official email domain
         'staff_checks'      => ['warning text-dark', [[User::class, 'awaitingMinistryStaffCheck']]],
+        // Matches the Graduate Error Reports page: reports nobody has acted on (own university for HEI staff)
+        'error_reports'     => ['warning text-dark', [[ErrorReport::class, 'needsAction']]],
+        // Corrections waiting for this user's step: Dean, Vice President or Ministry
+        'corrections'       => ['warning text-dark', [[GraduateCorrection::class, 'awaitingStepOf']]],
     ];
 
     /** Bottom bar size on phones (plus the "Menu" button). */
@@ -99,7 +105,8 @@ class NavigationMenu
                 $scopes = $source;
                 $query = array_shift($scopes)::query();
                 foreach ($scopes as $scope) {
-                    $query->{$scope}();
+                    // Scopes that need to know who is looking (own university) take the user
+                    $query->{$scope}($this->user);
                 }
                 $count += $query->count();
             }

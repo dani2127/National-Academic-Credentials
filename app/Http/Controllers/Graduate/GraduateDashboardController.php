@@ -18,7 +18,7 @@ class GraduateDashboardController extends Controller
      */
     public function index()
     {
-        $graduate = $this->getMyGraduate(['institution', 'approvalWorkflows.actor', 'errorReports']);
+        $graduate = $this->getMyGraduate(['institution', 'approvalWorkflows.actor', 'errorReports.correction']);
 
         return view('graduate.dashboard', compact('graduate'));
     }
@@ -28,7 +28,7 @@ class GraduateDashboardController extends Controller
      */
     public function credential()
     {
-        $graduate = $this->getMyGraduate(['institution', 'approvalWorkflows.actor', 'errorReports']);
+        $graduate = $this->getMyGraduate(['institution', 'approvalWorkflows.actor', 'errorReports.correction']);
 
         // Both are built on demand for a verified credential, so no stored file is needed
         $pdfExists = $graduate && $graduate->hasPdf();
