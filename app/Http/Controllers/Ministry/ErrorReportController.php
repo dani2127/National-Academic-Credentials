@@ -21,7 +21,7 @@ class ErrorReportController extends Controller
     {
         $this->authorize('view', $errorReport);
 
-        $errorReport->load(['graduate.institution', 'graduate.approvalWorkflows.actor', 'reportedBy', 'resolvedBy']);
+        $errorReport->load(['graduate.institution', 'graduate.approvalWorkflows.actor', 'reportedBy', 'resolvedBy', 'correction']);
 
         return view('ministry.error-reports.show', compact('errorReport'));
     }

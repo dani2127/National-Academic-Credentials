@@ -39,21 +39,16 @@ class ErrorReportWorkflowTest extends TestCase
             ->assertOk()->assertSee('Graduate Error Reports')->assertSee($who);
     }
 
-    public function test_ministry_can_review_and_resolve(): void
+    public function test_the_ministry_watches_reports_but_the_university_closes_them(): void
     {
         $report = $this->reportFor($this->makeGraduate($this->makeInstitution()));
-        $ministry = $this->makeUser('ministry-admin');
 
-        $this->actingAs($ministry)->post(route('ministry.error-reports.under-review', $report))->assertSessionHas('success');
-        $this->assertSame(ErrorReport::STATUS_UNDER_REVIEW, $report->fresh()->status);
+        $this->actingAs($this->makeUser('ministry-admin'))->get(route('ministry.error-reports.show', $report))
+            ->assertOk()->assertDontSee(__('Dismiss report'));
 
-        $this->actingAs($ministry)
-            ->post(route('ministry.error-reports.resolve', $report), ['resolution_note' => 'Fixed'])
-            ->assertSessionHas('success');
-
-        $report->refresh();
-        $this->assertSame(ErrorReport::STATUS_RESOLVED, $report->status);
-        $this->assertSame($ministry->id, $report->resolved_by);
+        // The Ministry cannot change the university's data, so it has no buttons to close reports
+        $this->assertFalse(\Illuminate\Support\Facades\Route::has('ministry.error-reports.resolve'));
+        $this->assertFalse(\Illuminate\Support\Facades\Route::has('ministry.error-reports.dismiss'));
     }
 
     public function test_hei_admin_handles_their_own_institutions_reports(): void
@@ -75,7 +70,7 @@ class ErrorReportWorkflowTest extends TestCase
 
         $this->actingAs($otherAdmin)->get(route('hei.error-reports.show', $report))->assertForbidden();
         $this->actingAs($otherAdmin)
-            ->post(route('hei.error-reports.resolve', $report), ['resolution_note' => 'x'])
+            ->post(route('hei.error-reports.dismiss', $report), ['resolution_note' => 'x'])
             ->assertForbidden();
 
         $this->assertSame(ErrorReport::STATUS_OPEN, $report->fresh()->status);
@@ -83,10 +78,11 @@ class ErrorReportWorkflowTest extends TestCase
 
     public function test_closed_report_cannot_be_changed(): void
     {
-        $report = $this->reportFor($this->makeGraduate($this->makeInstitution()), ErrorReport::STATUS_RESOLVED);
+        $graduate = $this->makeGraduate($this->makeInstitution());
+        $report = $this->reportFor($graduate, ErrorReport::STATUS_RESOLVED);
 
-        $this->actingAs($this->makeUser('ministry-admin'))
-            ->post(route('ministry.error-reports.under-review', $report))
+        $this->actingAs($this->makeUser('hei-admin', $graduate->institution))
+            ->post(route('hei.error-reports.dismiss', $report), ['resolution_note' => 'x'])
             ->assertSessionHas('error');
 
         $this->assertSame(ErrorReport::STATUS_RESOLVED, $report->fresh()->status);

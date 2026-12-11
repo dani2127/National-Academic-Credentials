@@ -72,44 +72,19 @@
                     </tbody>
                 </table>
 
-                {{-- Action Forms --}}
-                @if(!$errorReport->isClosed())
-                    <div class="mt-4 p-3 bg-light rounded">
-                        <h6 class="mb-3">{{ __('Resolution Actions') }}</h6>
-
-                        @if($errorReport->status === \App\Models\ErrorReport::STATUS_OPEN)
-                            <form method="POST" action="{{ route('ministry.error-reports.under-review', $errorReport) }}" class="mb-3">
-                                @csrf
-                                <button type="submit" class="btn btn-info" onclick="return confirm('{{ __('Mark this report as under review?') }}')">
-                                    <i class="ph-duotone ph-eye me-2" aria-hidden="true"></i>{{ __('Mark Under Review') }}
-                                </button>
-                            </form>
+                {{-- Read only: the university fixes the data; the Ministry approves corrections of issued credentials --}}
+                @php($correction = $errorReport->correction)
+                @if($correction && $correction->isPending())
+                    <div class="alert alert-info mt-4 mb-0">
+                        <strong>{{ __('Correction on its way') }}:</strong>
+                        {{ $correction->field_label }}: "{{ $correction->old_value ?? '-' }}" → "{{ $correction->new_value }}"
+                        <span class="badge bg-warning text-dark ms-1">{{ $correction->status_label }}</span>
+                        @if($correction->status === \App\Models\GraduateCorrection::AWAITING_MINISTRY)
+                            <a href="{{ route('ministry.corrections.index') }}" class="ms-1">{{ __('Approve or reject it under Corrections') }}</a>
                         @endif
-
-                        <form method="POST" action="{{ route('ministry.error-reports.resolve', $errorReport) }}" class="mb-3">
-                            @csrf
-                            <div class="mb-3">
-                                <label for="field-resolution-note" class="form-label fw-bold">{{ __('Resolution Note') }} <span class="text-danger">*</span></label>
-                                <textarea id="field-resolution-note" name="resolution_note" class="form-control" rows="4" required minlength="1" maxlength="1000" placeholder="{{ __('Provide details about the resolution...') }}"></textarea>
-                                <div class="form-text">{{ __('Minimum 1 character, maximum 1000 characters') }}</div>
-                            </div>
-                            <button type="submit" class="btn btn-success">
-                                <i class="ph-duotone ph-check-circle me-2" aria-hidden="true"></i>{{ __('Resolve') }}
-                            </button>
-                        </form>
-
-                        <form method="POST" action="{{ route('ministry.error-reports.dismiss', $errorReport) }}">
-                            @csrf
-                            <div class="mb-3">
-                                <label for="field-resolution-note-2" class="form-label fw-bold">{{ __('Dismissal Note') }} <span class="text-danger">*</span></label>
-                                <textarea id="field-resolution-note-2" name="resolution_note" class="form-control" rows="4" required minlength="1" maxlength="1000" placeholder="{{ __('Provide reason for dismissal...') }}"></textarea>
-                                <div class="form-text">{{ __('Minimum 1 character, maximum 1000 characters') }}</div>
-                            </div>
-                            <button type="submit" class="btn btn-secondary">
-                                <i class="ph-duotone ph-x-circle me-2" aria-hidden="true"></i>{{ __('Dismiss') }}
-                            </button>
-                        </form>
                     </div>
+                @elseif(!$errorReport->isClosed())
+                    <p class="small text-muted mt-4 mb-0"><i class="ph-duotone ph-info me-1" aria-hidden="true"></i>{{ __('The university checks this report and corrects the record or dismisses it. If the credential is already issued, the correction comes to the Ministry for approval under Corrections.') }}</p>
                 @endif
             </div>
         </div>

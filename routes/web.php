@@ -6,7 +6,7 @@ use App\Http\Controllers\ChapaWebhookController;
 use App\Http\Controllers\ChatbotAdmin\ChatbotAdminController;
 use App\Http\Controllers\ChatbotController;
 use App\Http\Controllers\Credential\CertificateDeliveryController;
-use App\Http\Controllers\Credential\ErrorReportStatusController;
+use App\Http\Controllers\Credential\CorrectionController;
 use App\Http\Controllers\Employer\EmployerController;
 use App\Http\Controllers\Employer\OrganisationController;
 use App\Http\Controllers\Employer\SubscriptionController;
@@ -137,9 +137,10 @@ Route::middleware(['auth', 'role:ministry-admin|super-admin'])
         // Error reports (status changes shared with HEI; ErrorReportPolicy)
         Route::get('/error-reports', [MinistryErrorReportController::class, 'index'])->name('error-reports.index');
         Route::get('/error-reports/{errorReport}', [MinistryErrorReportController::class, 'show'])->name('error-reports.show');
-        Route::post('/error-reports/{errorReport}/under-review', [ErrorReportStatusController::class, 'markUnderReview'])->name('error-reports.under-review');
-        Route::post('/error-reports/{errorReport}/resolve', [ErrorReportStatusController::class, 'resolve'])->name('error-reports.resolve');
-        Route::post('/error-reports/{errorReport}/dismiss', [ErrorReportStatusController::class, 'dismiss'])->name('error-reports.dismiss');
+        // Corrections of issued credentials: the Ministry's step comes after the Dean and VP
+        Route::get('/corrections', [CorrectionController::class, 'index'])->name('corrections.index');
+        Route::post('/corrections/{correction}/approve', [CorrectionController::class, 'approve'])->name('corrections.approve');
+        Route::post('/corrections/{correction}/reject', [CorrectionController::class, 'reject'])->name('corrections.reject');
 
         // Employer sign-ups: the organisation's TIN and trade license are checked here
         Route::get('/employer-requests', [EmployerRequestController::class, 'index'])->name('employer-requests.index');
@@ -198,17 +199,29 @@ Route::middleware(['auth', 'role:hei-admin|hei-dean|hei-vp|hei-registrar|super-a
         Route::middleware(['role:hei-admin|hei-vp|super-admin', 'throttle:20,1'])
             ->post('/staff/{user}/switch-off', [StaffController::class, 'switchOff'])->name('staff.switch-off');
 
-        // HEI Admin only: delivery tracking and error reports for their own institution
+        // Graduate error reports: the registrar or HEI Admin (the people who enter graduate data)
+        // checks each one, then corrects the record or dismisses the report (CorrectionService)
+        Route::middleware('role:hei-admin|hei-registrar|super-admin')->group(function () {
+            Route::get('/error-reports', [HeiErrorReportController::class, 'index'])->name('error-reports.index');
+            Route::get('/error-reports/{errorReport}', [HeiErrorReportController::class, 'show'])->name('error-reports.show');
+            Route::post('/error-reports/{errorReport}/under-review', [HeiErrorReportController::class, 'markUnderReview'])->name('error-reports.under-review');
+            Route::post('/error-reports/{errorReport}/correct', [HeiErrorReportController::class, 'correct'])->middleware('throttle:20,1')->name('error-reports.correct');
+            Route::post('/error-reports/{errorReport}/dismiss', [HeiErrorReportController::class, 'dismiss'])->name('error-reports.dismiss');
+        });
+
+        // Corrections of issued credentials: everyone at the university sees them, the Dean and
+        // the VP approve their step
+        Route::get('/corrections', [CorrectionController::class, 'index'])->name('corrections.index');
+        Route::middleware('role:hei-dean|hei-vp|super-admin')->group(function () {
+            Route::post('/corrections/{correction}/approve', [CorrectionController::class, 'approve'])->name('corrections.approve');
+            Route::post('/corrections/{correction}/reject', [CorrectionController::class, 'reject'])->name('corrections.reject');
+        });
+
+        // HEI Admin only: delivery tracking for their own institution
         Route::middleware('role:hei-admin|super-admin')->group(function () {
             Route::post('/graduates/{graduate}/delivery/dispatch', [CertificateDeliveryController::class, 'markDispatched'])->name('graduates.delivery.dispatch');
             Route::post('/graduates/{graduate}/delivery/deliver', [CertificateDeliveryController::class, 'markDelivered'])->name('graduates.delivery.deliver');
             Route::post('/graduates/{graduate}/delivery/return', [CertificateDeliveryController::class, 'markReturned'])->name('graduates.delivery.return');
-
-            Route::get('/error-reports', [HeiErrorReportController::class, 'index'])->name('error-reports.index');
-            Route::get('/error-reports/{errorReport}', [HeiErrorReportController::class, 'show'])->name('error-reports.show');
-            Route::post('/error-reports/{errorReport}/under-review', [ErrorReportStatusController::class, 'markUnderReview'])->name('error-reports.under-review');
-            Route::post('/error-reports/{errorReport}/resolve', [ErrorReportStatusController::class, 'resolve'])->name('error-reports.resolve');
-            Route::post('/error-reports/{errorReport}/dismiss', [ErrorReportStatusController::class, 'dismiss'])->name('error-reports.dismiss');
 
             // The university's staff: the HEI Admin adds registrars and deans by invitation
             Route::post('/staff', [StaffController::class, 'store'])->name('staff.store');

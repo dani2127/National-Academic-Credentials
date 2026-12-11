@@ -111,6 +111,11 @@
                     <div>
                         <div class="fw-semibold small">{{ $report->field_label }}</div>
                         <div class="text-muted small">{{ Str::limit($report->description, 60) }}</div>
+                        @if($report->resolution_note && $report->isClosed())
+                            <div class="small mt-1"><strong>{{ __('University\'s answer') }}:</strong> {{ $report->resolution_note }}</div>
+                        @elseif($report->correction?->isPending())
+                            <div class="small mt-1 text-info">{{ __('Your university accepted it. The correction is waiting for approval: :step.', ['step' => $report->correction->status_label]) }}</div>
+                        @endif
                     </div>
                     <x-status-badge :for="$report" />
                 </div>

@@ -22,7 +22,7 @@
         <div>
             <strong>{{ __('Who sends these?') }}</strong>
             {{ __("Only graduates. When a graduate finds a mistake on their own credential (for example a misspelled name or a wrong CGPA), they report it from their portal. Reports about your university's graduates arrive here, and the Ministry sees them too.") }}
-            <div class="small mt-1">{{ __('What you do: open a report, check it against your records, then mark it Resolved (after correcting the data) or Dismissed (if the data was already right).') }}</div>
+            <div class="small mt-1">{{ __('What you do: open a report and check it against your records. If it is right, choose "Accept and correct": a record not issued yet is fixed at once, and an issued credential goes to the Dean, the Vice President and the Ministry for approval. If the record was already right, dismiss the report with a reason. The graduate is told either way.') }}</div>
         </div>
     </div>
     <div class="nacvs-table">
